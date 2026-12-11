@@ -812,6 +812,15 @@
     min-width: 0;
     border-top: 5px solid transparent;
     padding-top: 6px;
+    border-radius: 6px;
+  }
+
+  .remote-mini-team.pickable {
+    cursor: pointer;
+  }
+
+  .remote-mini-team.pickable:active {
+    transform: scale(0.97);
   }
 
   .remote-mini-tname {
@@ -1368,7 +1377,7 @@
     </label>
   </div>
 
-  <div class="side-group">
+  <div class="side-group" id="twoTeamsGroup">
     <div class="side-group-title">Družstva a barvy obvodu (24 barev)</div>
     <label>Název 1. družstva (vlevo):
       <input class="side-text" id="sideName0" type="text" value="DOMÁCÍ" oninput="syncFromSidebar()">
@@ -1569,7 +1578,7 @@
       </div>
     </div>
     <div id="nextTournamentInsufficient" class="next-match-warn" style="display: none;">
-      V turnajové soupisce je potřeba upravit alespoň 2 týmy (změnit jejich výchozí název „Tým 01“ – „Tým 24“), aby bylo z čeho vybrat další dvojici.
+      V turnajové soupisce je potřeba upravit alespoň 2 týmy (změnit jejich výchozí název „Tým 1“ – „Tým 24“), aby bylo z čeho vybrat další dvojici.
     </div>
   </div>
 </div>
@@ -1597,7 +1606,7 @@
 
     <div class="remote-mini-monitor" id="numpadMiniMonitor">
       <div class="remote-mini-top">
-        <div class="remote-mini-team" id="npMiniTeam0">
+        <div class="remote-mini-team" id="npMiniTeam0" onclick="handleMiniTeamClick(0)">
           <span class="remote-mini-tname" id="npMiniName0">DOMÁCÍ</span>
           <span class="remote-mini-serve" id="npMiniServe0">● PODÁNÍ</span>
         </div>
@@ -1605,7 +1614,7 @@
           <div class="remote-mini-score" id="npMiniScore">0 : 0</div>
           <div class="remote-mini-sets" id="npMiniSets">Sety 0 : 0 (1. set)</div>
         </div>
-        <div class="remote-mini-team" id="npMiniTeam1">
+        <div class="remote-mini-team" id="npMiniTeam1" onclick="handleMiniTeamClick(1)">
           <span class="remote-mini-tname" id="npMiniName1">HOSTÉ</span>
           <span class="remote-mini-serve" id="npMiniServe1"></span>
         </div>
@@ -1742,15 +1751,15 @@
   ];
 
   var DEFAULT_TEAMS_24 = [
-    { name: "Tým 01", color: "#3b82f6" },
-    { name: "Tým 02", color: "#ef4444" },
-    { name: "Tým 03", color: "#22c55e" },
-    { name: "Tým 04", color: "#eab308" },
-    { name: "Tým 05", color: "#f97316" },
-    { name: "Tým 06", color: "#a855f7" },
-    { name: "Tým 07", color: "#06b6d4" },
-    { name: "Tým 08", color: "#ec4899" },
-    { name: "Tým 09", color: "#84cc16" },
+    { name: "Tým 1", color: "#3b82f6" },
+    { name: "Tým 2", color: "#ef4444" },
+    { name: "Tým 3", color: "#22c55e" },
+    { name: "Tým 4", color: "#eab308" },
+    { name: "Tým 5", color: "#f97316" },
+    { name: "Tým 6", color: "#a855f7" },
+    { name: "Tým 7", color: "#06b6d4" },
+    { name: "Tým 8", color: "#ec4899" },
+    { name: "Tým 9", color: "#84cc16" },
     { name: "Tým 10", color: "#0ea5e9" },
     { name: "Tým 11", color: "#6366f1" },
     { name: "Tým 12", color: "#d946ef" },
@@ -1827,11 +1836,18 @@
     if (cEl) cEl.textContent = val;
   }
 
+  function isDefaultPresetName(name, idx) {
+    if (!name || typeof name !== "string") return true;
+    var trimmed = name.trim();
+    if (!trimmed) return true;
+    var defaultName = DEFAULT_TEAMS_24[idx] ? DEFAULT_TEAMS_24[idx].name : "";
+    var paddedDefault = "Tým " + String(idx + 1).padStart(2, "0");
+    return trimmed === defaultName || trimmed === paddedDefault;
+  }
+
   function isModifiedTournamentTeam(teamObj, idx) {
     if (!teamObj || typeof teamObj.name !== "string") return false;
-    var trimmed = teamObj.name.trim();
-    var defaultName = DEFAULT_TEAMS_24[idx] ? DEFAULT_TEAMS_24[idx].name : "";
-    return trimmed.length > 0 && trimmed !== defaultName;
+    return !isDefaultPresetName(teamObj.name, idx);
   }
 
   function getModifiedTournamentTeams() {
@@ -2031,18 +2047,22 @@
 
   function loadSavedTeams() {
     try {
-      var raw = readStorage("nohejbal_teams_24_v2");
+      var raw = readStorage("nohejbal_teams_24_v3");
       if (raw) {
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length === 24) {
           tournamentTeams = parsed.map(function(item, idx) {
             var fallback = DEFAULT_TEAMS_24[idx];
             if (typeof item === "string") {
-              return { name: item.trim() || fallback.name, color: fallback.color };
+              var s = item.trim();
+              if (!s || isDefaultPresetName(s, idx)) s = fallback.name;
+              return { name: s, color: fallback.color };
             }
             if (item && typeof item === "object") {
+              var n = (typeof item.name === "string" && item.name.trim()) ? item.name.trim() : fallback.name;
+              if (isDefaultPresetName(n, idx)) n = fallback.name;
               return {
-                name: (typeof item.name === "string" && item.name.trim()) ? item.name.trim() : fallback.name,
+                name: n,
                 color: (typeof item.color === "string" && item.color.trim()) ? item.color.trim() : fallback.color
               };
             }
@@ -2055,7 +2075,7 @@
 
   function saveTeams() {
     try {
-      writeStorage("nohejbal_teams_24_v2", JSON.stringify(tournamentTeams));
+      writeStorage("nohejbal_teams_24_v3", JSON.stringify(tournamentTeams));
     } catch (e) {}
   }
 
@@ -2151,6 +2171,12 @@
     }
   }
 
+  function handleMiniTeamClick(sideIdx) {
+    if (gameMode === "tournament") {
+      openTeamPicker(sideIdx);
+    }
+  }
+
   function openTeamPicker(sideIdx) {
     if (gameMode !== "tournament") return;
     activePickerSide = sideIdx;
@@ -2216,13 +2242,21 @@
 
   function updateNumpadMiniMonitor() {
     var mode = document.getElementById("modeSelect").value;
+    var isTournament = (gameMode === "tournament");
     var n0 = document.getElementById("name0").value || "DOMÁCÍ";
     var n1 = document.getElementById("name1").value || "HOSTÉ";
 
+    var team0El = document.getElementById("npMiniTeam0");
+    var team1El = document.getElementById("npMiniTeam1");
+    team0El.classList.toggle("pickable", isTournament);
+    team1El.classList.toggle("pickable", isTournament);
+    team0El.title = isTournament ? "Kliknutím změníte levý tým ze soupisky" : "";
+    team1El.title = isTournament ? "Kliknutím změníte pravý tým ze soupisky" : "";
+
     document.getElementById("npMiniName0").textContent = n0;
     document.getElementById("npMiniName1").textContent = n1;
-    document.getElementById("npMiniTeam0").style.borderTopColor = currentColor0;
-    document.getElementById("npMiniTeam1").style.borderTopColor = currentColor1;
+    team0El.style.borderTopColor = currentColor0;
+    team1El.style.borderTopColor = currentColor1;
 
     document.getElementById("npMiniServe0").textContent = (serve === 0) ? "● PODÁNÍ" : "";
     document.getElementById("npMiniServe1").textContent = (serve === 1) ? "PODÁNÍ ●" : "";
@@ -2230,7 +2264,7 @@
     document.getElementById("npMiniScore").textContent = p0 + " : " + p1;
 
     var setsLabel = "";
-    if (gameMode === "tournament") {
+    if (isTournament) {
       var tSetNum = (mode === "sets")
         ? Math.min(s0 + s1 + (locked ? 0 : 1), 2)
         : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
@@ -3229,6 +3263,7 @@
     var mode = document.getElementById("modeSelect").value;
     var isTournament = (gameMode === "tournament");
     document.getElementById("gameModeSelect").value = gameMode;
+    document.getElementById("twoTeamsGroup").style.display = isTournament ? "none" : "flex";
     document.getElementById("tournamentRosterGroup").style.display = isTournament ? "flex" : "none";
     document.getElementById("modeSelectWrap").style.display = "flex";
     document.getElementById("thirdSetWrap").style.display = (mode === "matches") ? "flex" : "none";
