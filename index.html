@@ -793,53 +793,48 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
   }
 
   .remote-mini-top {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
     gap: 10px;
   }
 
   .remote-mini-team {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 6px;
     min-width: 0;
-    border-left: 6px solid transparent;
-    padding-left: 10px;
-  }
-
-  .remote-mini-team.right {
-    text-align: right;
-    border-left: none;
-    border-right: 6px solid transparent;
-    padding-left: 0;
-    padding-right: 10px;
+    border-top: 5px solid transparent;
+    padding-top: 6px;
   }
 
   .remote-mini-tname {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 900;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.2;
+    word-break: break-word;
+    overflow-wrap: anywhere;
     color: var(--text);
   }
 
   .remote-mini-serve {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
     color: #22c55e;
     letter-spacing: 0.5px;
-    min-height: 16px;
+    min-height: 14px;
   }
 
   .remote-mini-scorebox {
     text-align: center;
-    padding: 4px 14px;
+    padding: 2px 10px;
+    flex-shrink: 0;
   }
 
   .remote-mini-score {
@@ -851,7 +846,7 @@
   }
 
   .remote-mini-sets {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     color: var(--subtext);
     margin-top: 6px;
@@ -1036,13 +1031,13 @@
       gap: 10px;
     }
     .remote-mini-tname {
-      font-size: 16px;
+      font-size: 14px;
     }
     .remote-mini-score {
       font-size: 50px;
     }
     .remote-mini-sets {
-      font-size: 14px;
+      font-size: 13px;
     }
     .remote-mini-time {
       font-size: 15px;
@@ -1610,7 +1605,7 @@
           <div class="remote-mini-score" id="npMiniScore">0 : 0</div>
           <div class="remote-mini-sets" id="npMiniSets">Sety 0 : 0 (1. set)</div>
         </div>
-        <div class="remote-mini-team right" id="npMiniTeam1">
+        <div class="remote-mini-team" id="npMiniTeam1">
           <span class="remote-mini-tname" id="npMiniName1">HOSTÉ</span>
           <span class="remote-mini-serve" id="npMiniServe1"></span>
         </div>
@@ -2226,8 +2221,8 @@
 
     document.getElementById("npMiniName0").textContent = n0;
     document.getElementById("npMiniName1").textContent = n1;
-    document.getElementById("npMiniTeam0").style.borderLeftColor = currentColor0;
-    document.getElementById("npMiniTeam1").style.borderRightColor = currentColor1;
+    document.getElementById("npMiniTeam0").style.borderTopColor = currentColor0;
+    document.getElementById("npMiniTeam1").style.borderTopColor = currentColor1;
 
     document.getElementById("npMiniServe0").textContent = (serve === 0) ? "● PODÁNÍ" : "";
     document.getElementById("npMiniServe1").textContent = (serve === 1) ? "PODÁNÍ ●" : "";
