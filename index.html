@@ -47,6 +47,7 @@
     --set-empty: #0b1120;
     --pad-tint-alpha: 16%;
     --pad-minus-alpha: 10%;
+    --pc-fs-mult: 1;
   }
 
   body.light-theme {
@@ -100,7 +101,7 @@
     display: none;
   }
 
-  /* Režim 1: Pouze číslice aktuálních bodů */
+  /* Úroveň 2: Pouze číslice aktuálních bodů */
   body.font-scores-only .score {
     font-size: clamp(92px, 28vh, 330px);
     letter-spacing: -5px;
@@ -113,29 +114,34 @@
     }
   }
 
-  /* Režim 2: Vše v poměru zachování výchozích velikostí - POUZE pro celou obrazovku u PC */
+  /* Úrovně 3-6: Vše v poměru zachování výchozích velikostí - POUZE pro PC celou obrazovku bez menu */
+  body.font-scale-3 { --pc-fs-mult: 1.18; }
+  body.font-scale-4 { --pc-fs-mult: 1.32; }
+  body.font-scale-5 { --pc-fs-mult: 1.48; }
+  body.font-scale-6 { --pc-fs-mult: 1.66; }
+
   @media (min-width: 751px) {
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .main-area {
-      font-size: 1.18em;
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .main-area {
+      font-size: calc(1em * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .team-name {
-      font-size: clamp(26px, 4.2vw, 56px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .team-name {
+      font-size: calc(clamp(22px, 3.6vw, 48px) * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .score {
-      font-size: clamp(86px, 25vh, 300px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .score {
+      font-size: calc(clamp(72px, 22vh, 260px) * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .big-series {
-      font-size: clamp(44px, 5.4vw, 68px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .big-series {
+      font-size: calc(clamp(36px, 4.6vw, 58px) * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .sub-sets {
-      font-size: clamp(18px, 2.1vw, 26px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .sub-sets {
+      font-size: calc(clamp(15px, 1.8vw, 22px) * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .countdown-val,
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .clock-box {
-      font-size: clamp(32px, 3.3vw, 44px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .countdown-val,
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .clock-box {
+      font-size: calc(clamp(26px, 2.8vw, 36px) * var(--pc-fs-mult));
     }
-    body.font-pc-fullscreen-ratio.is-pc-fullscreen .history {
-      font-size: clamp(16px, 1.9vw, 22px);
+    body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .history {
+      font-size: calc(clamp(14px, 1.6vw, 19px) * var(--pc-fs-mult));
     }
   }
 
@@ -1660,9 +1666,12 @@
         <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
         <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
         <select class="quick-select" id="topFontModeSelect" title="Nastavení velikosti písma" onchange="changeFontScaleMode(this.value)">
-          <option value="default">🔤 Písmo: Výchozí</option>
-          <option value="scores">🔤 Písmo: Pouze číslice bodů</option>
-          <option value="pc-fullscreen">🔤 Písmo: Vše v poměru (celá obr. PC)</option>
+          <option value="1">🔤 Písmo 1/6: Výchozí</option>
+          <option value="2">🔤 Písmo 2/6: Jen číslice bodů</option>
+          <option value="3">🔤 Písmo 3/6: Větší poměr 1 (celá obr. PC bez menu)</option>
+          <option value="4">🔤 Písmo 4/6: Větší poměr 2 (celá obr. PC bez menu)</option>
+          <option value="5">🔤 Písmo 5/6: Větší poměr 3 (celá obr. PC bez menu)</option>
+          <option value="6">🔤 Písmo 6/6: Větší poměr 4 (celá obr. PC bez menu)</option>
         </select>
         <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
         <button type="button" class="quick-btn" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
@@ -1678,11 +1687,14 @@
   </div>
 
   <div class="mobile-font-bar" id="mobileFontBar">
-    <span>🔤 Velikost písma:</span>
+    <span>🔤 Písmo (PC celá obr. bez menu):</span>
     <select id="mobileFontModeSelect" onchange="changeFontScaleMode(this.value)">
-      <option value="default">Výchozí</option>
-      <option value="scores">Pouze číslice bodů</option>
-      <option value="pc-fullscreen">Vše v poměru (celá obrazovka PC)</option>
+      <option value="1">1/6 – Výchozí</option>
+      <option value="2">2/6 – Jen číslice bodů</option>
+      <option value="3">3/6 – Větší poměr 1</option>
+      <option value="4">4/6 – Větší poměr 2</option>
+      <option value="5">5/6 – Větší poměr 3</option>
+      <option value="6">6/6 – Větší poměr 4</option>
     </select>
   </div>
 
@@ -2081,7 +2093,7 @@
   var currentColor0 = "#3b82f6";
   var currentColor1 = "#ef4444";
   var currentTimeSound = "current";
-  var currentFontScaleMode = "default";
+  var currentFontScaleMode = "1";
   var popoverTarget = null;
   var activePickerSide = 0;
 
@@ -2123,23 +2135,38 @@
     } catch (e) {}
   }
 
-  function syncFullscreenClass() {
+  function syncDisplayStateClasses() {
     var activeFs = Boolean(document.fullscreenElement) || Boolean(pcFullscreenActive);
+    var sb = document.getElementById("sidebar");
+    var sidebarHidden = sb ? sb.classList.contains("hidden") : true;
+
     document.body.classList.toggle("is-pc-fullscreen", activeFs);
+    document.body.classList.toggle("sidebar-is-hidden", sidebarHidden);
+
+    var ratioAllowed = activeFs && sidebarHidden && (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6");
+    document.body.classList.toggle("font-pc-ratio-active", ratioAllowed);
   }
 
   function applyFontScaleMode(mode) {
-    var valid = ["default", "scores", "pc-fullscreen"];
-    currentFontScaleMode = valid.indexOf(mode) >= 0 ? mode : "default";
+    var mapped = mode;
+    if (mode === "default") mapped = "1";
+    else if (mode === "scores") mapped = "2";
+    else if (mode === "pc-fullscreen") mapped = "3";
+
+    var valid = ["1", "2", "3", "4", "5", "6"];
+    currentFontScaleMode = valid.indexOf(mapped) >= 0 ? mapped : "1";
 
     var topSel = document.getElementById("topFontModeSelect");
     var mobSel = document.getElementById("mobileFontModeSelect");
     if (topSel) topSel.value = currentFontScaleMode;
     if (mobSel) mobSel.value = currentFontScaleMode;
 
-    document.body.classList.toggle("font-scores-only", currentFontScaleMode === "scores");
-    document.body.classList.toggle("font-pc-fullscreen-ratio", currentFontScaleMode === "pc-fullscreen");
-    syncFullscreenClass();
+    document.body.classList.toggle("font-scores-only", currentFontScaleMode === "2");
+    document.body.classList.remove("font-scale-3", "font-scale-4", "font-scale-5", "font-scale-6");
+    if (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6") {
+      document.body.classList.add("font-scale-" + currentFontScaleMode);
+    }
+    syncDisplayStateClasses();
     writeStorage("nohejbal_font_scale_mode", currentFontScaleMode);
   }
 
@@ -3088,6 +3115,10 @@
     else if (forceHide === false) sb.classList.remove("hidden");
     else sb.classList.toggle("hidden");
     btn.textContent = sb.classList.contains("hidden") ? "☰ Menu" : "☰ Skrýt menu";
+    syncDisplayStateClasses();
+    if (!isRemoteController) {
+      broadcastState();
+    }
   }
 
   function requestPcSidebarToggle() {
@@ -3132,7 +3163,7 @@
         if (req && typeof req.then === "function") {
           req.then(function() {
             pcFullscreenActive = true;
-            syncFullscreenClass();
+            syncDisplayStateClasses();
             updateFullscreenButtonLabels();
             broadcastState();
           }).catch(function() {});
@@ -3142,7 +3173,7 @@
         if (ext && typeof ext.then === "function") {
           ext.then(function() {
             pcFullscreenActive = false;
-            syncFullscreenClass();
+            syncDisplayStateClasses();
             updateFullscreenButtonLabels();
             broadcastState();
           }).catch(function() {});
@@ -3171,7 +3202,7 @@
     if (!isRemoteController) {
       pcFullscreenActive = Boolean(document.fullscreenElement);
     }
-    syncFullscreenClass();
+    syncDisplayStateClasses();
     updateFullscreenButtonLabels();
     if (!isRemoteController) {
       broadcastState();
@@ -3683,7 +3714,7 @@
 
     renderSetBoxes();
     renderCountdown();
-    syncFullscreenClass();
+    syncDisplayStateClasses();
     updateFullscreenButtonLabels();
     updateUndoButtons();
     updateNumpadMiniMonitor();
