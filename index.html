@@ -1449,23 +1449,21 @@
 
   .hist-chip {
     display: inline-flex;
-    align-items: stretch;
+    align-items: center;
     border-radius: 6px;
     font-size: 0.9em;
     font-weight: 900;
     border: 1px solid var(--border);
-    overflow: hidden;
-    padding: 0;
+    padding: 3px 9px;
+    line-height: 1.2;
   }
 
-  .hist-chip-single {
-    padding: 2px 8px;
-  }
-
-  .hist-chip-half {
-    padding: 2px 8px;
-    display: inline-flex;
-    align-items: center;
+  .hist-chip-label {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.56);
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
   }
 
   @media (max-width: 900px) {
@@ -1642,6 +1640,12 @@
         <option value="carhorn">Klakson</option>
         <option value="bell">Zvonec</option>
         <option value="gong">Gong</option>
+      </select>
+    </label>
+    <label>Vzor remízy v historii turnaje:
+      <select id="drawPatternSelect" onchange="changeDrawPattern()">
+        <option value="top-bottom">Horní a dolní polovina</option>
+        <option value="stripes">Více vodorovných pruhů</option>
       </select>
     </label>
     <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
@@ -2105,6 +2109,7 @@
   var currentColor0 = "#3b82f6";
   var currentColor1 = "#ef4444";
   var currentTimeSound = "current";
+  var currentDrawPattern = "top-bottom";
   var currentFontScaleMode = "1";
   var popoverTarget = null;
   var activePickerSide = 0;
@@ -2191,6 +2196,19 @@
     } else {
       broadcastState();
     }
+  }
+
+  function applyDrawPattern(pat) {
+    currentDrawPattern = (pat === "stripes") ? "stripes" : "top-bottom";
+    var sel = document.getElementById("drawPatternSelect");
+    if (sel) sel.value = currentDrawPattern;
+    writeStorage("nohejbal_draw_pattern", currentDrawPattern);
+    renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
+  }
+
+  function changeDrawPattern() {
+    applyDrawPattern(document.getElementById("drawPatternSelect").value);
+    broadcastState();
   }
 
   function toggleTopBarCollapsed(forceState) {
@@ -2698,13 +2716,11 @@
     return Array.isArray(items) ? items.map(function(it) {
       return {
         text: it.text,
-        leftText: it.leftText || null,
-        rightText: it.rightText || null,
         winner: it.winner,
         c0: it.c0,
         c1: it.c1,
         bgColor: it.bgColor || null,
-        splitColors: it.splitColors ? { left: it.splitColors.left, right: it.splitColors.right } : null
+        isDraw: Boolean(it.isDraw)
       };
     }) : [];
   }
@@ -2736,44 +2752,30 @@
       var chip = document.createElement("span");
       chip.className = "hist-chip";
 
-      if (item.splitColors && item.splitColors.left && item.splitColors.right) {
-        var leftHalf = document.createElement("span");
-        leftHalf.className = "hist-chip-half";
-        leftHalf.style.background = item.splitColors.left;
-        leftHalf.style.color = getContrastTextColor(item.splitColors.left);
-
-        var rightHalf = document.createElement("span");
-        rightHalf.className = "hist-chip-half";
-        rightHalf.style.background = item.splitColors.right;
-        rightHalf.style.color = getContrastTextColor(item.splitColors.right);
-
-        if (item.leftText && item.rightText) {
-          leftHalf.textContent = item.leftText;
-          rightHalf.textContent = item.rightText;
+      var isDrawChip = Boolean(item.isDraw) && (containerId === "tournamentHistory");
+      if (isDrawChip) {
+        var colA = item.c0 || currentColor0;
+        var colB = item.c1 || currentColor1;
+        if (currentDrawPattern === "stripes") {
+          chip.style.background = "repeating-linear-gradient(to bottom, " +
+            colA + " 0px, " + colA + " 5px, " +
+            colB + " 5px, " + colB + " 10px)";
         } else {
-          var parts = (item.text || "").split(" – ");
-          if (parts.length === 2) {
-            leftHalf.textContent = parts[0];
-            rightHalf.textContent = parts[1];
-          } else {
-            var mid = Math.ceil((item.text || "").length / 2);
-            leftHalf.textContent = (item.text || "").slice(0, mid);
-            rightHalf.textContent = (item.text || "").slice(mid);
-          }
+          chip.style.background = "linear-gradient(to bottom, " +
+            colA + " 0%, " + colA + " 50%, " +
+            colB + " 50%, " + colB + " 100%)";
         }
-
-        chip.appendChild(leftHalf);
-        chip.appendChild(rightHalf);
+        var lbl = document.createElement("span");
+        lbl.className = "hist-chip-label";
+        lbl.textContent = item.text;
+        chip.appendChild(lbl);
       } else {
-        var single = document.createElement("span");
-        single.className = "hist-chip-single";
-        single.textContent = item.text;
+        chip.textContent = item.text;
         var bgHex = item.bgColor
           ? item.bgColor
           : ((item.winner === 0) ? (item.c0 || currentColor0) : (item.c1 || currentColor1));
-        single.style.background = bgHex;
-        single.style.color = getContrastTextColor(bgHex);
-        chip.appendChild(single);
+        chip.style.background = bgHex;
+        chip.style.color = getContrastTextColor(bgHex);
       }
 
       el.appendChild(chip);
@@ -3279,6 +3281,10 @@
       applyFontScaleMode(val);
       broadcastState();
       return;
+    } else if (cmd === "drawPattern") {
+      applyDrawPattern(val);
+      broadcastState();
+      return;
     } else if (cmd === "fullscreen") {
       toggleLocalFullscreen();
       return;
@@ -3515,16 +3521,13 @@
         var isDraw = (s0 === s1);
         var chipWinner = (s0 > s1) ? 0 : (s1 > s0 ? 1 : winner);
         var permanentWinColor = (chipWinner === 0) ? currentColor0 : currentColor1;
-        var splitColorsObj = isDraw ? { left: currentColor0, right: currentColor1 } : null;
         tournamentHistoryItems.push({
           text: matchRecordText,
-          leftText: name0 + " " + s0,
-          rightText: s1 + " " + name1 + (setsSummary ? " (" + setsSummary + ")" : ""),
           winner: chipWinner,
           c0: currentColor0,
           c1: currentColor1,
           bgColor: permanentWinColor,
-          splitColors: splitColorsObj
+          isDraw: isDraw
         });
         if (isDraw) {
           winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + " (" + setsSummary + ")";
@@ -3545,15 +3548,13 @@
       isMatchEnd = twoSetMatchDone;
       if (twoSetMatchDone) {
         var matchSetsSummary = currentSetScores.join(", ");
-        var twoSetScoreStr = name0 + " – " + name1 + " " + s0 + ":" + s1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : "");
+        var twoSetScoreStr = s0 + ":" + s1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : "");
         matchHistoryItems.push({
           text: twoSetScoreStr,
-          leftText: name0 + " " + s0,
-          rightText: s1 + " " + name1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : ""),
           winner: winner,
           c0: currentColor0,
           c1: currentColor1,
-          splitColors: { left: currentColor0, right: currentColor1 }
+          bgColor: (s0 === s1) ? "#64748b" : ((s0 > s1) ? currentColor0 : currentColor1)
         });
         if (s0 === s1) {
           winMessage = "Konec 2 setů! Remíza " + s0 + ":" + s1 + " (" + matchSetsSummary + ")";
@@ -3645,16 +3646,6 @@
 
     for (var k = 0; k < matchHistoryItems.length; k++) {
       matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
-      if (matchHistoryItems[k].splitColors) {
-        var tmpL = matchHistoryItems[k].splitColors.left;
-        matchHistoryItems[k].splitColors.left = matchHistoryItems[k].splitColors.right;
-        matchHistoryItems[k].splitColors.right = tmpL;
-      }
-      if (matchHistoryItems[k].leftText || matchHistoryItems[k].rightText) {
-        var tmpTxt = matchHistoryItems[k].leftText;
-        matchHistoryItems[k].leftText = matchHistoryItems[k].rightText;
-        matchHistoryItems[k].rightText = tmpTxt;
-      }
     }
 
     var n0El = document.getElementById("name0");
@@ -3914,6 +3905,7 @@
       setWinners: setWinners,
       timeLeft: timeLeft, timeRunning: timeRunning,
       timeSound: currentTimeSound,
+      drawPattern: currentDrawPattern,
       fontScaleMode: currentFontScaleMode,
       pcFullscreenActive: pcFullscreenActive,
       isLight: document.body.classList.contains("light-theme"),
@@ -3942,6 +3934,7 @@
     if (typeof st.timeLeft === "number") timeLeft = st.timeLeft;
     if (typeof st.timeRunning === "boolean") timeRunning = st.timeRunning;
     if (typeof st.timeSound === "string") applyTimeSound(st.timeSound);
+    if (typeof st.drawPattern === "string") applyDrawPattern(st.drawPattern);
     if (typeof st.fontScaleMode === "string") applyFontScaleMode(st.fontScaleMode);
     if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
     if (typeof st.isLight === "boolean") applyTheme(st.isLight);
@@ -4102,6 +4095,9 @@
 
   var savedSound = readStorage("nohejbal_time_sound");
   if (savedSound) applyTimeSound(savedSound);
+
+  var savedDrawPattern = readStorage("nohejbal_draw_pattern");
+  if (savedDrawPattern) applyDrawPattern(savedDrawPattern);
 
   var savedFontMode = readStorage("nohejbal_font_scale_mode");
   if (savedFontMode) applyFontScaleMode(savedFontMode);
