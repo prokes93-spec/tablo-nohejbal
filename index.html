@@ -713,7 +713,7 @@
     border: 3px solid var(--border);
     border-radius: 16px;
     padding: 14px 16px;
-    width: min(740px, 100%);
+    width: min(680px, 100%);
     max-height: 92vh;
     overflow-y: auto;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
@@ -886,9 +886,21 @@
     text-overflow: ellipsis;
   }
 
-  .numpad-pad-grid {
+  .controller-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .controller-row-3 {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .controller-row-2 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
     gap: 8px;
   }
 
@@ -903,7 +915,7 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: 58px;
+    min-height: 54px;
     touch-action: manipulation;
     transition: transform 0.08s ease, border-color 0.12s ease;
   }
@@ -938,20 +950,7 @@
   }
 
   .np-btn-hero .np-btn-sub {
-    font-size: 14px;
-  }
-
-  .np-btn-pri2 {
-    min-height: 70px;
-    border-width: 2.5px;
-  }
-
-  .np-btn-pri2 .np-btn-key {
-    font-size: 22px;
-  }
-
-  .np-btn-pri2 .np-btn-sub {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .np-home-plus {
@@ -975,7 +974,7 @@
   }
 
   .np-time {
-    background: color-mix(in srgb, #22c55e 20%, var(--bg));
+    background: color-mix(in srgb, #22c55e 22%, var(--bg));
     border-color: #22c55e;
   }
 
@@ -987,6 +986,17 @@
   .np-sys {
     background: color-mix(in srgb, #64748b var(--pad-minus-alpha), var(--bg));
     border-color: var(--border);
+  }
+
+  .np-undo-red {
+    background: #dc2626;
+    border-color: #991b1b;
+    min-height: 60px;
+  }
+
+  .np-undo-red .np-btn-key,
+  .np-undo-red .np-btn-sub {
+    color: #ffffff;
   }
 
   .np-legend {
@@ -1014,19 +1024,22 @@
   }
 
   @media (max-width: 520px) {
-    .numpad-pad-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .controller-rows {
+      gap: 6px;
+    }
+    .controller-row-3,
+    .controller-row-2 {
       gap: 6px;
     }
     .np-btn {
-      min-height: 52px;
+      min-height: 48px;
       padding: 6px 4px;
     }
     .np-btn-hero {
       min-height: 82px;
     }
-    .np-btn-pri2 {
-      min-height: 64px;
+    .np-undo-red {
+      min-height: 54px;
     }
   }
 
@@ -1402,7 +1415,7 @@
     <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
     <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
     <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
-    <button type="button" id="sideNumpadBtn" onclick="toggleNumpadModal()">⌨ Numpad tabulka (*)</button>
+    <button type="button" id="sideNumpadBtn" onclick="toggleNumpadModal()">🎛 Ovladač (*)</button>
   </div>
 
   <div class="side-group">
@@ -1429,7 +1442,7 @@
       <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
       <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
       <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
-      <button type="button" class="quick-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">⌨ Numpad (*)</button>
+      <button type="button" class="quick-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎛 Ovladač (*)</button>
       <div class="remote-banner" id="remoteBanner">
         <span id="remoteBannerText">📱 Ovládáte PC</span>
         <button type="button" onclick="disconnectRemote()">Odpojit</button>
@@ -1514,7 +1527,7 @@
     <div class="history-block" id="tournamentHistoryBlock" style="display: none;">
       <div class="history-line">Turnajová historie: <span id="tournamentHistory">zatím žádné zápasy</span></div>
     </div>
-    <div id="keyHint">Numpad: * Tabulka | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět</div>
+    <div id="keyHint">Numpad: * Ovladač | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět</div>
   </div>
 </main>
 
@@ -1564,7 +1577,7 @@
 <div class="modal-backdrop" id="numpadModalBackdrop" onclick="handleBackdropClick(event, 'numpadModalBackdrop')">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="numpadModalTitle">⌨ Numerický ovladač (*)</div>
+      <div class="modal-title" id="numpadModalTitle">🎛 Ovladač (*)</div>
       <button type="button" class="modal-close" onclick="toggleNumpadModal(false)">✕ Zavřít (*)</button>
     </div>
 
@@ -1589,78 +1602,85 @@
       </div>
     </div>
 
-    <div class="numpad-pad-grid">
-      <button type="button" class="np-btn np-sys" onclick="sendOrRun('swapServe')">
-        <span class="np-btn-key">7</span>
-        <span class="np-btn-sub">Podání</span>
-      </button>
-      <button type="button" class="np-btn np-time" onclick="sendOrRun('resetTime')">
-        <span class="np-btn-key">8</span>
-        <span class="np-btn-sub">Reset TIME</span>
-      </button>
-      <button type="button" class="np-btn np-sys" onclick="requestThemeToggle()">
-        <span class="np-btn-key">9</span>
-        <span class="np-btn-sub">Motiv</span>
-      </button>
-      <button type="button" class="np-btn np-flow" onclick="sendOrRun('newMatch')">
-        <span class="np-btn-key">/</span>
-        <span class="np-btn-sub">Nové utkání</span>
-      </button>
+    <div class="controller-rows">
+      <div class="controller-row-3">
+        <button type="button" class="np-btn np-sys" onclick="sendOrRun('swapServe')">
+          <span class="np-btn-key">7</span>
+          <span class="np-btn-sub">Podání</span>
+        </button>
+        <button type="button" class="np-btn np-sys" onclick="sendOrRun('swap')">
+          <span class="np-btn-key">5</span>
+          <span class="np-btn-sub">Strany</span>
+        </button>
+        <button type="button" class="np-btn np-sys" onclick="requestThemeToggle()">
+          <span class="np-btn-key">9</span>
+          <span class="np-btn-sub">Motiv</span>
+        </button>
+      </div>
 
-      <button type="button" class="np-btn np-btn-hero np-home-plus" onclick="sendOrRun('plus0')">
-        <span class="np-btn-key">4</span>
-        <span class="np-btn-sub">Levý +1</span>
-      </button>
-      <button type="button" class="np-btn np-btn-hero np-away-plus" onclick="sendOrRun('plus1')">
-        <span class="np-btn-key">6</span>
-        <span class="np-btn-sub">Pravý +1</span>
-      </button>
-      <button type="button" class="np-btn np-btn-pri2 np-time" onclick="sendOrRun('toggleTime')">
-        <span class="np-btn-key">2</span>
-        <span class="np-btn-sub">TIME</span>
-      </button>
-      <button type="button" class="np-btn np-btn-pri2 np-sys" id="npBtnUndo" onclick="sendOrRun('undo')" disabled>
-        <span class="np-btn-key">0</span>
-        <span class="np-btn-sub">Zpět</span>
-      </button>
+      <div class="controller-row-3">
+        <button type="button" class="np-btn np-btn-hero np-home-plus" onclick="sendOrRun('plus0')">
+          <span class="np-btn-key">4</span>
+          <span class="np-btn-sub">Levý +1</span>
+        </button>
+        <button type="button" class="np-btn np-btn-hero np-time" onclick="sendOrRun('toggleTime')">
+          <span class="np-btn-key">2</span>
+          <span class="np-btn-sub">TIME</span>
+        </button>
+        <button type="button" class="np-btn np-btn-hero np-away-plus" onclick="sendOrRun('plus1')">
+          <span class="np-btn-key">6</span>
+          <span class="np-btn-sub">Pravý +1</span>
+        </button>
+      </div>
 
-      <button type="button" class="np-btn np-home-minus" onclick="sendOrRun('minus0')">
-        <span class="np-btn-key">1</span>
-        <span class="np-btn-sub">Levý -1</span>
-      </button>
-      <button type="button" class="np-btn np-away-minus" onclick="sendOrRun('minus1')">
-        <span class="np-btn-key">3</span>
-        <span class="np-btn-sub">Pravý -1</span>
-      </button>
-      <button type="button" class="np-btn np-sys" onclick="sendOrRun('swap')">
-        <span class="np-btn-key">5</span>
-        <span class="np-btn-sub">Strany</span>
-      </button>
-      <button type="button" class="np-btn np-time" onclick="sendOrRun('soundTime')">
-        <span class="np-btn-key">,</span>
-        <span class="np-btn-sub">Zvuk TIME</span>
-      </button>
+      <div class="controller-row-3">
+        <button type="button" class="np-btn np-home-minus" onclick="sendOrRun('minus0')">
+          <span class="np-btn-key">1</span>
+          <span class="np-btn-sub">Levý -1</span>
+        </button>
+        <button type="button" class="np-btn np-time" onclick="sendOrRun('resetTime')">
+          <span class="np-btn-key">8</span>
+          <span class="np-btn-sub">Reset TIME</span>
+        </button>
+        <button type="button" class="np-btn np-away-minus" onclick="sendOrRun('minus1')">
+          <span class="np-btn-key">3</span>
+          <span class="np-btn-sub">Pravý -1</span>
+        </button>
+      </div>
 
-      <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('+')">
-        <span class="np-btn-key">+</span>
-        <span class="np-btn-sub">Další set</span>
-      </button>
-      <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('-')">
-        <span class="np-btn-key">-</span>
-        <span class="np-btn-sub">Set + strany</span>
-      </button>
-      <button type="button" class="np-btn np-sys" onclick="toggleNumpadModal(false)">
-        <span class="np-btn-key">*</span>
-        <span class="np-btn-sub">Zavřít</span>
-      </button>
+      <div class="controller-row-3">
+        <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('+')">
+          <span class="np-btn-key">+</span>
+          <span class="np-btn-sub">Další set</span>
+        </button>
+        <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('-')">
+          <span class="np-btn-key">-</span>
+          <span class="np-btn-sub">Set + strany</span>
+        </button>
+        <button type="button" class="np-btn np-flow" onclick="sendOrRun('newMatch')">
+          <span class="np-btn-key">/</span>
+          <span class="np-btn-sub">Nové utkání</span>
+        </button>
+      </div>
+
+      <div class="controller-row-2">
+        <button type="button" class="np-btn np-undo-red" id="npBtnUndo" onclick="sendOrRun('undo')" disabled>
+          <span class="np-btn-key">0</span>
+          <span class="np-btn-sub">Zpět</span>
+        </button>
+        <button type="button" class="np-btn np-sys" onclick="toggleNumpadModal(false)">
+          <span class="np-btn-key">*</span>
+          <span class="np-btn-sub">Zavřít</span>
+        </button>
+      </div>
     </div>
 
     <div class="np-legend">
       <span class="np-legend-item"><span class="np-swatch" style="background: var(--team0-color);"></span>Levá strana</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: var(--team1-color);"></span>Pravá strana</span>
-      <span class="np-legend-item"><span class="np-swatch" style="background: #22c55e;"></span>TIME &amp; zvuk</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #22c55e;"></span>TIME</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: #10b981;"></span>Set / utkání</span>
-      <span class="np-legend-item"><span class="np-swatch" style="background: #64748b;"></span>Systém &amp; zpět</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #dc2626;"></span>Zpět (0)</span>
     </div>
   </div>
 </div>
@@ -3282,9 +3302,9 @@
   function updateKeyHints() {
     var map = document.getElementById("keyMapSelect").value;
     var hint = document.getElementById("keyHint");
-    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad * Tabulka, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
-    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad * Tabulka, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
-    else hint.textContent = "Numpad: * Tabulka | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět";
+    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad * Ovladač, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
+    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad * Ovladač, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
+    else hint.textContent = "Numpad: * Ovladač | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět";
   }
 
   document.addEventListener("keydown", function(e) {
