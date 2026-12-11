@@ -100,6 +100,45 @@
     display: none;
   }
 
+  /* Režim 1: Pouze číslice aktuálních bodů */
+  body.font-scores-only .score {
+    font-size: clamp(92px, 28vh, 330px);
+    letter-spacing: -5px;
+  }
+
+  @media (max-width: 750px) {
+    body.font-scores-only .score {
+      font-size: 84px;
+      letter-spacing: -3px;
+    }
+  }
+
+  /* Režim 2: Vše v poměru zachování výchozích velikostí - POUZE pro celou obrazovku u PC */
+  @media (min-width: 751px) {
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .main-area {
+      font-size: 1.18em;
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .team-name {
+      font-size: clamp(26px, 4.2vw, 56px);
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .score {
+      font-size: clamp(86px, 25vh, 300px);
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .big-series {
+      font-size: clamp(44px, 5.4vw, 68px);
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .sub-sets {
+      font-size: clamp(18px, 2.1vw, 26px);
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .countdown-val,
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .clock-box {
+      font-size: clamp(32px, 3.3vw, 44px);
+    }
+    body.font-pc-fullscreen-ratio.is-pc-fullscreen .history {
+      font-size: clamp(16px, 1.9vw, 22px);
+    }
+  }
+
   .corner-room-code {
     position: fixed;
     top: 8px;
@@ -461,6 +500,38 @@
     font-size: 13px;
     font-weight: 900;
     background: var(--panel);
+  }
+
+  .quick-select {
+    width: auto;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    background: var(--panel);
+  }
+
+  .mobile-font-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .mobile-font-bar select {
+    width: auto;
+    flex: 1;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  body.remote-mode .mobile-font-bar {
+    display: flex;
   }
 
   .controller-launch-btn {
@@ -1588,6 +1659,11 @@
         <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
         <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
         <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
+        <select class="quick-select" id="topFontModeSelect" title="Nastavení velikosti písma" onchange="changeFontScaleMode(this.value)">
+          <option value="default">🔤 Písmo: Výchozí</option>
+          <option value="scores">🔤 Písmo: Pouze číslice bodů</option>
+          <option value="pc-fullscreen">🔤 Písmo: Vše v poměru (celá obr. PC)</option>
+        </select>
         <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
         <button type="button" class="quick-btn" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
         <div class="remote-banner" id="remoteBanner">
@@ -1599,6 +1675,15 @@
       </div>
       <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Skrýt / zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
     </div>
+  </div>
+
+  <div class="mobile-font-bar" id="mobileFontBar">
+    <span>🔤 Velikost písma:</span>
+    <select id="mobileFontModeSelect" onchange="changeFontScaleMode(this.value)">
+      <option value="default">Výchozí</option>
+      <option value="scores">Pouze číslice bodů</option>
+      <option value="pc-fullscreen">Vše v poměru (celá obrazovka PC)</option>
+    </select>
   </div>
 
   <div class="match-status">
@@ -1996,6 +2081,7 @@
   var currentColor0 = "#3b82f6";
   var currentColor1 = "#ef4444";
   var currentTimeSound = "current";
+  var currentFontScaleMode = "default";
   var popoverTarget = null;
   var activePickerSide = 0;
 
@@ -2035,6 +2121,35 @@
     try {
       if (window.localStorage) window.localStorage.setItem(key, value);
     } catch (e) {}
+  }
+
+  function syncFullscreenClass() {
+    var activeFs = Boolean(document.fullscreenElement) || Boolean(pcFullscreenActive);
+    document.body.classList.toggle("is-pc-fullscreen", activeFs);
+  }
+
+  function applyFontScaleMode(mode) {
+    var valid = ["default", "scores", "pc-fullscreen"];
+    currentFontScaleMode = valid.indexOf(mode) >= 0 ? mode : "default";
+
+    var topSel = document.getElementById("topFontModeSelect");
+    var mobSel = document.getElementById("mobileFontModeSelect");
+    if (topSel) topSel.value = currentFontScaleMode;
+    if (mobSel) mobSel.value = currentFontScaleMode;
+
+    document.body.classList.toggle("font-scores-only", currentFontScaleMode === "scores");
+    document.body.classList.toggle("font-pc-fullscreen-ratio", currentFontScaleMode === "pc-fullscreen");
+    syncFullscreenClass();
+    writeStorage("nohejbal_font_scale_mode", currentFontScaleMode);
+  }
+
+  function changeFontScaleMode(val) {
+    applyFontScaleMode(val);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "fontScaleMode", val: currentFontScaleMode });
+    } else {
+      broadcastState();
+    }
   }
 
   function toggleTopBarCollapsed(forceState) {
@@ -3017,6 +3132,7 @@
         if (req && typeof req.then === "function") {
           req.then(function() {
             pcFullscreenActive = true;
+            syncFullscreenClass();
             updateFullscreenButtonLabels();
             broadcastState();
           }).catch(function() {});
@@ -3026,6 +3142,7 @@
         if (ext && typeof ext.then === "function") {
           ext.then(function() {
             pcFullscreenActive = false;
+            syncFullscreenClass();
             updateFullscreenButtonLabels();
             broadcastState();
           }).catch(function() {});
@@ -3053,7 +3170,10 @@
   document.addEventListener("fullscreenchange", function() {
     if (!isRemoteController) {
       pcFullscreenActive = Boolean(document.fullscreenElement);
-      updateFullscreenButtonLabels();
+    }
+    syncFullscreenClass();
+    updateFullscreenButtonLabels();
+    if (!isRemoteController) {
       broadcastState();
     }
   });
@@ -3108,6 +3228,10 @@
   function executeAction(cmd, val) {
     if (cmd === "theme") {
       applyTheme(Boolean(val));
+      broadcastState();
+      return;
+    } else if (cmd === "fontScaleMode") {
+      applyFontScaleMode(val);
       broadcastState();
       return;
     } else if (cmd === "fullscreen") {
@@ -3559,6 +3683,7 @@
 
     renderSetBoxes();
     renderCountdown();
+    syncFullscreenClass();
     updateFullscreenButtonLabels();
     updateUndoButtons();
     updateNumpadMiniMonitor();
@@ -3743,6 +3868,7 @@
       setWinners: setWinners,
       timeLeft: timeLeft, timeRunning: timeRunning,
       timeSound: currentTimeSound,
+      fontScaleMode: currentFontScaleMode,
       pcFullscreenActive: pcFullscreenActive,
       isLight: document.body.classList.contains("light-theme"),
       c0: currentColor0,
@@ -3770,6 +3896,7 @@
     if (typeof st.timeLeft === "number") timeLeft = st.timeLeft;
     if (typeof st.timeRunning === "boolean") timeRunning = st.timeRunning;
     if (typeof st.timeSound === "string") applyTimeSound(st.timeSound);
+    if (typeof st.fontScaleMode === "string") applyFontScaleMode(st.fontScaleMode);
     if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
     if (typeof st.isLight === "boolean") applyTheme(st.isLight);
     if (st.c0 && st.c1) applyTeamColors(st.c0, st.c1);
@@ -3929,6 +4056,9 @@
 
   var savedSound = readStorage("nohejbal_time_sound");
   if (savedSound) applyTimeSound(savedSound);
+
+  var savedFontMode = readStorage("nohejbal_font_scale_mode");
+  if (savedFontMode) applyFontScaleMode(savedFontMode);
 
   if (readStorage("nohejbal_theme") === "light") applyTheme(true);
   if (readStorage("nohejbal_topbar_collapsed") === "1") toggleTopBarCollapsed(true);
