@@ -7,19 +7,21 @@
 <title>Nohejbal – Počítadlo &amp; Turnajový ovladač</title>
 <script>
   (function() {
-    var manifest = {
-      name: "Nohejbal – Počítadlo",
-      short_name: "Nohejbal",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#0f172a",
-      theme_color: "#0f172a"
-    };
-    var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    var link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
+    try {
+      var manifest = {
+        name: "Nohejbal – Počítadlo",
+        short_name: "Nohejbal",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a"
+      };
+      var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      var link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
   })();
 </script>
 <style>
@@ -699,7 +701,7 @@
     background: rgba(2, 6, 23, 0.72);
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
 
   .modal-backdrop.visible {
@@ -710,14 +712,14 @@
     background: var(--panel);
     border: 3px solid var(--border);
     border-radius: 16px;
-    padding: 16px 18px;
+    padding: 14px 16px;
     width: min(740px, 100%);
-    max-height: 90vh;
+    max-height: 92vh;
     overflow-y: auto;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   .confirm-modal-box {
@@ -761,11 +763,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .modal-title {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
     color: var(--text);
   }
@@ -777,58 +779,184 @@
     font-weight: 900;
   }
 
-  .numpad-layout {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto auto auto auto auto;
-    gap: 8px;
-  }
-
-  .np-key-card {
+  .remote-mini-monitor {
     background: var(--bg);
     border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
+    border-radius: 12px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    min-height: 66px;
-  }
-
-  .np-key-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 6px;
   }
 
-  .np-key-symbol {
-    font-family: monospace;
-    font-size: 18px;
-    font-weight: 900;
-    line-height: 1.1;
-    color: var(--text);
+  .remote-mini-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
   }
 
-  .np-key-desc {
+  .remote-mini-team {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    border-left: 4px solid transparent;
+    padding-left: 7px;
+  }
+
+  .remote-mini-team.right {
+    text-align: right;
+    border-left: none;
+    border-right: 4px solid transparent;
+    padding-left: 0;
+    padding-right: 7px;
+  }
+
+  .remote-mini-tname {
     font-size: 12px;
     font-weight: 900;
-    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--subtext);
   }
 
-  .np-key-plus {
-    grid-row: span 2;
+  .remote-mini-serve {
+    font-size: 10px;
+    font-weight: 900;
+    color: #22c55e;
+    letter-spacing: 0.5px;
+    min-height: 13px;
   }
 
-  .np-key-zero {
-    grid-column: span 2;
+  .remote-mini-scorebox {
+    text-align: center;
+    padding: 2px 10px;
+  }
+
+  .remote-mini-score {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .remote-mini-sets {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .remote-mini-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .remote-mini-time {
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .remote-mini-time.running {
+    border-color: #22c55e;
+    color: #22c55e;
+  }
+
+  .remote-mini-time.expired {
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+
+  .remote-mini-banner {
+    color: #10b981;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .numpad-pad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .np-btn {
+    width: 100%;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 58px;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+
+  .np-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .np-btn-key {
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .np-btn-sub {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--subtext);
+    text-align: center;
+  }
+
+  .np-btn-hero {
+    min-height: 92px;
+    border-width: 3px;
+  }
+
+  .np-btn-hero .np-btn-key {
+    font-size: 28px;
+  }
+
+  .np-btn-hero .np-btn-sub {
+    font-size: 14px;
+  }
+
+  .np-btn-pri2 {
+    min-height: 70px;
+    border-width: 2.5px;
+  }
+
+  .np-btn-pri2 .np-btn-key {
+    font-size: 22px;
+  }
+
+  .np-btn-pri2 .np-btn-sub {
+    font-size: 12px;
   }
 
   .np-home-plus {
-    background: color-mix(in srgb, var(--team0-color) var(--pad-tint-alpha), var(--bg));
-    border-color: color-mix(in srgb, var(--team0-color) 62%, var(--border));
+    background: color-mix(in srgb, var(--team0-color) 24%, var(--bg));
+    border-color: var(--team0-color);
   }
 
   .np-home-minus {
@@ -837,8 +965,8 @@
   }
 
   .np-away-plus {
-    background: color-mix(in srgb, var(--team1-color) var(--pad-tint-alpha), var(--bg));
-    border-color: color-mix(in srgb, var(--team1-color) 62%, var(--border));
+    background: color-mix(in srgb, var(--team1-color) 24%, var(--bg));
+    border-color: var(--team1-color);
   }
 
   .np-away-minus {
@@ -847,8 +975,8 @@
   }
 
   .np-time {
-    background: color-mix(in srgb, #22c55e var(--pad-tint-alpha), var(--bg));
-    border-color: color-mix(in srgb, #22c55e 55%, var(--border));
+    background: color-mix(in srgb, #22c55e 20%, var(--bg));
+    border-color: #22c55e;
   }
 
   .np-flow {
@@ -864,8 +992,8 @@
   .np-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 14px;
-    font-size: 12px;
+    gap: 6px 12px;
+    font-size: 11px;
     font-weight: bold;
     color: var(--muted);
     padding-top: 2px;
@@ -874,26 +1002,31 @@
   .np-legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .np-swatch {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border-radius: 3px;
     border: 1px solid var(--border);
     display: inline-block;
   }
 
-  @media (max-width: 600px) {
-    .numpad-layout {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: none;
+  @media (max-width: 520px) {
+    .numpad-pad-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
     }
-    .np-key-plus,
-    .np-key-zero {
-      grid-column: span 1;
-      grid-row: span 1;
+    .np-btn {
+      min-height: 52px;
+      padding: 6px 4px;
+    }
+    .np-btn-hero {
+      min-height: 82px;
+    }
+    .np-btn-pri2 {
+      min-height: 64px;
     }
   }
 
@@ -1431,87 +1564,97 @@
 <div class="modal-backdrop" id="numpadModalBackdrop" onclick="handleBackdropClick(event, 'numpadModalBackdrop')">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="numpadModalTitle">⌨ Rozložení numerické klávesnice (*)</div>
+      <div class="modal-title" id="numpadModalTitle">⌨ Numerický ovladač (*)</div>
       <button type="button" class="modal-close" onclick="toggleNumpadModal(false)">✕ Zavřít (*)</button>
     </div>
-    <div class="numpad-layout">
-      <div class="np-key-card np-flow">
-        <div class="np-key-top"><span class="np-key-symbol">/</span></div>
-        <div class="np-key-desc">Nové utkání</div>
-      </div>
-      <div class="np-key-card np-sys">
-        <div class="np-key-top"><span class="np-key-symbol">*</span></div>
-        <div class="np-key-desc">Zavřít tabulku</div>
-      </div>
-      <div class="np-key-card np-flow">
-        <div class="np-key-top"><span class="np-key-symbol">-</span></div>
-        <div class="np-key-desc">Další set + otočit strany</div>
-      </div>
-      <div class="np-key-card np-flow">
-        <div class="np-key-top"><span class="np-key-symbol">+</span></div>
-        <div class="np-key-desc">Další set / hra</div>
-      </div>
 
-      <div class="np-key-card np-sys">
-        <div class="np-key-top"><span class="np-key-symbol">7</span></div>
-        <div class="np-key-desc">Prohodit podání</div>
+    <div class="remote-mini-monitor" id="numpadMiniMonitor">
+      <div class="remote-mini-top">
+        <div class="remote-mini-team" id="npMiniTeam0">
+          <span class="remote-mini-tname" id="npMiniName0">DOMÁCÍ</span>
+          <span class="remote-mini-serve" id="npMiniServe0">● PODÁNÍ</span>
+        </div>
+        <div class="remote-mini-scorebox">
+          <div class="remote-mini-score" id="npMiniScore">0 : 0</div>
+          <div class="remote-mini-sets" id="npMiniSets">Sety 0 : 0 (1. set)</div>
+        </div>
+        <div class="remote-mini-team right" id="npMiniTeam1">
+          <span class="remote-mini-tname" id="npMiniName1">HOSTÉ</span>
+          <span class="remote-mini-serve" id="npMiniServe1"></span>
+        </div>
       </div>
-      <div class="np-key-card np-time">
-        <div class="np-key-top"><span class="np-key-symbol">8</span></div>
-        <div class="np-key-desc">Reset TIME (30 s)</div>
-      </div>
-      <div class="np-key-card np-sys">
-        <div class="np-key-top"><span class="np-key-symbol">9</span></div>
-        <div class="np-key-desc">Světlý / tmavý režim</div>
-      </div>
-      <div class="np-key-card np-flow np-key-plus">
-        <div class="np-key-top"><span class="np-key-symbol">+</span></div>
-        <div class="np-key-desc">Potvrdit set / další hru</div>
-      </div>
-
-      <div class="np-key-card np-home-plus">
-        <div class="np-key-top"><span class="np-key-symbol">4</span></div>
-        <div class="np-key-desc">Levý +1 bod</div>
-      </div>
-      <div class="np-key-card np-sys">
-        <div class="np-key-top"><span class="np-key-symbol">5</span></div>
-        <div class="np-key-desc">Otočit strany</div>
-      </div>
-      <div class="np-key-card np-away-plus">
-        <div class="np-key-top"><span class="np-key-symbol">6</span></div>
-        <div class="np-key-desc">Pravý +1 bod</div>
-      </div>
-
-      <div class="np-key-card np-home-minus">
-        <div class="np-key-top"><span class="np-key-symbol">1</span></div>
-        <div class="np-key-desc">Levý -1 bod</div>
-      </div>
-      <div class="np-key-card np-time">
-        <div class="np-key-top"><span class="np-key-symbol">2</span></div>
-        <div class="np-key-desc">Start / pauza TIME</div>
-      </div>
-      <div class="np-key-card np-away-minus">
-        <div class="np-key-top"><span class="np-key-symbol">3</span></div>
-        <div class="np-key-desc">Pravý -1 bod</div>
-      </div>
-      <div class="np-key-card np-flow">
-        <div class="np-key-top"><span class="np-key-symbol">-</span></div>
-        <div class="np-key-desc">Set + otočit strany</div>
-      </div>
-
-      <div class="np-key-card np-sys np-key-zero">
-        <div class="np-key-top"><span class="np-key-symbol">0</span></div>
-        <div class="np-key-desc">Krok zpět</div>
-      </div>
-      <div class="np-key-card np-time">
-        <div class="np-key-top"><span class="np-key-symbol">, / .</span></div>
-        <div class="np-key-desc">Zvukový tón TIME</div>
-      </div>
-      <div class="np-key-card np-sys">
-        <div class="np-key-top"><span class="np-key-symbol">M</span></div>
-        <div class="np-key-desc">Skrýt / zobrazit menu</div>
+      <div class="remote-mini-bottom">
+        <span class="remote-mini-time" id="npMiniTime">TIME: 30 s</span>
+        <span class="remote-mini-banner" id="npMiniBanner"></span>
       </div>
     </div>
+
+    <div class="numpad-pad-grid">
+      <button type="button" class="np-btn np-sys" onclick="sendOrRun('swapServe')">
+        <span class="np-btn-key">7</span>
+        <span class="np-btn-sub">Podání</span>
+      </button>
+      <button type="button" class="np-btn np-time" onclick="sendOrRun('resetTime')">
+        <span class="np-btn-key">8</span>
+        <span class="np-btn-sub">Reset TIME</span>
+      </button>
+      <button type="button" class="np-btn np-sys" onclick="requestThemeToggle()">
+        <span class="np-btn-key">9</span>
+        <span class="np-btn-sub">Motiv</span>
+      </button>
+      <button type="button" class="np-btn np-flow" onclick="sendOrRun('newMatch')">
+        <span class="np-btn-key">/</span>
+        <span class="np-btn-sub">Nové utkání</span>
+      </button>
+
+      <button type="button" class="np-btn np-btn-hero np-home-plus" onclick="sendOrRun('plus0')">
+        <span class="np-btn-key">4</span>
+        <span class="np-btn-sub">Levý +1</span>
+      </button>
+      <button type="button" class="np-btn np-btn-hero np-away-plus" onclick="sendOrRun('plus1')">
+        <span class="np-btn-key">6</span>
+        <span class="np-btn-sub">Pravý +1</span>
+      </button>
+      <button type="button" class="np-btn np-btn-pri2 np-time" onclick="sendOrRun('toggleTime')">
+        <span class="np-btn-key">2</span>
+        <span class="np-btn-sub">TIME</span>
+      </button>
+      <button type="button" class="np-btn np-btn-pri2 np-sys" id="npBtnUndo" onclick="sendOrRun('undo')" disabled>
+        <span class="np-btn-key">0</span>
+        <span class="np-btn-sub">Zpět</span>
+      </button>
+
+      <button type="button" class="np-btn np-home-minus" onclick="sendOrRun('minus0')">
+        <span class="np-btn-key">1</span>
+        <span class="np-btn-sub">Levý -1</span>
+      </button>
+      <button type="button" class="np-btn np-away-minus" onclick="sendOrRun('minus1')">
+        <span class="np-btn-key">3</span>
+        <span class="np-btn-sub">Pravý -1</span>
+      </button>
+      <button type="button" class="np-btn np-sys" onclick="sendOrRun('swap')">
+        <span class="np-btn-key">5</span>
+        <span class="np-btn-sub">Strany</span>
+      </button>
+      <button type="button" class="np-btn np-time" onclick="sendOrRun('soundTime')">
+        <span class="np-btn-key">,</span>
+        <span class="np-btn-sub">Zvuk TIME</span>
+      </button>
+
+      <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('+')">
+        <span class="np-btn-key">+</span>
+        <span class="np-btn-sub">Další set</span>
+      </button>
+      <button type="button" class="np-btn np-flow" onclick="triggerNumpadFlow('-')">
+        <span class="np-btn-key">-</span>
+        <span class="np-btn-sub">Set + strany</span>
+      </button>
+      <button type="button" class="np-btn np-sys" onclick="toggleNumpadModal(false)">
+        <span class="np-btn-key">*</span>
+        <span class="np-btn-sub">Zavřít</span>
+      </button>
+    </div>
+
     <div class="np-legend">
       <span class="np-legend-item"><span class="np-swatch" style="background: var(--team0-color);"></span>Levá strana</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: var(--team1-color);"></span>Pravá strana</span>
@@ -1591,7 +1734,7 @@
     return { name: t.name, color: t.color };
   });
 
-  var gameMode = "match"; // "match" | "tournament"
+  var gameMode = "match";
   var currentSetScores = [];
   var tournamentHistoryItems = [];
 
@@ -1624,6 +1767,20 @@
   var isRemoteController = false;
   var connectedTargetCode = "";
   var roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+  function readStorage(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, value);
+    } catch (e) {}
+  }
 
   function updateRoomCodeDisplays(val) {
     var mEl = document.getElementById("myRoomCode");
@@ -1836,7 +1993,7 @@
 
   function loadSavedTeams() {
     try {
-      var raw = localStorage.getItem("nohejbal_teams_24_v2");
+      var raw = readStorage("nohejbal_teams_24_v2");
       if (raw) {
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length === 24) {
@@ -1860,7 +2017,7 @@
 
   function saveTeams() {
     try {
-      localStorage.setItem("nohejbal_teams_24_v2", JSON.stringify(tournamentTeams));
+      writeStorage("nohejbal_teams_24_v2", JSON.stringify(tournamentTeams));
     } catch (e) {}
   }
 
@@ -2000,8 +2157,72 @@
     var backdrop = document.getElementById("numpadModalBackdrop");
     var isOpen = backdrop.classList.contains("visible");
     var nextOpen = (typeof forceState === "boolean") ? forceState : !isOpen;
-    if (nextOpen) backdrop.classList.add("visible");
-    else backdrop.classList.remove("visible");
+    if (nextOpen) {
+      updateNumpadMiniMonitor();
+      backdrop.classList.add("visible");
+    } else {
+      backdrop.classList.remove("visible");
+    }
+  }
+
+  function triggerNumpadFlow(op) {
+    if (op === "+") {
+      if (locked && gameMode === "match") sendOrRun("next");
+      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("next");
+      else if (locked && gameMode === "tournament" && isMatchEnd) openNextTournamentMatchModal();
+    } else if (op === "-") {
+      if (locked && gameMode === "match") sendOrRun("nextSwap");
+      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("nextSwap");
+    }
+  }
+
+  function updateNumpadMiniMonitor() {
+    var mode = document.getElementById("modeSelect").value;
+    var n0 = document.getElementById("name0").value || "DOMÁCÍ";
+    var n1 = document.getElementById("name1").value || "HOSTÉ";
+
+    document.getElementById("npMiniName0").textContent = n0;
+    document.getElementById("npMiniName1").textContent = n1;
+    document.getElementById("npMiniTeam0").style.borderLeftColor = currentColor0;
+    document.getElementById("npMiniTeam1").style.borderRightColor = currentColor1;
+
+    document.getElementById("npMiniServe0").textContent = (serve === 0) ? "● PODÁNÍ" : "";
+    document.getElementById("npMiniServe1").textContent = (serve === 1) ? "PODÁNÍ ●" : "";
+
+    document.getElementById("npMiniScore").textContent = p0 + " : " + p1;
+
+    var setsLabel = "";
+    if (gameMode === "tournament") {
+      var tSetNum = (mode === "sets")
+        ? Math.min(s0 + s1 + (locked ? 0 : 1), 2)
+        : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
+      setsLabel = "Sety " + s0 + " : " + s1 + " (" + tSetNum + ". set)";
+    } else if (mode === "matches") {
+      var currentSetNum = Math.min(s0 + s1 + (locked ? 0 : 1), 3);
+      setsLabel = "Zápasy " + m0 + " : " + m1 + " | Sety " + s0 + " : " + s1 + " (" + currentSetNum + ". set)";
+    } else {
+      setsLabel = "Sety " + s0 + " : " + s1;
+    }
+    document.getElementById("npMiniSets").textContent = setsLabel;
+
+    var timeEl = document.getElementById("npMiniTime");
+    timeEl.classList.remove("running", "expired");
+    if (timeLeft <= 0) {
+      timeEl.classList.add("expired");
+      timeEl.textContent = "TIME: 0 s (vypršel)";
+    } else if (timeRunning) {
+      timeEl.classList.add("running");
+      timeEl.textContent = "TIME: " + timeLeft + " s (běží)";
+    } else {
+      timeEl.textContent = "TIME: " + timeLeft + " s";
+    }
+
+    var bannerEl = document.getElementById("npMiniBanner");
+    bannerEl.textContent = locked ? (winMessage || "Konec setu") : "";
+
+    var hasUndo = isRemoteController ? canUndoRemote : (undoStack.length > 0);
+    var npUndo = document.getElementById("npBtnUndo");
+    if (npUndo) npUndo.disabled = !hasUndo;
   }
 
   function handleBackdropClick(e, backdropId) {
@@ -2149,6 +2370,8 @@
     var hasUndo = isRemoteController ? canUndoRemote : (undoStack.length > 0);
     document.getElementById("quickUndoBtn").disabled = !hasUndo;
     document.getElementById("sideUndoBtn").disabled = !hasUndo;
+    var npUndo = document.getElementById("npBtnUndo");
+    if (npUndo) npUndo.disabled = !hasUndo;
   }
 
   function updateFullscreenButtonLabels() {
@@ -2161,7 +2384,7 @@
     var valid = ["current", "horn", "carhorn", "bell", "gong"];
     currentTimeSound = valid.indexOf(mode) >= 0 ? mode : "current";
     document.getElementById("timeSoundSelect").value = currentTimeSound;
-    try { localStorage.setItem("nohejbal_time_sound", currentTimeSound); } catch (e) {}
+    writeStorage("nohejbal_time_sound", currentTimeSound);
   }
 
   function changeTimeSound() {
@@ -2342,6 +2565,7 @@
         playTimeEndBuzzer();
       }
       renderCountdown();
+      updateNumpadMiniMonitor();
       broadcastState();
     }, 1000);
   }
@@ -2444,7 +2668,7 @@
       document.getElementById("themeBtn").textContent = "☀️ Přepnout na světlý režim";
       document.getElementById("quickThemeBtn").textContent = "☀️ Světlý režim";
     }
-    try { localStorage.setItem("nohejbal_theme", isLight ? "light" : "dark"); } catch (e) {}
+    writeStorage("nohejbal_theme", isLight ? "light" : "dark");
     renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
     renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
     renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
@@ -2461,20 +2685,28 @@
   }
 
   function toggleLocalFullscreen(forceState) {
-    var wantsFullscreen = (typeof forceState === "boolean") ? forceState : !document.fullscreenElement;
-    if (wantsFullscreen && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(function() {
-        pcFullscreenActive = true;
-        updateFullscreenButtonLabels();
-        broadcastState();
-      }).catch(function() {});
-    } else if (!wantsFullscreen && document.fullscreenElement) {
-      document.exitFullscreen().then(function() {
-        pcFullscreenActive = false;
-        updateFullscreenButtonLabels();
-        broadcastState();
-      }).catch(function() {});
-    }
+    try {
+      var wantsFullscreen = (typeof forceState === "boolean") ? forceState : !document.fullscreenElement;
+      if (wantsFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        var req = document.documentElement.requestFullscreen();
+        if (req && typeof req.then === "function") {
+          req.then(function() {
+            pcFullscreenActive = true;
+            updateFullscreenButtonLabels();
+            broadcastState();
+          }).catch(function() {});
+        }
+      } else if (!wantsFullscreen && document.fullscreenElement && document.exitFullscreen) {
+        var ext = document.exitFullscreen();
+        if (ext && typeof ext.then === "function") {
+          ext.then(function() {
+            pcFullscreenActive = false;
+            updateFullscreenButtonLabels();
+            broadcastState();
+          }).catch(function() {});
+        }
+      }
+    } catch (e) {}
   }
 
   function ensurePcFullscreenOnFirstGesture() {
@@ -2549,7 +2781,11 @@
   }
 
   function executeAction(cmd, val) {
-    if (cmd === "fullscreen") {
+    if (cmd === "theme") {
+      applyTheme(Boolean(val));
+      broadcastState();
+      return;
+    } else if (cmd === "fullscreen") {
       toggleLocalFullscreen();
       return;
     } else if (cmd === "setFullscreen") {
@@ -2999,6 +3235,7 @@
     renderCountdown();
     updateFullscreenButtonLabels();
     updateUndoButtons();
+    updateNumpadMiniMonitor();
 
     var banner = document.getElementById("winBanner");
     var nextSameBtn = document.getElementById("nextSameBtn");
@@ -3135,15 +3372,12 @@
     }
     if (code === "NumpadAdd" || key === "+") {
       e.preventDefault();
-      if (locked && gameMode === "match") sendOrRun("next");
-      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("next");
-      else if (locked && gameMode === "tournament" && isMatchEnd) openNextTournamentMatchModal();
+      triggerNumpadFlow("+");
       return;
     }
     if (code === "NumpadSubtract" || key === "-") {
       e.preventDefault();
-      if (locked && gameMode === "match") sendOrRun("nextSwap");
-      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("nextSwap");
+      triggerNumpadFlow("-");
       return;
     }
     if (code === "NumpadDecimal" || key === "," || key === ".") {
@@ -3361,14 +3595,10 @@
   renderTournamentList();
   applyTeamColors(currentColor0, currentColor1);
 
-  try {
-    var savedSound = localStorage.getItem("nohejbal_time_sound");
-    if (savedSound) applyTimeSound(savedSound);
-  } catch (e) {}
+  var savedSound = readStorage("nohejbal_time_sound");
+  if (savedSound) applyTimeSound(savedSound);
 
-  try {
-    if (localStorage.getItem("nohejbal_theme") === "light") applyTheme(true);
-  } catch (e) {}
+  if (readStorage("nohejbal_theme") === "light") applyTheme(true);
 
   setupScoreHoldHandlers("score0", "plus0", "full0");
   setupScoreHoldHandlers("score1", "plus1", "full1");
