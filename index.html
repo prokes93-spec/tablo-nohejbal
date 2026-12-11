@@ -426,6 +426,11 @@
     background: var(--panel);
   }
 
+  .controller-launch-btn {
+    border-color: #10b981;
+    background: color-mix(in srgb, #10b981 20%, var(--panel));
+  }
+
   #pcMenuBtn, #remoteReconnectBtn {
     display: none;
   }
@@ -701,7 +706,7 @@
     background: rgba(2, 6, 23, 0.72);
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: 10px;
   }
 
   .modal-backdrop.visible {
@@ -712,14 +717,14 @@
     background: var(--panel);
     border: 3px solid var(--border);
     border-radius: 16px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     width: min(680px, 100%);
-    max-height: 92vh;
+    max-height: 96vh;
     overflow-y: auto;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .confirm-modal-box {
@@ -782,11 +787,11 @@
   .remote-mini-monitor {
     background: var(--bg);
     border: 2px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
+    border-radius: 14px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
 
   .remote-mini-top {
@@ -799,44 +804,44 @@
   .remote-mini-team {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
-    border-left: 4px solid transparent;
-    padding-left: 7px;
+    border-left: 5px solid transparent;
+    padding-left: 8px;
   }
 
   .remote-mini-team.right {
     text-align: right;
     border-left: none;
-    border-right: 4px solid transparent;
+    border-right: 5px solid transparent;
     padding-left: 0;
-    padding-right: 7px;
+    padding-right: 8px;
   }
 
   .remote-mini-tname {
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 900;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--subtext);
+    color: var(--text);
   }
 
   .remote-mini-serve {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 900;
     color: #22c55e;
     letter-spacing: 0.5px;
-    min-height: 13px;
+    min-height: 14px;
   }
 
   .remote-mini-scorebox {
     text-align: center;
-    padding: 2px 10px;
+    padding: 2px 12px;
   }
 
   .remote-mini-score {
-    font-size: 32px;
+    font-size: 42px;
     font-weight: 900;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -844,10 +849,10 @@
   }
 
   .remote-mini-sets {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
-    color: var(--muted);
-    margin-top: 2px;
+    color: var(--subtext);
+    margin-top: 4px;
   }
 
   .remote-mini-bottom {
@@ -856,17 +861,18 @@
     align-items: center;
     gap: 8px;
     border-top: 1px solid var(--border);
-    padding-top: 6px;
-    font-size: 12px;
+    padding-top: 8px;
+    font-size: 14px;
     font-weight: 900;
   }
 
   .remote-mini-time {
-    padding: 3px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
     background: var(--panel);
     font-variant-numeric: tabular-nums;
+    font-size: 15px;
   }
 
   .remote-mini-time.running {
@@ -881,6 +887,7 @@
 
   .remote-mini-banner {
     color: #10b981;
+    font-size: 13px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -889,19 +896,13 @@
   .controller-rows {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .controller-row-3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .controller-row-2 {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 8px;
+    gap: 7px;
   }
 
   .np-btn {
@@ -909,13 +910,13 @@
     background: var(--bg);
     border: 2px solid var(--border);
     border-radius: 11px;
-    padding: 8px 6px;
+    padding: 7px 5px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: 54px;
+    min-height: 50px;
     touch-action: manipulation;
     transition: transform 0.08s ease, border-color 0.12s ease;
   }
@@ -926,7 +927,7 @@
 
   .np-btn-key {
     font-family: monospace;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 900;
     line-height: 1.05;
     color: var(--text);
@@ -941,12 +942,12 @@
   }
 
   .np-btn-hero {
-    min-height: 92px;
+    min-height: 82px;
     border-width: 3px;
   }
 
   .np-btn-hero .np-btn-key {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .np-btn-hero .np-btn-sub {
@@ -991,7 +992,6 @@
   .np-undo-red {
     background: #dc2626;
     border-color: #991b1b;
-    min-height: 60px;
   }
 
   .np-undo-red .np-btn-key,
@@ -1024,22 +1024,35 @@
   }
 
   @media (max-width: 520px) {
+    .modal-box {
+      padding: 10px;
+      gap: 7px;
+    }
+    .remote-mini-monitor {
+      padding: 10px 10px;
+      gap: 6px;
+    }
+    .remote-mini-tname {
+      font-size: 14px;
+    }
+    .remote-mini-score {
+      font-size: 38px;
+    }
+    .remote-mini-sets {
+      font-size: 12px;
+    }
     .controller-rows {
       gap: 6px;
     }
-    .controller-row-3,
-    .controller-row-2 {
+    .controller-row-3 {
       gap: 6px;
     }
     .np-btn {
-      min-height: 48px;
-      padding: 6px 4px;
+      min-height: 46px;
+      padding: 6px 3px;
     }
     .np-btn-hero {
-      min-height: 82px;
-    }
-    .np-undo-red {
-      min-height: 54px;
+      min-height: 74px;
     }
   }
 
@@ -1415,7 +1428,7 @@
     <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
     <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
     <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
-    <button type="button" id="sideNumpadBtn" onclick="toggleNumpadModal()">🎛 Ovladač (*)</button>
+    <button type="button" class="controller-launch-btn" id="sideNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
   </div>
 
   <div class="side-group">
@@ -1442,7 +1455,7 @@
       <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
       <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
       <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
-      <button type="button" class="quick-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎛 Ovladač (*)</button>
+      <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
       <div class="remote-banner" id="remoteBanner">
         <span id="remoteBannerText">📱 Ovládáte PC</span>
         <button type="button" onclick="disconnectRemote()">Odpojit</button>
@@ -1527,7 +1540,7 @@
     <div class="history-block" id="tournamentHistoryBlock" style="display: none;">
       <div class="history-line">Turnajová historie: <span id="tournamentHistory">zatím žádné zápasy</span></div>
     </div>
-    <div id="keyHint">Numpad: * Ovladač | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět</div>
+    <div id="keyHint">Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Zvuk TIME | * Ovladač</div>
   </div>
 </main>
 
@@ -1577,7 +1590,7 @@
 <div class="modal-backdrop" id="numpadModalBackdrop" onclick="handleBackdropClick(event, 'numpadModalBackdrop')">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="numpadModalTitle">🎛 Ovladač (*)</div>
+      <div class="modal-title" id="numpadModalTitle">🎮 Ovladač (*)</div>
       <button type="button" class="modal-close" onclick="toggleNumpadModal(false)">✕ Zavřít (*)</button>
     </div>
 
@@ -1663,10 +1676,14 @@
         </button>
       </div>
 
-      <div class="controller-row-2">
+      <div class="controller-row-3">
         <button type="button" class="np-btn np-undo-red" id="npBtnUndo" onclick="sendOrRun('undo')" disabled>
           <span class="np-btn-key">0</span>
           <span class="np-btn-sub">Zpět</span>
+        </button>
+        <button type="button" class="np-btn np-time" onclick="sendOrRun('soundTime')">
+          <span class="np-btn-key">,</span>
+          <span class="np-btn-sub">Zvuk TIME</span>
         </button>
         <button type="button" class="np-btn np-sys" onclick="toggleNumpadModal(false)">
           <span class="np-btn-key">*</span>
@@ -3302,9 +3319,9 @@
   function updateKeyHints() {
     var map = document.getElementById("keyMapSelect").value;
     var hint = document.getElementById("keyHint");
-    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad * Ovladač, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
-    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad * Ovladač, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
-    else hint.textContent = "Numpad: * Ovladač | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět";
+    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Zvuk TIME, * Ovladač";
+    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Zvuk TIME, * Ovladač";
+    else hint.textContent = "Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Zvuk TIME | * Ovladač";
   }
 
   document.addEventListener("keydown", function(e) {
