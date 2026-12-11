@@ -409,6 +409,12 @@
     flex-wrap: wrap;
     flex-shrink: 0;
     padding-right: 68px;
+    min-height: 36px;
+  }
+
+  .quick-bar.collapsed-bar {
+    min-height: 14px;
+    padding-right: 12px;
   }
 
   .quick-left {
@@ -416,6 +422,37 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+  }
+
+  .quick-collapsible {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quick-bar.collapsed-bar .quick-collapsible {
+    display: none;
+  }
+
+  .more-dots-btn {
+    width: auto;
+    padding: 6px 11px;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 900;
+    background: var(--panel);
+    letter-spacing: 1px;
+  }
+
+  .quick-bar.collapsed-bar .more-dots-btn {
+    padding: 2px 10px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+
+  .quick-bar.collapsed-bar .more-dots-btn:hover {
+    opacity: 1;
   }
 
   .quick-btn {
@@ -771,6 +808,13 @@
     gap: 10px;
   }
 
+  .modal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
   .modal-title {
     font-size: 18px;
     font-weight: 900;
@@ -782,6 +826,41 @@
     padding: 6px 12px;
     font-size: 13px;
     font-weight: 900;
+  }
+
+  .numpad-guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .numpad-guide-table th,
+  .numpad-guide-table td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .numpad-guide-table th {
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .numpad-key-badge {
+    display: inline-block;
+    min-width: 30px;
+    text-align: center;
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
   }
 
   .remote-mini-monitor {
@@ -1342,6 +1421,49 @@
     .countdown-val { font-size: 26px; }
     .clock-box { font-size: 22px; }
   }
+
+  @media print {
+    html, body {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      display: block !important;
+    }
+    body > *:not(#numpadGuideModalBackdrop) {
+      display: none !important;
+    }
+    #numpadGuideModalBackdrop {
+      display: block !important;
+      position: static !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    #numpadGuideModalBackdrop .modal-box {
+      width: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    #numpadGuideModalBackdrop .modal-header-actions {
+      display: none !important;
+    }
+    .numpad-guide-table th,
+    .numpad-guide-table td {
+      border-color: #000000 !important;
+      color: #000000 !important;
+      background: #ffffff !important;
+    }
+    .numpad-key-badge {
+      border-color: #000000 !important;
+      color: #000000 !important;
+      background: #f1f5f9 !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1457,21 +1579,25 @@
 </aside>
 
 <main class="main-area" id="mainArea">
-  <div class="quick-bar">
+  <div class="quick-bar" id="topQuickBar">
     <div class="quick-left">
-      <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
-      <button type="button" class="quick-btn" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
-      <button type="button" class="quick-btn" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
-      <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
-      <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
-      <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
-      <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
-      <div class="remote-banner" id="remoteBanner">
-        <span id="remoteBannerText">📱 Ovládáte PC</span>
-        <button type="button" onclick="disconnectRemote()">Odpojit</button>
+      <div class="quick-collapsible" id="quickCollapsible">
+        <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
+        <button type="button" class="quick-btn" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
+        <button type="button" class="quick-btn" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
+        <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+        <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
+        <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
+        <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
+        <button type="button" class="quick-btn" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
+        <div class="remote-banner" id="remoteBanner">
+          <span id="remoteBannerText">📱 Ovládáte PC</span>
+          <button type="button" onclick="disconnectRemote()">Odpojit</button>
+        </div>
+        <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
+        <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
-      <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
-      <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
+      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Skrýt / zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
     </div>
   </div>
 
@@ -1555,6 +1681,88 @@
 </main>
 
 <div class="color-popover" id="colorPopover"></div>
+
+<div class="modal-backdrop" id="numpadGuideModalBackdrop" onclick="handleBackdropClick(event, 'numpadGuideModalBackdrop')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadGuideModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="numpadGuideModalTitle">⌨️ Ovládání numerickou klávesnicí</div>
+      <div class="modal-header-actions">
+        <button type="button" class="modal-close primary" onclick="printNumpadGuide()">🖨️ Tisk</button>
+        <button type="button" class="modal-close" onclick="closeNumpadGuideModal()">✕ Zavřít</button>
+      </div>
+    </div>
+    <table class="numpad-guide-table">
+      <thead>
+        <tr>
+          <th style="width: 90px;">Klávesa</th>
+          <th>Funkce</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="numpad-key-badge">4</span></td>
+          <td><strong>Levý +1</strong> – přičte 1 bod levému družstvu a nastaví mu podání.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">6</span></td>
+          <td><strong>Pravý +1</strong> – přičte 1 bod pravému družstvu a nastaví mu podání.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">1</span></td>
+          <td><strong>Levý -1</strong> – odečte 1 bod levému družstvu v aktuálním setu.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">3</span></td>
+          <td><strong>Pravý -1</strong> – odečte 1 bod pravému družstvu v aktuálním setu.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">7</span></td>
+          <td><strong>Podání</strong> – přepne podání mezi levým a pravým družstvem.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">5</span></td>
+          <td><strong>Strany</strong> – prohodí levé a pravé družstvo včetně skóre, setů a barev.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">2</span></td>
+          <td><strong>TIME</strong> – spustí nebo pozastaví 30s odpočet TIME.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">8</span></td>
+          <td><strong>Reset TIME</strong> – zastaví odpočet a vrátí TIME zpět na 30 s.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">.</span></td>
+          <td><strong>Zvuk TIME</strong> – přehraje zvolený zvukový signál TIME.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">+</span></td>
+          <td><strong>Další set</strong> – po ukončení setu spustí další set (v turnaji po zápase výběr dvojice).</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">-</span></td>
+          <td><strong>Set + strany</strong> – po ukončení setu otočí strany a spustí další set.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">/</span></td>
+          <td><strong>Nové utkání</strong> – vynuluje aktuální sety/body a zahájí nové utkání.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">0</span></td>
+          <td><strong>Zpět</strong> – vrátí poslední akci (krok zpět).</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">9</span></td>
+          <td><strong>Motiv</strong> – přepne tmavý a světlý režim zobrazení.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">*</span></td>
+          <td><strong>Ovladač</strong> – otevře nebo zavře okno ovladače s náhledem stavu.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="nextTournamentModalBackdrop" onclick="handleBackdropClick(event, 'nextTournamentModalBackdrop')">
   <div class="modal-box confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="nextTournamentModalTitle">
@@ -1827,6 +2035,33 @@
     try {
       if (window.localStorage) window.localStorage.setItem(key, value);
     } catch (e) {}
+  }
+
+  function toggleTopBarCollapsed(forceState) {
+    var bar = document.getElementById("topQuickBar");
+    var btn = document.getElementById("topBarDotsBtn");
+    if (!bar) return;
+    var nextCollapsed = (typeof forceState === "boolean")
+      ? forceState
+      : !bar.classList.contains("collapsed-bar");
+    bar.classList.toggle("collapsed-bar", nextCollapsed);
+    if (btn) {
+      btn.textContent = nextCollapsed ? "⋯ Zobrazit lištu" : "⋯";
+      btn.title = nextCollapsed ? "Zobrazit horní lištu" : "Skrýt horní lištu";
+    }
+    writeStorage("nohejbal_topbar_collapsed", nextCollapsed ? "1" : "0");
+  }
+
+  function openNumpadGuideModal() {
+    document.getElementById("numpadGuideModalBackdrop").classList.add("visible");
+  }
+
+  function closeNumpadGuideModal() {
+    document.getElementById("numpadGuideModalBackdrop").classList.remove("visible");
+  }
+
+  function printNumpadGuide() {
+    window.print();
   }
 
   function updateRoomCodeDisplays(val) {
@@ -2474,7 +2709,6 @@
       var now = audioCtx.currentTime;
 
       if (currentTimeSound === "horn") {
-        // 2: Policejní houkačka opakovaná dvakrát
         var cycles = [0, 0.92];
         for (var c = 0; c < cycles.length; c++) {
           var baseT = now + cycles[c];
@@ -2495,7 +2729,6 @@
           pOsc.stop(baseT + 0.82);
         }
       } else if (currentTimeSound === "carhorn") {
-        // 3: Klakson (beze změny)
         var tones = [
           { start: 0, dur: 0.26 },
           { start: 0.34, dur: 0.42 }
@@ -2523,13 +2756,12 @@
           c2.stop(t1 + 0.02);
         }
       } else if (currentTimeSound === "bell") {
-        // 4: Kostelní / školní zvon (více harmonických + dozvuk)
         var bellPartials = [
-          { freq: 392.0, amp: 0.22, decay: 1.55 },   // G4 (hum/základ)
-          { freq: 784.0, amp: 0.26, decay: 1.45 },   // G5 (hlavní tón zvonu)
-          { freq: 932.33, amp: 0.14, decay: 1.15 },  // Bb5 (malá tercie)
-          { freq: 1174.66, amp: 0.16, decay: 0.95 }, // D6 (kvinta)
-          { freq: 1567.98, amp: 0.10, decay: 0.70 }  // G6 (oktáva)
+          { freq: 392.0, amp: 0.22, decay: 1.55 },
+          { freq: 784.0, amp: 0.26, decay: 1.45 },
+          { freq: 932.33, amp: 0.14, decay: 1.15 },
+          { freq: 1174.66, amp: 0.16, decay: 0.95 },
+          { freq: 1567.98, amp: 0.10, decay: 0.70 }
         ];
         for (var b = 0; b < bellPartials.length; b++) {
           var bp = bellPartials[b];
@@ -2546,7 +2778,6 @@
           bOsc.stop(now + bp.decay + 0.03);
         }
       } else if (currentTimeSound === "gong") {
-        // 5: Boxerský gong (kovový náraz + delší dozvuk)
         var gongDuration = 2.25;
         var gongPartials = [
           { freq: 185.0, endFreq: 179.0, amp: 0.28, type: "triangle" },
@@ -2576,7 +2807,6 @@
           gOsc.stop(now + gongDuration + 0.04);
         }
       } else {
-        // 1: Současný bzučák (beze změny)
         var osc1 = audioCtx.createOscillator();
         var osc2 = audioCtx.createOscillator();
         var filter = audioCtx.createBiquadFilter();
@@ -3404,6 +3634,7 @@
 
     if (key === "Escape") {
       toggleNumpadModal(false);
+      closeNumpadGuideModal();
       closeTeamPicker();
       closeColorPopover();
       closeResetConfirm();
@@ -3413,6 +3644,11 @@
 
     if (key.toLowerCase() === "m") {
       toggleLocalSidebar();
+      return;
+    }
+
+    if (key.toLowerCase() === "h") {
+      toggleTopBarCollapsed();
       return;
     }
 
@@ -3695,6 +3931,7 @@
   if (savedSound) applyTimeSound(savedSound);
 
   if (readStorage("nohejbal_theme") === "light") applyTheme(true);
+  if (readStorage("nohejbal_topbar_collapsed") === "1") toggleTopBarCollapsed(true);
 
   setupScoreHoldHandlers("score0", "plus0", "full0");
   setupScoreHoldHandlers("score1", "plus1", "full1");
