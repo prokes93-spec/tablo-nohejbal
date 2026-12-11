@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Nohejbal – Počítadlo &amp; Turnajový ovladač</title>
+<script>
+  (function() {
+    var manifest = {
+      name: "Nohejbal – Počítadlo",
+      short_name: "Nohejbal",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a"
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    var link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #151f32;
+    --border: #2c3b57;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --subtext: #cbd5e1;
+    --input-bg: #0b1120;
+    --team0-color: #3b82f6;
+    --team1-color: #ef4444;
+    --btn-plus-bg: #27354f;
+    --btn-plus-hover: #36496b;
+    --btn-plus-text: #f8fafc;
+    --badge-bg: #0b1120;
+    --badge-text: #f8fafc;
+    --badge-border: #64748b;
+    --win-bg: #065f46;
+    --win-border: #10b981;
+    --win-text: #ffffff;
+    --set-empty: #0b1120;
+    --pad-tint-alpha: 16%;
+    --pad-minus-alpha: 10%;
+  }
+
+  body.light-theme {
+    --bg: #ffffff;
+    --panel: #f1f5f9;
+    --border: #64748b;
+    --text: #000000;
+    --muted: #1e293b;
+    --subtext: #000000;
+    --input-bg: #ffffff;
+    --btn-plus-bg: #0f172a;
+    --btn-plus-hover: #1e293b;
+    --btn-plus-text: #ffffff;
+    --badge-bg: #e2e8f0;
+    --badge-text: #000000;
+    --badge-border: #334155;
+    --win-bg: #10b981;
+    --win-border: #047857;
+    --win-text: #000000;
+    --set-empty: #e2e8f0;
+    --pad-tint-alpha: 20%;
+    --pad-minus-alpha: 12%;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+  }
+
+  body {
+    display: flex;
+  }
+
+  :fullscreen, :fullscreen body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  :fullscreen #keyHint {
+    display: none;
+  }
+
+  .corner-room-code {
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    z-index: 40;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--text);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    opacity: 0.78;
+    user-select: none;
+    pointer-events: none;
+    line-height: 1.1;
+  }
+
+  .sidebar {
+    width: 350px;
+    min-width: 350px;
+    background: var(--panel);
+    border-right: 2px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .sidebar.hidden {
+    display: none;
+  }
+
+  .side-group {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .side-group-title {
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .side-group label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .row-inline {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35);
+  }
+
+  .inline-color-dot {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    min-width: 13px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.75);
+    vertical-align: middle;
+  }
+
+  .color-picker-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .color-picker-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 2px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .color-popover {
+    display: none;
+    position: fixed;
+    z-index: 90;
+    width: 256px;
+    max-height: 280px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .color-popover.open {
+    display: flex;
+  }
+
+  .color-option-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .color-option-item:hover {
+    border-color: var(--text);
+  }
+
+  #dot0 { background: var(--team0-color); }
+  #dot1 { background: var(--team1-color); }
+
+  select, button, input.code-input, input.side-text {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 2px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  input.code-input, input.side-text {
+    cursor: text;
+  }
+
+  input.code-input {
+    width: 96px;
+    text-align: center;
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+
+  button.primary {
+    background: #10b981;
+    color: #052e16;
+    border: 2px solid #059669;
+    font-weight: 900;
+  }
+
+  button.secondary-win {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 2px solid #f8fafc;
+    font-weight: 900;
+  }
+
+  button.danger {
+    border-color: #dc2626;
+    color: #ef4444;
+  }
+  body.light-theme button.danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  button.danger-solid {
+    background: #dc2626;
+    color: #ffffff;
+    border: 2px solid #991b1b;
+    font-weight: 900;
+  }
+
+  .tournament-list {
+    max-height: 245px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 2px;
+  }
+
+  .tournament-row {
+    display: grid;
+    grid-template-columns: 20px 1fr 24px auto auto;
+    gap: 4px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 5px;
+  }
+
+  .tournament-num {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .tournament-name-input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .row-color-dot-btn {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(148, 163, 184, 0.85);
+    cursor: pointer;
+  }
+
+  .assign-btn {
+    width: auto;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    border-radius: 5px;
+  }
+
+  .code-badge {
+    background: var(--badge-bg);
+    border: 2px solid var(--badge-border);
+    color: var(--badge-text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #64748b;
+    margin-right: 6px;
+  }
+  .status-dot.ok { background: #10b981; }
+
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .quick-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    padding-right: 68px;
+  }
+
+  .quick-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quick-btn {
+    width: auto;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    background: var(--panel);
+  }
+
+  #pcMenuBtn, #remoteReconnectBtn {
+    display: none;
+  }
+
+  body.remote-mode #pcMenuBtn,
+  body.remote-mode #remoteReconnectBtn {
+    display: inline-block;
+  }
+
+  .remote-banner {
+    display: none;
+    background: #065f46;
+    color: #ffffff;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 900;
+    align-items: center;
+    gap: 8px;
+  }
+  .remote-banner button {
+    width: auto;
+    padding: 4px 10px;
+    font-size: 12px;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #fff;
+  }
+
+  .match-status {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: 200px 1fr 200px;
+    align-items: stretch;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .side-cell {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 98px;
+  }
+
+  .time-cell {
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .time-cell:active {
+    transform: scale(0.98);
+  }
+
+  .time-cell.running {
+    border-color: #22c55e;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.28);
+  }
+
+  .time-cell.expired {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+  }
+
+  .cell-label {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .countdown-val {
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 900;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .time-sub {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+
+  .clock-box {
+    font-size: clamp(24px, 2.6vw, 34px);
+    font-weight: 900;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  .clock-spacer {
+    font-size: 11px;
+    line-height: 1.1;
+    opacity: 0;
+    user-select: none;
+  }
+
+  .match-center {
+    text-align: center;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .match-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .big-series {
+    font-size: clamp(36px, 4.6vw, 58px);
+    font-weight: 900;
+    margin: 1px 0;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .sub-sets {
+    font-size: clamp(15px, 1.8vw, 22px);
+    font-weight: 900;
+    color: var(--subtext);
+    margin-bottom: 4px;
+  }
+
+  .set-boxes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .set-box {
+    width: clamp(30px, 3.2vw, 40px);
+    height: clamp(30px, 3.2vw, 40px);
+    border-radius: 8px;
+    border: 3px solid var(--border);
+    background: var(--set-empty);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(14px, 1.6vw, 19px);
+    font-weight: 900;
+    color: var(--muted);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .set-box.win-home {
+    background: var(--team0-color);
+    border-color: var(--border);
+    transform: scale(1.06);
+  }
+
+  .set-box.win-away {
+    background: var(--team1-color);
+    border-color: var(--border);
+    transform: scale(1.06);
+  }
+
+  .banner-win {
+    grid-column: 1 / -1;
+    width: 100%;
+    background: var(--win-bg);
+    border: 2px solid var(--win-border);
+    color: var(--win-text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: clamp(16px, 2vw, 24px);
+  }
+
+  .win-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .banner-win button {
+    width: auto;
+    font-size: clamp(14px, 1.6vw, 18px);
+    padding: 7px 14px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .active-time-center-box {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 25;
+    width: min(44vw, 380px);
+    aspect-ratio: 1 / 1;
+    max-height: 82%;
+    background: var(--panel);
+    border: 6px solid #22c55e;
+    border-radius: 22px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(34, 197, 94, 0.35);
+    padding: 16px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .active-time-center-box.visible {
+    display: flex;
+  }
+
+  .center-time-label {
+    font-size: clamp(18px, 2.2vw, 28px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #22c55e;
+  }
+
+  .center-time-val {
+    font-size: clamp(84px, 18vw, 170px);
+    font-weight: 900;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .center-time-hint {
+    font-size: clamp(13px, 1.5vw, 17px);
+    font-weight: 900;
+    color: var(--muted);
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(2, 6, 23, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.visible {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--panel);
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    width: min(740px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .confirm-modal-box {
+    width: min(460px, 100%);
+  }
+
+  .confirm-desc {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--subtext);
+    font-weight: bold;
+  }
+
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .next-match-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .next-match-warn {
+    background: rgba(239, 68, 68, 0.14);
+    border: 2px solid #ef4444;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.4;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .modal-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .modal-close {
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .numpad-layout {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto;
+    gap: 8px;
+  }
+
+  .np-key-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 66px;
+  }
+
+  .np-key-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .np-key-symbol {
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .np-key-desc {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--subtext);
+  }
+
+  .np-key-plus {
+    grid-row: span 2;
+  }
+
+  .np-key-zero {
+    grid-column: span 2;
+  }
+
+  .np-home-plus {
+    background: color-mix(in srgb, var(--team0-color) var(--pad-tint-alpha), var(--bg));
+    border-color: color-mix(in srgb, var(--team0-color) 62%, var(--border));
+  }
+
+  .np-home-minus {
+    background: color-mix(in srgb, var(--team0-color) var(--pad-minus-alpha), var(--bg));
+    border-color: color-mix(in srgb, var(--team0-color) 42%, var(--border));
+  }
+
+  .np-away-plus {
+    background: color-mix(in srgb, var(--team1-color) var(--pad-tint-alpha), var(--bg));
+    border-color: color-mix(in srgb, var(--team1-color) 62%, var(--border));
+  }
+
+  .np-away-minus {
+    background: color-mix(in srgb, var(--team1-color) var(--pad-minus-alpha), var(--bg));
+    border-color: color-mix(in srgb, var(--team1-color) 42%, var(--border));
+  }
+
+  .np-time {
+    background: color-mix(in srgb, #22c55e var(--pad-tint-alpha), var(--bg));
+    border-color: color-mix(in srgb, #22c55e 55%, var(--border));
+  }
+
+  .np-flow {
+    background: color-mix(in srgb, #10b981 var(--pad-tint-alpha), var(--bg));
+    border-color: color-mix(in srgb, #10b981 55%, var(--border));
+  }
+
+  .np-sys {
+    background: color-mix(in srgb, #64748b var(--pad-minus-alpha), var(--bg));
+    border-color: var(--border);
+  }
+
+  .np-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .np-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .np-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    display: inline-block;
+  }
+
+  @media (max-width: 600px) {
+    .numpad-layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+    }
+    .np-key-plus,
+    .np-key-zero {
+      grid-column: span 1;
+      grid-row: span 1;
+    }
+  }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .picker-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .picker-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-card {
+    position: relative;
+    background: var(--panel);
+    border: 6px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .team-card.home-card {
+    border-color: var(--team0-color);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--team0-color) 32%, transparent);
+  }
+
+  .team-card.away-card {
+    border-color: var(--team1-color);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--team1-color) 32%, transparent);
+  }
+
+  .team-card.home-card.serving {
+    border-width: 8px;
+    box-shadow: inset 0 0 0 4px var(--team0-color), 0 0 26px color-mix(in srgb, var(--team0-color) 45%, transparent);
+  }
+
+  .team-card.away-card.serving {
+    border-width: 8px;
+    box-shadow: inset 0 0 0 4px var(--team1-color), 0 0 26px color-mix(in srgb, var(--team1-color) 45%, transparent);
+  }
+
+  .team-name {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(22px, 3.6vw, 48px);
+    font-weight: 900;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    text-align: center;
+    width: 100%;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .team-name.pickable {
+    cursor: pointer;
+  }
+
+  .team-name.editable {
+    cursor: text;
+  }
+
+  .score-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 30px);
+    margin: auto 0;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .score {
+    font-size: clamp(72px, 22vh, 260px);
+    font-weight: 900;
+    line-height: 0.9;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    letter-spacing: -4px;
+    color: var(--text);
+    transition: transform 0.12s ease;
+  }
+
+  .score.holding {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+
+  .serve-triangle {
+    width: 0;
+    height: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.25;
+    transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+    border-top: clamp(14px, 2.4vh, 34px) solid transparent;
+    border-bottom: clamp(14px, 2.4vh, 34px) solid transparent;
+  }
+
+  .serve-triangle.point-right {
+    border-left: clamp(22px, 3.6vh, 52px) solid var(--team0-color);
+    border-right: 0;
+  }
+
+  .serve-triangle.point-left {
+    border-right: clamp(22px, 3.6vh, 52px) solid var(--team1-color);
+    border-left: 0;
+  }
+
+  .home-card.serving .serve-triangle.point-right {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 12px var(--team0-color));
+  }
+
+  .away-card.serving .serve-triangle.point-left {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 12px var(--team1-color));
+  }
+
+  .team-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .btn-plus {
+    flex: 3;
+    font-size: 20px;
+    font-weight: 900;
+    padding: 12px 10px;
+    background: var(--btn-plus-bg);
+    color: var(--btn-plus-text);
+    border: 2px solid var(--border);
+    touch-action: manipulation;
+    display: none;
+  }
+  .btn-plus:active { background: var(--btn-plus-hover); transform: scale(0.98); }
+
+  .btn-minus {
+    flex: 1;
+    min-width: 60px;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 9px 10px;
+    touch-action: manipulation;
+  }
+
+  body.remote-mode .btn-plus {
+    display: block;
+  }
+
+  .history {
+    position: relative;
+    z-index: 2;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(14px, 1.6vw, 19px);
+    font-weight: 900;
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  .history-block {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    align-items: center;
+    flex: 1;
+  }
+
+  .history-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hist-chip {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-weight: 900;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .hist-chip-single {
+    padding: 2px 8px;
+  }
+
+  .hist-chip-half {
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .match-status {
+      grid-template-columns: 1fr 1fr;
+    }
+    .match-center {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+    .picker-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 750px) {
+    html, body {
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    body { flex-direction: column; }
+    .main-area { height: auto; min-height: 100vh; overflow: visible; }
+    .sidebar { width: 100%; min-width: 100%; height: auto; max-height: none; border-right: none; border-bottom: 2px solid var(--border); }
+    .board { grid-template-columns: 1fr 1fr; gap: 8px; min-height: 200px; overflow: visible; }
+    .active-time-center-box {
+      width: min(74vw, 260px);
+      aspect-ratio: auto;
+      min-height: 190px;
+      max-height: none;
+    }
+    .team-card { padding: 10px 6px; border-width: 4px; overflow: visible; }
+    .team-name { font-size: 20px; }
+    .score { font-size: 68px; letter-spacing: -2px; }
+    .big-series { font-size: 36px; }
+    .btn-plus { padding: 12px 6px; font-size: 17px; }
+    .btn-minus { min-width: 48px; padding: 9px 6px; font-size: 17px; }
+    .side-cell { min-height: 88px; padding: 8px; }
+    .countdown-val { font-size: 26px; }
+    .clock-box { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<span class="corner-room-code" id="cornerRoomCode">....</span>
+
+<aside class="sidebar hidden" id="sidebar">
+  <div class="side-group">
+    <div class="side-group-title">Pravidla hry</div>
+    <label>Typ akce:
+      <select id="gameModeSelect" onchange="changeGameMode()">
+        <option value="match">Zápas (2 družstva)</option>
+        <option value="tournament">Turnaj (soupiska 24 týmů)</option>
+      </select>
+    </label>
+    <label id="modeSelectWrap">Mód počítání:
+      <select id="modeSelect" onchange="changeSettings()">
+        <option value="matches">1) Zápasy (na 2 vítězné sety)</option>
+        <option value="sets">2) Pouze sety (2 sety – 2:0 nebo 1:1)</option>
+      </select>
+    </label>
+    <label>Set do:
+      <select id="ruleSelect" onchange="changeSettings()">
+        <option value="10">10 bodů (ČNS, bez rozdílu)</option>
+        <option value="11">11 bodů (o 2 body, max 15)</option>
+      </select>
+    </label>
+    <label id="thirdSetWrap">3. set od:
+      <select id="thirdSetSelect" onchange="changeSettings()">
+        <option value="5">5 : 5 (zkrácený)</option>
+        <option value="0">0 : 0 (celý)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="side-group">
+    <div class="side-group-title">Družstva a barvy obvodu (24 barev)</div>
+    <label>Název 1. družstva (vlevo):
+      <input class="side-text" id="sideName0" type="text" value="DOMÁCÍ" oninput="syncFromSidebar()">
+    </label>
+    <label>Barva obvodu 1. družstva:
+      <div class="row-inline">
+        <span class="color-dot" id="dot0"></span>
+        <div class="color-picker-wrap">
+          <button type="button" class="color-picker-btn" id="color0Btn" onclick="toggleColorPopover(event, 'color0')"></button>
+        </div>
+      </div>
+    </label>
+    <label>Název 2. družstva (vpravo):
+      <input class="side-text" id="sideName1" type="text" value="HOSTÉ" oninput="syncFromSidebar()">
+    </label>
+    <label>Barva obvodu 2. družstva:
+      <div class="row-inline">
+        <span class="color-dot" id="dot1"></span>
+        <div class="color-picker-wrap">
+          <button type="button" class="color-picker-btn" id="color1Btn" onclick="toggleColorPopover(event, 'color1')"></button>
+        </div>
+      </div>
+    </label>
+  </div>
+
+  <div class="side-group" id="tournamentRosterGroup" style="display: none;">
+    <div class="side-group-title">Turnajová soupiska (24 týmů + barva)</div>
+    <div class="tournament-list" id="tournamentList"></div>
+  </div>
+
+  <div class="side-group">
+    <div class="side-group-title">Online propojení (Mobil ↔ PC)</div>
+    <div class="row-inline" style="justify-content: space-between;">
+      <span><span class="status-dot" id="netDot"></span>Kód zařízení:</span>
+      <span class="code-badge" id="myRoomCode">....</span>
+    </div>
+    <label>Ovládat jiné PC (kód z PC):
+      <div class="row-inline">
+        <input class="code-input" id="targetCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234">
+        <button class="primary" id="connectBtn" type="button" onclick="connectToHost()">Připojit</button>
+      </div>
+    </label>
+    <button type="button" id="menuReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat připojení</button>
+    <div id="connStatus" style="font-size:12px; color:var(--muted);"></div>
+  </div>
+
+  <div class="side-group">
+    <div class="side-group-title">Vzhled, zvuk a zobrazení</div>
+    <label>Zvuk pro TIME:
+      <select id="timeSoundSelect" onchange="changeTimeSound()">
+        <option value="current">Současný (bzučák)</option>
+        <option value="horn">Houkačka</option>
+        <option value="carhorn">Klakson</option>
+        <option value="bell">Zvonec</option>
+        <option value="gong">Gong</option>
+      </select>
+    </label>
+    <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
+    <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
+    <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
+    <button type="button" id="sideNumpadBtn" onclick="toggleNumpadModal()">⌨ Numpad tabulka (*)</button>
+  </div>
+
+  <div class="side-group">
+    <div class="side-group-title">Ovládání a akce</div>
+    <label>Klávesové zkratky:
+      <select id="keyMapSelect" onchange="updateKeyHints()">
+        <option value="numpad">Numerická klávesnice (0–9, +, -, /, ,)</option>
+        <option value="arrows">Šipka vlevo / Šipka vpravo</option>
+        <option value="al">Klávesa A / Klávesa L</option>
+      </select>
+    </label>
+    <button type="button" onclick="sendOrRun('newMatch')">▶ Nové utkání (/)</button>
+    <button type="button" id="sideUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+    <button type="button" class="danger" onclick="requestResetConfirm()">↺ Reset všeho</button>
+  </div>
+</aside>
+
+<main class="main-area" id="mainArea">
+  <div class="quick-bar">
+    <div class="quick-left">
+      <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
+      <button type="button" class="quick-btn" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
+      <button type="button" class="quick-btn" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
+      <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+      <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
+      <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
+      <button type="button" class="quick-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">⌨ Numpad (*)</button>
+      <div class="remote-banner" id="remoteBanner">
+        <span id="remoteBannerText">📱 Ovládáte PC</span>
+        <button type="button" onclick="disconnectRemote()">Odpojit</button>
+      </div>
+      <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
+      <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
+    </div>
+  </div>
+
+  <div class="match-status">
+    <div class="side-cell time-cell" id="timeCell" title="Kliknutím spustíte / pozastavíte odpočet 30s" onclick="sendOrRun('toggleTime')">
+      <div class="cell-label">TIME</div>
+      <div class="countdown-val" id="countdownVal">30</div>
+      <div class="time-sub" id="timeSub">Klikni pro start</div>
+    </div>
+
+    <div class="match-center">
+      <div class="match-title" id="statusLabel">CELKOVÝ STAV UTKÁNÍ</div>
+      <div class="big-series" id="mainCounter">0 : 0</div>
+      <div class="sub-sets" id="subCounter">Sety zápasu: 0 : 0 (1. set)</div>
+      <div class="set-boxes" id="setBoxes">
+        <div class="set-box" id="setBox0">1</div>
+        <div class="set-box" id="setBox1">2</div>
+        <div class="set-box" id="setBox2">3</div>
+      </div>
+    </div>
+
+    <div class="side-cell">
+      <div class="cell-label">ČAS</div>
+      <div class="clock-box" id="liveClock">--:--:--</div>
+      <div class="clock-spacer">-</div>
+    </div>
+
+    <div class="banner-win" id="winBanner">
+      <span id="winText"></span>
+      <div class="win-actions" id="winActionsMatch">
+        <button type="button" class="primary" id="nextSameBtn" onclick="sendOrRun('next')">Další set</button>
+        <button type="button" class="secondary-win" id="nextSwapBtn" onclick="sendOrRun('nextSwap')">Další set + ⇄ Otočit strany</button>
+      </div>
+      <div class="win-actions" id="winActionsTournament" style="display: none;">
+        <button type="button" class="primary" onclick="openNextTournamentMatchModal()">Vybrat další družstva</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="active-time-center-box" id="activeTimeCenterBox" title="Kliknutím pozastavíte TIME" onclick="sendOrRun('toggleTime')">
+      <div class="center-time-label">TIME BĚŽÍ</div>
+      <div class="center-time-val" id="centerTimeVal">30</div>
+      <div class="center-time-hint">Klikni pro pauzu (nebo klávesa 2)</div>
+    </div>
+
+    <div class="team-card home-card serving" id="card0">
+      <input class="team-name editable" id="name0" value="DOMÁCÍ" title="Upravte název 1. družstva" onclick="handleBoardNameClick(0)" onchange="syncFromBoard()">
+      <div class="score-row">
+        <div class="score" id="score0" title="Klik = +1 bod | Dlouhé podržení = plný počet bodů">0</div>
+        <div class="serve-triangle point-right" title="Podání 1. družstva" onclick="sendOrRun('serve0')"></div>
+      </div>
+      <div class="team-actions">
+        <button type="button" class="btn-plus" onclick="sendOrRun('plus0')">+1 BOD</button>
+        <button type="button" class="btn-minus" onclick="sendOrRun('minus0')">-1</button>
+      </div>
+    </div>
+    <div class="team-card away-card" id="card1">
+      <input class="team-name editable" id="name1" value="HOSTÉ" title="Upravte název 2. družstva" onclick="handleBoardNameClick(1)" onchange="syncFromBoard()">
+      <div class="score-row">
+        <div class="serve-triangle point-left" title="Podání 2. družstva" onclick="sendOrRun('serve1')"></div>
+        <div class="score" id="score1" title="Klik = +1 bod | Dlouhé podržení = plný počet bodů">0</div>
+      </div>
+      <div class="team-actions">
+        <button type="button" class="btn-plus" onclick="sendOrRun('plus1')">+1 BOD</button>
+        <button type="button" class="btn-minus" onclick="sendOrRun('minus1')">-1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="history" id="bottomHistoryBar">
+    <div class="history-block" id="matchHistoryBlock">
+      <div class="history-line">Setů: <span id="setHistory">zatím žádné</span></div>
+      <div class="history-line">Zápasů: <span id="matchHistory">zatím žádné</span></div>
+    </div>
+    <div class="history-block" id="tournamentHistoryBlock" style="display: none;">
+      <div class="history-line">Turnajová historie: <span id="tournamentHistory">zatím žádné zápasy</span></div>
+    </div>
+    <div id="keyHint">Numpad: * Tabulka | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět</div>
+  </div>
+</main>
+
+<div class="color-popover" id="colorPopover"></div>
+
+<div class="modal-backdrop" id="nextTournamentModalBackdrop" onclick="handleBackdropClick(event, 'nextTournamentModalBackdrop')">
+  <div class="modal-box confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="nextTournamentModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="nextTournamentModalTitle">Která družstva budou hrát další zápas?</div>
+      <button type="button" class="modal-close" onclick="closeNextTournamentModal()">✕</button>
+    </div>
+    <div id="nextTournamentForm">
+      <label class="next-match-field">1. družstvo (vlevo):
+        <select id="nextTeamSelect0" onchange="validateNextTournamentPair()"></select>
+      </label>
+      <label class="next-match-field" style="margin-top: 8px;">2. družstvo (vpravo):
+        <select id="nextTeamSelect1" onchange="validateNextTournamentPair()"></select>
+      </label>
+      <div id="nextTournamentPairError" style="color: #ef4444; font-size: 13px; font-weight: bold; margin-top: 6px; display: none;">
+        Vyberte prosím dvě různá družstva.
+      </div>
+      <div class="confirm-actions" style="margin-top: 12px;">
+        <button type="button" class="primary" id="confirmNextTournamentBtn" onclick="confirmNextTournamentMatch()">Zahájit zápas</button>
+        <button type="button" onclick="closeNextTournamentModal()">Zrušit</button>
+      </div>
+    </div>
+    <div id="nextTournamentInsufficient" class="next-match-warn" style="display: none;">
+      V turnajové soupisce je potřeba upravit alespoň 2 týmy (změnit jejich výchozí název „Tým 01“ – „Tým 24“), aby bylo z čeho vybrat další dvojici.
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="resetConfirmBackdrop" onclick="handleBackdropClick(event, 'resetConfirmBackdrop')">
+  <div class="modal-box confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="resetConfirmTitle">↺ Potvrdit reset všeho?</div>
+      <button type="button" class="modal-close" onclick="closeResetConfirm()">✕</button>
+    </div>
+    <div class="confirm-desc">Opravdu chcete smazat aktuální skóre, sety, zápasy i historii a vrátit časomíru TIME na 30 s?</div>
+    <div class="confirm-actions">
+      <button type="button" class="danger-solid" onclick="confirmResetAll()">Ano, resetovat</button>
+      <button type="button" onclick="closeResetConfirm()">Ne, zrušit</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="numpadModalBackdrop" onclick="handleBackdropClick(event, 'numpadModalBackdrop')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="numpadModalTitle">⌨ Rozložení numerické klávesnice (*)</div>
+      <button type="button" class="modal-close" onclick="toggleNumpadModal(false)">✕ Zavřít (*)</button>
+    </div>
+    <div class="numpad-layout">
+      <div class="np-key-card np-flow">
+        <div class="np-key-top"><span class="np-key-symbol">/</span></div>
+        <div class="np-key-desc">Nové utkání</div>
+      </div>
+      <div class="np-key-card np-sys">
+        <div class="np-key-top"><span class="np-key-symbol">*</span></div>
+        <div class="np-key-desc">Zavřít tabulku</div>
+      </div>
+      <div class="np-key-card np-flow">
+        <div class="np-key-top"><span class="np-key-symbol">-</span></div>
+        <div class="np-key-desc">Další set + otočit strany</div>
+      </div>
+      <div class="np-key-card np-flow">
+        <div class="np-key-top"><span class="np-key-symbol">+</span></div>
+        <div class="np-key-desc">Další set / hra</div>
+      </div>
+
+      <div class="np-key-card np-sys">
+        <div class="np-key-top"><span class="np-key-symbol">7</span></div>
+        <div class="np-key-desc">Prohodit podání</div>
+      </div>
+      <div class="np-key-card np-time">
+        <div class="np-key-top"><span class="np-key-symbol">8</span></div>
+        <div class="np-key-desc">Reset TIME (30 s)</div>
+      </div>
+      <div class="np-key-card np-sys">
+        <div class="np-key-top"><span class="np-key-symbol">9</span></div>
+        <div class="np-key-desc">Světlý / tmavý režim</div>
+      </div>
+      <div class="np-key-card np-flow np-key-plus">
+        <div class="np-key-top"><span class="np-key-symbol">+</span></div>
+        <div class="np-key-desc">Potvrdit set / další hru</div>
+      </div>
+
+      <div class="np-key-card np-home-plus">
+        <div class="np-key-top"><span class="np-key-symbol">4</span></div>
+        <div class="np-key-desc">Levý +1 bod</div>
+      </div>
+      <div class="np-key-card np-sys">
+        <div class="np-key-top"><span class="np-key-symbol">5</span></div>
+        <div class="np-key-desc">Otočit strany</div>
+      </div>
+      <div class="np-key-card np-away-plus">
+        <div class="np-key-top"><span class="np-key-symbol">6</span></div>
+        <div class="np-key-desc">Pravý +1 bod</div>
+      </div>
+
+      <div class="np-key-card np-home-minus">
+        <div class="np-key-top"><span class="np-key-symbol">1</span></div>
+        <div class="np-key-desc">Levý -1 bod</div>
+      </div>
+      <div class="np-key-card np-time">
+        <div class="np-key-top"><span class="np-key-symbol">2</span></div>
+        <div class="np-key-desc">Start / pauza TIME</div>
+      </div>
+      <div class="np-key-card np-away-minus">
+        <div class="np-key-top"><span class="np-key-symbol">3</span></div>
+        <div class="np-key-desc">Pravý -1 bod</div>
+      </div>
+      <div class="np-key-card np-flow">
+        <div class="np-key-top"><span class="np-key-symbol">-</span></div>
+        <div class="np-key-desc">Set + otočit strany</div>
+      </div>
+
+      <div class="np-key-card np-sys np-key-zero">
+        <div class="np-key-top"><span class="np-key-symbol">0</span></div>
+        <div class="np-key-desc">Krok zpět</div>
+      </div>
+      <div class="np-key-card np-time">
+        <div class="np-key-top"><span class="np-key-symbol">, / .</span></div>
+        <div class="np-key-desc">Zvukový tón TIME</div>
+      </div>
+      <div class="np-key-card np-sys">
+        <div class="np-key-top"><span class="np-key-symbol">M</span></div>
+        <div class="np-key-desc">Skrýt / zobrazit menu</div>
+      </div>
+    </div>
+    <div class="np-legend">
+      <span class="np-legend-item"><span class="np-swatch" style="background: var(--team0-color);"></span>Levá strana</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: var(--team1-color);"></span>Pravá strana</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #22c55e;"></span>TIME &amp; zvuk</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #10b981;"></span>Set / utkání</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #64748b;"></span>Systém &amp; zpět</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pickerModalBackdrop" onclick="handleBackdropClick(event, 'pickerModalBackdrop')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="pickerModalTitle">Vybrat tým ze soupisky (24 týmů)</div>
+      <button type="button" class="modal-close" onclick="closeTeamPicker()">✕ Zavřít</button>
+    </div>
+    <div class="picker-grid" id="pickerGrid"></div>
+  </div>
+</div>
+
+<script>
+  var COLOR_PALETTE_24 = [
+    { name: "Modrá", hex: "#3b82f6" },
+    { name: "Červená", hex: "#ef4444" },
+    { name: "Zelená", hex: "#22c55e" },
+    { name: "Žlutá", hex: "#eab308" },
+    { name: "Oranžová", hex: "#f97316" },
+    { name: "Fialová", hex: "#a855f7" },
+    { name: "Tyrkysová", hex: "#06b6d4" },
+    { name: "Růžová", hex: "#ec4899" },
+    { name: "Limetková", hex: "#84cc16" },
+    { name: "Azurová", hex: "#0ea5e9" },
+    { name: "Indigo", hex: "#6366f1" },
+    { name: "Purpurová", hex: "#d946ef" },
+    { name: "Zlatá", hex: "#f59e0b" },
+    { name: "Korálová", hex: "#fb7185" },
+    { name: "Mintová", hex: "#10b981" },
+    { name: "Břidlicová", hex: "#64748b" },
+    { name: "Tmavě modrá", hex: "#1d4ed8" },
+    { name: "Tmavě červená", hex: "#b91c1c" },
+    { name: "Tmavě zelená", hex: "#15803d" },
+    { name: "Kaštanová", hex: "#9a3412" },
+    { name: "Námořnická", hex: "#1e3a8a" },
+    { name: "Ocelová", hex: "#475569" },
+    { name: "Černá", hex: "#000000" },
+    { name: "Bílá", hex: "#ffffff" }
+  ];
+
+  var DEFAULT_TEAMS_24 = [
+    { name: "Tým 01", color: "#3b82f6" },
+    { name: "Tým 02", color: "#ef4444" },
+    { name: "Tým 03", color: "#22c55e" },
+    { name: "Tým 04", color: "#eab308" },
+    { name: "Tým 05", color: "#f97316" },
+    { name: "Tým 06", color: "#a855f7" },
+    { name: "Tým 07", color: "#06b6d4" },
+    { name: "Tým 08", color: "#ec4899" },
+    { name: "Tým 09", color: "#84cc16" },
+    { name: "Tým 10", color: "#0ea5e9" },
+    { name: "Tým 11", color: "#6366f1" },
+    { name: "Tým 12", color: "#d946ef" },
+    { name: "Tým 13", color: "#f59e0b" },
+    { name: "Tým 14", color: "#fb7185" },
+    { name: "Tým 15", color: "#10b981" },
+    { name: "Tým 16", color: "#64748b" },
+    { name: "Tým 17", color: "#1d4ed8" },
+    { name: "Tým 18", color: "#b91c1c" },
+    { name: "Tým 19", color: "#15803d" },
+    { name: "Tým 20", color: "#9a3412" },
+    { name: "Tým 21", color: "#1e3a8a" },
+    { name: "Tým 22", color: "#475569" },
+    { name: "Tým 23", color: "#000000" },
+    { name: "Tým 24", color: "#ffffff" }
+  ];
+
+  var tournamentTeams = DEFAULT_TEAMS_24.map(function(t) {
+    return { name: t.name, color: t.color };
+  });
+
+  var gameMode = "match"; // "match" | "tournament"
+  var currentSetScores = [];
+  var tournamentHistoryItems = [];
+
+  var currentColor0 = "#3b82f6";
+  var currentColor1 = "#ef4444";
+  var currentTimeSound = "current";
+  var popoverTarget = null;
+  var activePickerSide = 0;
+
+  var p0 = 0, p1 = 0, s0 = 0, s1 = 0, m0 = 0, m1 = 0;
+  var serve = 0, locked = false, winMessage = "";
+  var isMatchEnd = false;
+  var setStartServe = 0;
+  var setWinners = [];
+  var setHistoryItems = [];
+  var matchHistoryItems = [];
+  var pcFullscreenActive = false;
+  var autoFullscreenAttempted = false;
+  var undoStack = [];
+  var canUndoRemote = false;
+
+  var timeLeft = 30;
+  var timeRunning = false;
+  var timeIntervalId = null;
+  var audioCtx = null;
+
+  var peer = null;
+  var clientConns = [];
+  var hostConn = null;
+  var isRemoteController = false;
+  var connectedTargetCode = "";
+  var roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+  function updateRoomCodeDisplays(val) {
+    var mEl = document.getElementById("myRoomCode");
+    var cEl = document.getElementById("cornerRoomCode");
+    if (mEl) mEl.textContent = val;
+    if (cEl) cEl.textContent = val;
+  }
+
+  function isModifiedTournamentTeam(teamObj, idx) {
+    if (!teamObj || typeof teamObj.name !== "string") return false;
+    var trimmed = teamObj.name.trim();
+    var defaultName = DEFAULT_TEAMS_24[idx] ? DEFAULT_TEAMS_24[idx].name : "";
+    return trimmed.length > 0 && trimmed !== defaultName;
+  }
+
+  function getModifiedTournamentTeams() {
+    var result = [];
+    for (var i = 0; i < tournamentTeams.length; i++) {
+      if (isModifiedTournamentTeam(tournamentTeams[i], i)) {
+        result.push({
+          index: i,
+          name: tournamentTeams[i].name.trim(),
+          color: tournamentTeams[i].color
+        });
+      }
+    }
+    return result;
+  }
+
+  function openNextTournamentMatchModal() {
+    if (gameMode !== "tournament") return;
+    var modified = getModifiedTournamentTeams();
+    var formEl = document.getElementById("nextTournamentForm");
+    var warnEl = document.getElementById("nextTournamentInsufficient");
+
+    if (modified.length < 2) {
+      formEl.style.display = "none";
+      warnEl.style.display = "block";
+      document.getElementById("nextTournamentModalBackdrop").classList.add("visible");
+      return;
+    }
+
+    formEl.style.display = "block";
+    warnEl.style.display = "none";
+
+    var sel0 = document.getElementById("nextTeamSelect0");
+    var sel1 = document.getElementById("nextTeamSelect1");
+    sel0.innerHTML = "";
+    sel1.innerHTML = "";
+
+    for (var i = 0; i < modified.length; i++) {
+      var opt0 = document.createElement("option");
+      opt0.value = String(modified[i].index);
+      opt0.textContent = modified[i].name;
+      sel0.appendChild(opt0);
+
+      var opt1 = document.createElement("option");
+      opt1.value = String(modified[i].index);
+      opt1.textContent = modified[i].name;
+      sel1.appendChild(opt1);
+    }
+
+    sel0.selectedIndex = 0;
+    sel1.selectedIndex = 1;
+    validateNextTournamentPair();
+    document.getElementById("nextTournamentModalBackdrop").classList.add("visible");
+  }
+
+  function closeNextTournamentModal() {
+    document.getElementById("nextTournamentModalBackdrop").classList.remove("visible");
+  }
+
+  function validateNextTournamentPair() {
+    var v0 = document.getElementById("nextTeamSelect0").value;
+    var v1 = document.getElementById("nextTeamSelect1").value;
+    var errEl = document.getElementById("nextTournamentPairError");
+    var btnEl = document.getElementById("confirmNextTournamentBtn");
+    var same = (v0 === v1);
+    errEl.style.display = same ? "block" : "none";
+    btnEl.disabled = same;
+  }
+
+  function confirmNextTournamentMatch() {
+    var idx0 = parseInt(document.getElementById("nextTeamSelect0").value, 10);
+    var idx1 = parseInt(document.getElementById("nextTeamSelect1").value, 10);
+    if (isNaN(idx0) || isNaN(idx1) || idx0 === idx1) return;
+    var t0 = tournamentTeams[idx0];
+    var t1 = tournamentTeams[idx1];
+    if (!t0 || !t1) return;
+
+    closeNextTournamentModal();
+    sendOrRun("nextTournamentMatch", {
+      n0: t0.name.trim(),
+      n1: t1.name.trim(),
+      c0: t0.color,
+      c1: t1.color
+    });
+  }
+
+  function requestResetConfirm() {
+    document.getElementById("resetConfirmBackdrop").classList.add("visible");
+  }
+
+  function closeResetConfirm() {
+    document.getElementById("resetConfirmBackdrop").classList.remove("visible");
+  }
+
+  function confirmResetAll() {
+    closeResetConfirm();
+    sendOrRun("reset");
+  }
+
+  function findColorMeta(hex) {
+    var lower = (hex || "").toLowerCase();
+    for (var i = 0; i < COLOR_PALETTE_24.length; i++) {
+      if (COLOR_PALETTE_24[i].hex.toLowerCase() === lower) {
+        return COLOR_PALETTE_24[i];
+      }
+    }
+    return { name: hex, hex: hex || "#3b82f6" };
+  }
+
+  function createDotSpan(hex) {
+    var dot = document.createElement("span");
+    dot.className = "inline-color-dot";
+    dot.style.background = hex;
+    return dot;
+  }
+
+  function renderColorPickerButton(btnId, hex) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    var meta = findColorMeta(hex);
+    btn.innerHTML = "";
+    btn.appendChild(createDotSpan(meta.hex));
+    var txt = document.createElement("span");
+    txt.textContent = meta.name;
+    btn.appendChild(txt);
+  }
+
+  function closeColorPopover() {
+    var pop = document.getElementById("colorPopover");
+    pop.classList.remove("open");
+    popoverTarget = null;
+  }
+
+  function setColorForTarget(target, hex) {
+    if (target === "color0") {
+      applyTeamColors(hex, currentColor1);
+      sendOrRun("colors", { c0: currentColor0, c1: currentColor1 });
+    } else if (target === "color1") {
+      applyTeamColors(currentColor0, hex);
+      sendOrRun("colors", { c0: currentColor0, c1: currentColor1 });
+    } else if (target && target.indexOf("team:") === 0) {
+      var idx = parseInt(target.split(":")[1], 10);
+      if (!isNaN(idx) && tournamentTeams[idx]) {
+        tournamentTeams[idx].color = hex;
+        saveTeams();
+        renderTournamentList();
+      }
+    }
+  }
+
+  function toggleColorPopover(e, target) {
+    e.stopPropagation();
+    var pop = document.getElementById("colorPopover");
+    if (pop.classList.contains("open") && popoverTarget === target) {
+      closeColorPopover();
+      return;
+    }
+
+    popoverTarget = target;
+    pop.innerHTML = "";
+
+    for (var i = 0; i < COLOR_PALETTE_24.length; i++) {
+      (function(col) {
+        var item = document.createElement("button");
+        item.type = "button";
+        item.className = "color-option-item";
+        item.appendChild(createDotSpan(col.hex));
+        var label = document.createElement("span");
+        label.textContent = col.name;
+        item.appendChild(label);
+        item.onclick = function(ev) {
+          ev.stopPropagation();
+          setColorForTarget(target, col.hex);
+          closeColorPopover();
+        };
+        pop.appendChild(item);
+      })(COLOR_PALETTE_24[i]);
+    }
+
+    var rect = e.currentTarget.getBoundingClientRect();
+    var left = Math.min(window.innerWidth - 270, Math.max(8, rect.left));
+    var top = rect.bottom + 4;
+    if (top + 285 > window.innerHeight) {
+      top = Math.max(8, rect.top - 285);
+    }
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    pop.classList.add("open");
+  }
+
+  document.addEventListener("click", function(e) {
+    var pop = document.getElementById("colorPopover");
+    if (pop.classList.contains("open") && !pop.contains(e.target)) {
+      closeColorPopover();
+    }
+  });
+
+  function loadSavedTeams() {
+    try {
+      var raw = localStorage.getItem("nohejbal_teams_24_v2");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 24) {
+          tournamentTeams = parsed.map(function(item, idx) {
+            var fallback = DEFAULT_TEAMS_24[idx];
+            if (typeof item === "string") {
+              return { name: item.trim() || fallback.name, color: fallback.color };
+            }
+            if (item && typeof item === "object") {
+              return {
+                name: (typeof item.name === "string" && item.name.trim()) ? item.name.trim() : fallback.name,
+                color: (typeof item.color === "string" && item.color.trim()) ? item.color.trim() : fallback.color
+              };
+            }
+            return { name: fallback.name, color: fallback.color };
+          });
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveTeams() {
+    try {
+      localStorage.setItem("nohejbal_teams_24_v2", JSON.stringify(tournamentTeams));
+    } catch (e) {}
+  }
+
+  function assignTeamToSide(teamObj, sideIdx) {
+    if (!teamObj || gameMode !== "tournament") return;
+    var clean = (teamObj.name || "").trim();
+    if (!clean) return;
+    var teamColor = teamObj.color || (sideIdx === 0 ? currentColor0 : currentColor1);
+
+    if (sideIdx === 0) {
+      document.getElementById("name0").value = clean;
+      document.getElementById("sideName0").value = clean;
+      applyTeamColors(teamColor, currentColor1);
+    } else {
+      document.getElementById("name1").value = clean;
+      document.getElementById("sideName1").value = clean;
+      applyTeamColors(currentColor0, teamColor);
+    }
+
+    sendOrRun("names", {
+      n0: document.getElementById("name0").value,
+      n1: document.getElementById("name1").value
+    });
+    sendOrRun("colors", {
+      c0: currentColor0,
+      c1: currentColor1
+    });
+  }
+
+  function renderTournamentList() {
+    var list = document.getElementById("tournamentList");
+    list.innerHTML = "";
+
+    for (var i = 0; i < tournamentTeams.length; i++) {
+      (function(idx) {
+        var row = document.createElement("div");
+        row.className = "tournament-row";
+
+        var num = document.createElement("span");
+        num.className = "tournament-num";
+        num.textContent = String(idx + 1);
+
+        var input = document.createElement("input");
+        input.className = "tournament-name-input";
+        input.type = "text";
+        input.value = tournamentTeams[idx].name;
+        input.onchange = function() {
+          tournamentTeams[idx].name = input.value.trim() || DEFAULT_TEAMS_24[idx].name;
+          input.value = tournamentTeams[idx].name;
+          saveTeams();
+        };
+
+        var colorBtn = document.createElement("button");
+        colorBtn.type = "button";
+        colorBtn.className = "row-color-dot-btn";
+        colorBtn.style.background = tournamentTeams[idx].color;
+        colorBtn.title = "Vybrat barvu týmu (" + findColorMeta(tournamentTeams[idx].color).name + ")";
+        colorBtn.onclick = function(ev) {
+          toggleColorPopover(ev, "team:" + idx);
+        };
+
+        var btnL = document.createElement("button");
+        btnL.type = "button";
+        btnL.className = "assign-btn";
+        btnL.textContent = "L";
+        btnL.title = "Nastavit jako 1. družstvo (vlevo)";
+        btnL.onclick = function() {
+          assignTeamToSide(tournamentTeams[idx], 0);
+        };
+
+        var btnR = document.createElement("button");
+        btnR.type = "button";
+        btnR.className = "assign-btn";
+        btnR.textContent = "P";
+        btnR.title = "Nastavit jako 2. družstvo (vpravo)";
+        btnR.onclick = function() {
+          assignTeamToSide(tournamentTeams[idx], 1);
+        };
+
+        row.appendChild(num);
+        row.appendChild(input);
+        row.appendChild(colorBtn);
+        row.appendChild(btnL);
+        row.appendChild(btnR);
+        list.appendChild(row);
+      })(i);
+    }
+  }
+
+  function handleBoardNameClick(sideIdx) {
+    if (gameMode === "tournament") {
+      openTeamPicker(sideIdx);
+    }
+  }
+
+  function openTeamPicker(sideIdx) {
+    if (gameMode !== "tournament") return;
+    activePickerSide = sideIdx;
+    var title = document.getElementById("pickerModalTitle");
+    title.textContent = sideIdx === 0
+      ? "Vybrat 1. družstvo (vlevo) ze soupisky"
+      : "Vybrat 2. družstvo (vpravo) ze soupisky";
+
+    var grid = document.getElementById("pickerGrid");
+    grid.innerHTML = "";
+
+    for (var i = 0; i < tournamentTeams.length; i++) {
+      (function(teamObj) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "picker-btn";
+        btn.appendChild(createDotSpan(teamObj.color));
+        var lbl = document.createElement("span");
+        lbl.className = "picker-label";
+        lbl.textContent = teamObj.name;
+        btn.appendChild(lbl);
+        btn.onclick = function() {
+          assignTeamToSide(teamObj, activePickerSide);
+          closeTeamPicker();
+        };
+        grid.appendChild(btn);
+      })(tournamentTeams[i]);
+    }
+
+    document.getElementById("pickerModalBackdrop").classList.add("visible");
+  }
+
+  function closeTeamPicker() {
+    document.getElementById("pickerModalBackdrop").classList.remove("visible");
+  }
+
+  function isDesktopDevice() {
+    return window.innerWidth > 750 && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  function toggleNumpadModal(forceState) {
+    var backdrop = document.getElementById("numpadModalBackdrop");
+    var isOpen = backdrop.classList.contains("visible");
+    var nextOpen = (typeof forceState === "boolean") ? forceState : !isOpen;
+    if (nextOpen) backdrop.classList.add("visible");
+    else backdrop.classList.remove("visible");
+  }
+
+  function handleBackdropClick(e, backdropId) {
+    if (e.target && e.target.id === backdropId) {
+      e.target.classList.remove("visible");
+    }
+  }
+
+  function cloneHistoryItems(items) {
+    return Array.isArray(items) ? items.map(function(it) {
+      return {
+        text: it.text,
+        leftText: it.leftText || null,
+        rightText: it.rightText || null,
+        winner: it.winner,
+        c0: it.c0,
+        c1: it.c1,
+        bgColor: it.bgColor || null,
+        splitColors: it.splitColors ? { left: it.splitColors.left, right: it.splitColors.right } : null
+      };
+    }) : [];
+  }
+
+  function getContrastTextColor(hex) {
+    if (!hex || typeof hex !== "string") return "#ffffff";
+    var clean = hex.replace("#", "").trim();
+    if (clean.length === 3) {
+      clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    }
+    if (clean.length !== 6) return "#ffffff";
+    var r = parseInt(clean.slice(0, 2), 16);
+    var g = parseInt(clean.slice(2, 4), 16);
+    var b = parseInt(clean.slice(4, 6), 16);
+    var luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.62 ? "#000000" : "#ffffff";
+  }
+
+  function renderHistoryItems(containerId, items, emptyText) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = "";
+    if (!items || items.length === 0) {
+      el.textContent = emptyText;
+      return;
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var chip = document.createElement("span");
+      chip.className = "hist-chip";
+
+      if (item.splitColors && item.splitColors.left && item.splitColors.right) {
+        var leftHalf = document.createElement("span");
+        leftHalf.className = "hist-chip-half";
+        leftHalf.style.background = item.splitColors.left;
+        leftHalf.style.color = getContrastTextColor(item.splitColors.left);
+
+        var rightHalf = document.createElement("span");
+        rightHalf.className = "hist-chip-half";
+        rightHalf.style.background = item.splitColors.right;
+        rightHalf.style.color = getContrastTextColor(item.splitColors.right);
+
+        if (item.leftText && item.rightText) {
+          leftHalf.textContent = item.leftText;
+          rightHalf.textContent = item.rightText;
+        } else {
+          var parts = (item.text || "").split(" – ");
+          if (parts.length === 2) {
+            leftHalf.textContent = parts[0];
+            rightHalf.textContent = parts[1];
+          } else {
+            var mid = Math.ceil((item.text || "").length / 2);
+            leftHalf.textContent = (item.text || "").slice(0, mid);
+            rightHalf.textContent = (item.text || "").slice(mid);
+          }
+        }
+
+        chip.appendChild(leftHalf);
+        chip.appendChild(rightHalf);
+      } else {
+        var single = document.createElement("span");
+        single.className = "hist-chip-single";
+        single.textContent = item.text;
+        var bgHex = item.bgColor
+          ? item.bgColor
+          : ((item.winner === 0) ? (item.c0 || currentColor0) : (item.c1 || currentColor1));
+        single.style.background = bgHex;
+        single.style.color = getContrastTextColor(bgHex);
+        chip.appendChild(single);
+      }
+
+      el.appendChild(chip);
+    }
+  }
+
+  function takeSnapshot() {
+    return {
+      gameMode: gameMode,
+      p0: p0, p1: p1, s0: s0, s1: s1, m0: m0, m1: m1,
+      serve: serve, locked: locked, isMatchEnd: isMatchEnd,
+      winMessage: winMessage,
+      setStartServe: setStartServe,
+      setWinners: setWinners.slice(),
+      currentSetScores: currentSetScores.slice(),
+      setHistoryItems: cloneHistoryItems(setHistoryItems),
+      matchHistoryItems: cloneHistoryItems(matchHistoryItems),
+      tournamentHistoryItems: cloneHistoryItems(tournamentHistoryItems),
+      timeLeft: timeLeft, timeRunning: timeRunning,
+      c0: currentColor0,
+      c1: currentColor1,
+      name0: document.getElementById("name0").value,
+      name1: document.getElementById("name1").value,
+      mode: document.getElementById("modeSelect").value,
+      rule: document.getElementById("ruleSelect").value,
+      third: document.getElementById("thirdSetSelect").value
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    gameMode = snap.gameMode || "match";
+    document.getElementById("gameModeSelect").value = gameMode;
+    p0 = snap.p0; p1 = snap.p1; s0 = snap.s0; s1 = snap.s1; m0 = snap.m0; m1 = snap.m1;
+    serve = snap.serve; locked = snap.locked; isMatchEnd = Boolean(snap.isMatchEnd);
+    winMessage = snap.winMessage || "";
+    setStartServe = snap.setStartServe || 0;
+    setWinners = Array.isArray(snap.setWinners) ? snap.setWinners.slice() : [];
+    currentSetScores = Array.isArray(snap.currentSetScores) ? snap.currentSetScores.slice() : [];
+    setHistoryItems = cloneHistoryItems(snap.setHistoryItems);
+    matchHistoryItems = cloneHistoryItems(snap.matchHistoryItems);
+    tournamentHistoryItems = cloneHistoryItems(snap.tournamentHistoryItems);
+    timeLeft = (typeof snap.timeLeft === "number") ? snap.timeLeft : 30;
+    timeRunning = Boolean(snap.timeRunning);
+    if (timeRunning) startCountdownLoop();
+    else stopCountdownLoop();
+    if (snap.c0 && snap.c1) applyTeamColors(snap.c0, snap.c1);
+    document.getElementById("name0").value = snap.name0;
+    document.getElementById("name1").value = snap.name1;
+    document.getElementById("sideName0").value = snap.name0;
+    document.getElementById("sideName1").value = snap.name1;
+    document.getElementById("modeSelect").value = snap.mode;
+    document.getElementById("ruleSelect").value = snap.rule;
+    document.getElementById("thirdSetSelect").value = snap.third;
+  }
+
+  function updateUndoButtons() {
+    var hasUndo = isRemoteController ? canUndoRemote : (undoStack.length > 0);
+    document.getElementById("quickUndoBtn").disabled = !hasUndo;
+    document.getElementById("sideUndoBtn").disabled = !hasUndo;
+  }
+
+  function updateFullscreenButtonLabels() {
+    var text = pcFullscreenActive ? "⤢ Ukončit celou obrazovku PC" : "⛶ Celá obrazovka PC";
+    document.getElementById("pcFsBtn").textContent = text;
+    document.getElementById("sideFsBtn").textContent = text;
+  }
+
+  function applyTimeSound(mode) {
+    var valid = ["current", "horn", "carhorn", "bell", "gong"];
+    currentTimeSound = valid.indexOf(mode) >= 0 ? mode : "current";
+    document.getElementById("timeSoundSelect").value = currentTimeSound;
+    try { localStorage.setItem("nohejbal_time_sound", currentTimeSound); } catch (e) {}
+  }
+
+  function changeTimeSound() {
+    applyTimeSound(document.getElementById("timeSoundSelect").value);
+    broadcastState();
+  }
+
+  function playTimeEndBuzzer() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      var now = audioCtx.currentTime;
+
+      if (currentTimeSound === "horn") {
+        var hOsc = audioCtx.createOscillator();
+        var hGain = audioCtx.createGain();
+        hOsc.type = "sawtooth";
+        hOsc.frequency.setValueAtTime(340, now);
+        hOsc.frequency.linearRampToValueAtTime(520, now + 0.35);
+        hOsc.frequency.linearRampToValueAtTime(360, now + 0.85);
+        hGain.gain.setValueAtTime(0.001, now);
+        hGain.gain.linearRampToValueAtTime(0.26, now + 0.05);
+        hGain.gain.setValueAtTime(0.24, now + 0.72);
+        hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        hOsc.connect(hGain);
+        hGain.connect(audioCtx.destination);
+        hOsc.start(now);
+        hOsc.stop(now + 0.92);
+      } else if (currentTimeSound === "carhorn") {
+        var tones = [
+          { start: 0, dur: 0.26 },
+          { start: 0.34, dur: 0.42 }
+        ];
+        for (var i = 0; i < tones.length; i++) {
+          var t0 = now + tones[i].start;
+          var t1 = t0 + tones[i].dur;
+          var c1 = audioCtx.createOscillator();
+          var c2 = audioCtx.createOscillator();
+          var cGain = audioCtx.createGain();
+          c1.type = "sawtooth";
+          c2.type = "triangle";
+          c1.frequency.setValueAtTime(415, t0);
+          c2.frequency.setValueAtTime(523.25, t0);
+          cGain.gain.setValueAtTime(0.001, t0);
+          cGain.gain.linearRampToValueAtTime(0.22, t0 + 0.02);
+          cGain.gain.setValueAtTime(0.22, t1 - 0.04);
+          cGain.gain.exponentialRampToValueAtTime(0.001, t1);
+          c1.connect(cGain);
+          c2.connect(cGain);
+          cGain.connect(audioCtx.destination);
+          c1.start(t0);
+          c2.start(t0);
+          c1.stop(t1 + 0.02);
+          c2.stop(t1 + 0.02);
+        }
+      } else if (currentTimeSound === "bell") {
+        var bOsc1 = audioCtx.createOscillator();
+        var bOsc2 = audioCtx.createOscillator();
+        var bGain = audioCtx.createGain();
+        bOsc1.type = "sine";
+        bOsc2.type = "triangle";
+        bOsc1.frequency.setValueAtTime(1174.66, now);
+        bOsc2.frequency.setValueAtTime(2349.32, now);
+        bGain.gain.setValueAtTime(0.001, now);
+        bGain.gain.linearRampToValueAtTime(0.3, now + 0.01);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        bOsc1.connect(bGain);
+        bOsc2.connect(bGain);
+        bGain.connect(audioCtx.destination);
+        bOsc1.start(now);
+        bOsc2.start(now);
+        bOsc1.stop(now + 0.88);
+        bOsc2.stop(now + 0.88);
+      } else if (currentTimeSound === "gong") {
+        var gOsc1 = audioCtx.createOscillator();
+        var gOsc2 = audioCtx.createOscillator();
+        var gGain = audioCtx.createGain();
+        gOsc1.type = "sine";
+        gOsc2.type = "triangle";
+        gOsc1.frequency.setValueAtTime(146.83, now);
+        gOsc1.frequency.exponentialRampToValueAtTime(130.81, now + 1.3);
+        gOsc2.frequency.setValueAtTime(220, now);
+        gOsc2.frequency.exponentialRampToValueAtTime(196, now + 1.3);
+        gGain.gain.setValueAtTime(0.001, now);
+        gGain.gain.linearRampToValueAtTime(0.32, now + 0.025);
+        gGain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+        gOsc1.connect(gGain);
+        gOsc2.connect(gGain);
+        gGain.connect(audioCtx.destination);
+        gOsc1.start(now);
+        gOsc2.start(now);
+        gOsc1.stop(now + 1.38);
+        gOsc2.stop(now + 1.38);
+      } else {
+        var osc1 = audioCtx.createOscillator();
+        var osc2 = audioCtx.createOscillator();
+        var filter = audioCtx.createBiquadFilter();
+        var gain = audioCtx.createGain();
+
+        osc1.type = "sawtooth";
+        osc1.frequency.setValueAtTime(132, now);
+
+        osc2.type = "square";
+        osc2.frequency.setValueAtTime(138, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(620, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.03);
+        gain.gain.setValueAtTime(0.28, now + 0.82);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.96);
+        osc2.stop(now + 0.96);
+      }
+    } catch (e) {}
+  }
+
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    var ss = String(now.getSeconds()).padStart(2, "0");
+    document.getElementById("liveClock").textContent = hh + ":" + mm + ":" + ss;
+  }
+
+  function renderCountdown() {
+    var el = document.getElementById("countdownVal");
+    var cell = document.getElementById("timeCell");
+    var sub = document.getElementById("timeSub");
+    var centerBox = document.getElementById("activeTimeCenterBox");
+    var centerVal = document.getElementById("centerTimeVal");
+
+    el.textContent = String(timeLeft);
+    centerVal.textContent = String(timeLeft);
+
+    if (timeRunning && timeLeft > 0) {
+      centerBox.classList.add("visible");
+    } else {
+      centerBox.classList.remove("visible");
+    }
+
+    cell.classList.remove("running", "expired");
+    if (timeLeft <= 0) {
+      cell.classList.add("expired");
+      sub.textContent = "Čas vypršel (klik pro 30s)";
+    } else if (timeRunning) {
+      cell.classList.add("running");
+      sub.textContent = "Běží (klik pro pauzu)";
+    } else if (timeLeft < 30) {
+      sub.textContent = "Pozastaveno (klik pro start)";
+    } else {
+      sub.textContent = "Klikni pro start";
+    }
+  }
+
+  function startCountdownLoop() {
+    if (timeIntervalId !== null) return;
+    timeIntervalId = setInterval(function() {
+      if (!timeRunning) return;
+      if (timeLeft > 1) {
+        timeLeft--;
+      } else {
+        timeLeft = 0;
+        timeRunning = false;
+        stopCountdownLoop();
+        playTimeEndBuzzer();
+      }
+      renderCountdown();
+      broadcastState();
+    }, 1000);
+  }
+
+  function stopCountdownLoop() {
+    if (timeIntervalId !== null) {
+      clearInterval(timeIntervalId);
+      timeIntervalId = null;
+    }
+  }
+
+  function toggleCountdown() {
+    if (timeLeft <= 0) {
+      timeLeft = 30;
+      timeRunning = true;
+      startCountdownLoop();
+    } else if (timeRunning) {
+      timeRunning = false;
+      stopCountdownLoop();
+    } else {
+      timeRunning = true;
+      startCountdownLoop();
+    }
+    renderCountdown();
+  }
+
+  function resetCountdown() {
+    timeRunning = false;
+    stopCountdownLoop();
+    timeLeft = 30;
+    renderCountdown();
+  }
+
+  function applyTeamColors(c0, c1) {
+    currentColor0 = c0 || "#3b82f6";
+    currentColor1 = c1 || "#ef4444";
+    document.documentElement.style.setProperty("--team0-color", currentColor0);
+    document.documentElement.style.setProperty("--team1-color", currentColor1);
+    document.getElementById("dot0").style.background = currentColor0;
+    document.getElementById("dot1").style.background = currentColor1;
+    renderColorPickerButton("color0Btn", currentColor0);
+    renderColorPickerButton("color1Btn", currentColor1);
+    renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
+    renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
+    renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
+  }
+
+  function syncFromSidebar() {
+    var v0 = document.getElementById("sideName0").value;
+    var v1 = document.getElementById("sideName1").value;
+    document.getElementById("name0").value = v0;
+    document.getElementById("name1").value = v1;
+    sendOrRun("names", { n0: v0, n1: v1 });
+  }
+
+  function syncFromBoard() {
+    var v0 = document.getElementById("name0").value;
+    var v1 = document.getElementById("name1").value;
+    document.getElementById("sideName0").value = v0;
+    document.getElementById("sideName1").value = v1;
+    sendOrRun("names", { n0: v0, n1: v1 });
+  }
+
+  function setRemoteModeUI(active) {
+    isRemoteController = active;
+    if (active) {
+      document.body.classList.add("remote-mode");
+      document.getElementById("remoteBanner").style.display = "flex";
+    } else {
+      document.body.classList.remove("remote-mode");
+      document.getElementById("remoteBanner").style.display = "none";
+    }
+    updateUndoButtons();
+  }
+
+  function toggleLocalSidebar(forceHide) {
+    var sb = document.getElementById("sidebar");
+    var btn = document.getElementById("toggleMenuBtn");
+    if (forceHide === true) sb.classList.add("hidden");
+    else if (forceHide === false) sb.classList.remove("hidden");
+    else sb.classList.toggle("hidden");
+    btn.textContent = sb.classList.contains("hidden") ? "☰ Menu" : "☰ Skrýt menu";
+  }
+
+  function requestPcSidebarToggle() {
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "toggleSidebar" });
+    } else {
+      toggleLocalSidebar();
+    }
+  }
+
+  function applyTheme(isLight) {
+    if (isLight) {
+      document.body.classList.add("light-theme");
+      document.getElementById("themeBtn").textContent = "🌙 Přepnout na tmavý režim";
+      document.getElementById("quickThemeBtn").textContent = "🌙 Tmavý režim";
+    } else {
+      document.body.classList.remove("light-theme");
+      document.getElementById("themeBtn").textContent = "☀️ Přepnout na světlý režim";
+      document.getElementById("quickThemeBtn").textContent = "☀️ Světlý režim";
+    }
+    try { localStorage.setItem("nohejbal_theme", isLight ? "light" : "dark"); } catch (e) {}
+    renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
+    renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
+    renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
+  }
+
+  function requestThemeToggle() {
+    var nextLight = !document.body.classList.contains("light-theme");
+    applyTheme(nextLight);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "theme", val: nextLight });
+    } else {
+      broadcastState();
+    }
+  }
+
+  function toggleLocalFullscreen(forceState) {
+    var wantsFullscreen = (typeof forceState === "boolean") ? forceState : !document.fullscreenElement;
+    if (wantsFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(function() {
+        pcFullscreenActive = true;
+        updateFullscreenButtonLabels();
+        broadcastState();
+      }).catch(function() {});
+    } else if (!wantsFullscreen && document.fullscreenElement) {
+      document.exitFullscreen().then(function() {
+        pcFullscreenActive = false;
+        updateFullscreenButtonLabels();
+        broadcastState();
+      }).catch(function() {});
+    }
+  }
+
+  function ensurePcFullscreenOnFirstGesture() {
+    if (!isDesktopDevice() || isRemoteController || autoFullscreenAttempted) return;
+    autoFullscreenAttempted = true;
+    if (!document.fullscreenElement) {
+      toggleLocalFullscreen(true);
+    }
+  }
+
+  function requestPcFullscreen() {
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "setFullscreen", val: !pcFullscreenActive });
+    } else {
+      toggleLocalFullscreen();
+    }
+  }
+
+  document.addEventListener("fullscreenchange", function() {
+    if (!isRemoteController) {
+      pcFullscreenActive = Boolean(document.fullscreenElement);
+      updateFullscreenButtonLabels();
+      broadcastState();
+    }
+  });
+
+  document.addEventListener("pointerdown", function() {
+    ensurePcFullscreenOnFirstGesture();
+  }, { passive: true });
+
+  function sendOrRun(cmd, val) {
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: cmd, val: val });
+    } else {
+      executeAction(cmd, val);
+    }
+  }
+
+  function changeGameMode() {
+    sendOrRun("setGameMode", document.getElementById("gameModeSelect").value);
+  }
+
+  function changeSettings() {
+    sendOrRun("settings", {
+      mode: document.getElementById("modeSelect").value,
+      rule: document.getElementById("ruleSelect").value,
+      third: document.getElementById("thirdSetSelect").value
+    });
+  }
+
+  function giveFullSetPoints(teamIdx) {
+    var rule = parseInt(document.getElementById("ruleSelect").value, 10);
+    if (rule === 10) {
+      if (teamIdx === 0) p0 = 10;
+      else p1 = 10;
+    } else {
+      if (teamIdx === 0) {
+        p0 = Math.min(15, Math.max(11, p1 + 2));
+      } else {
+        p1 = Math.min(15, Math.max(11, p0 + 2));
+      }
+    }
+    serve = teamIdx;
+    checkWin();
+  }
+
+  function swapServeOnly() {
+    serve = 1 - serve;
+    if (p0 === 0 && p1 === 0) {
+      setStartServe = serve;
+    }
+  }
+
+  function executeAction(cmd, val) {
+    if (cmd === "fullscreen") {
+      toggleLocalFullscreen();
+      return;
+    } else if (cmd === "setFullscreen") {
+      toggleLocalFullscreen(Boolean(val));
+      return;
+    } else if (cmd === "toggleSidebar") {
+      toggleLocalSidebar();
+      return;
+    } else if (cmd === "soundTime") {
+      playTimeEndBuzzer();
+      if (isRemoteController && hostConn && hostConn.open) {
+        hostConn.send({ cmd: "soundTime" });
+      }
+      return;
+    } else if (cmd === "timeSound") {
+      applyTimeSound(val);
+      broadcastState();
+      return;
+    } else if (cmd === "undo") {
+      if (undoStack.length > 0) {
+        var prev = undoStack.pop();
+        restoreSnapshot(prev);
+      }
+      render();
+      broadcastState();
+      return;
+    }
+
+    var stateChanged = false;
+    var snapBefore = takeSnapshot();
+
+    if (cmd === "toggleTime") {
+      toggleCountdown();
+      stateChanged = true;
+    } else if (cmd === "resetTime") {
+      resetCountdown();
+      stateChanged = true;
+    } else if (cmd === "setGameMode") {
+      gameMode = (val === "tournament") ? "tournament" : "match";
+      document.getElementById("gameModeSelect").value = gameMode;
+      p0 = 0; p1 = 0; s0 = 0; s1 = 0;
+      setWinners = [];
+      currentSetScores = [];
+      locked = false;
+      isMatchEnd = false;
+      winMessage = "";
+      stateChanged = true;
+    } else if (cmd === "colors" && val) {
+      applyTeamColors(val.c0, val.c1);
+      stateChanged = true;
+    } else if (cmd === "names" && val) {
+      document.getElementById("name0").value = val.n0;
+      document.getElementById("name1").value = val.n1;
+      document.getElementById("sideName0").value = val.n0;
+      document.getElementById("sideName1").value = val.n1;
+      stateChanged = true;
+    } else if (cmd === "settings" && val) {
+      document.getElementById("modeSelect").value = val.mode;
+      document.getElementById("ruleSelect").value = val.rule;
+      document.getElementById("thirdSetSelect").value = val.third;
+      stateChanged = true;
+    } else if (cmd === "serve0") {
+      serve = 0;
+      if (p0 === 0 && p1 === 0) setStartServe = 0;
+      stateChanged = true;
+    } else if (cmd === "serve1") {
+      serve = 1;
+      if (p0 === 0 && p1 === 0) setStartServe = 1;
+      stateChanged = true;
+    } else if (cmd === "plus0" && !locked) {
+      p0++;
+      serve = 0;
+      checkWin();
+      stateChanged = true;
+    } else if (cmd === "plus1" && !locked) {
+      p1++;
+      serve = 1;
+      checkWin();
+      stateChanged = true;
+    } else if (cmd === "full0" && !locked) {
+      giveFullSetPoints(0);
+      stateChanged = true;
+    } else if (cmd === "full1" && !locked) {
+      giveFullSetPoints(1);
+      stateChanged = true;
+    } else if (cmd === "minus0" && !locked && p0 > 0) {
+      p0--;
+      stateChanged = true;
+    } else if (cmd === "minus1" && !locked && p1 > 0) {
+      p1--;
+      stateChanged = true;
+    } else if (cmd === "next" && locked && gameMode === "match") {
+      startNextGame();
+      stateChanged = true;
+    } else if (cmd === "nextSwap" && locked && gameMode === "match") {
+      swapTeams();
+      startNextGame();
+      stateChanged = true;
+    } else if (cmd === "next" && locked && gameMode === "tournament" && !isMatchEnd) {
+      startNextGame();
+      stateChanged = true;
+    } else if (cmd === "nextSwap" && locked && gameMode === "tournament" && !isMatchEnd) {
+      swapTeams();
+      startNextGame();
+      stateChanged = true;
+    } else if (cmd === "nextTournamentMatch" && val) {
+      p0 = 0; p1 = 0; s0 = 0; s1 = 0;
+      setWinners = [];
+      currentSetScores = [];
+      locked = false;
+      isMatchEnd = false;
+      winMessage = "";
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+      document.getElementById("name0").value = val.n0;
+      document.getElementById("name1").value = val.n1;
+      document.getElementById("sideName0").value = val.n0;
+      document.getElementById("sideName1").value = val.n1;
+      applyTeamColors(val.c0, val.c1);
+      resetCountdown();
+      stateChanged = true;
+    } else if (cmd === "newMatch") {
+      p0 = 0; p1 = 0; s0 = 0; s1 = 0;
+      setWinners = [];
+      currentSetScores = [];
+      locked = false;
+      isMatchEnd = false;
+      winMessage = "";
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+      resetCountdown();
+      stateChanged = true;
+    } else if (cmd === "swap") {
+      swapTeams();
+      stateChanged = true;
+    } else if (cmd === "swapServe") {
+      swapServeOnly();
+      stateChanged = true;
+    } else if (cmd === "reset") {
+      p0 = 0; p1 = 0; s0 = 0; s1 = 0; m0 = 0; m1 = 0;
+      serve = 0; setStartServe = 0; locked = false; isMatchEnd = false;
+      setHistoryItems = []; matchHistoryItems = []; tournamentHistoryItems = [];
+      currentSetScores = []; winMessage = ""; setWinners = [];
+      resetCountdown();
+      stateChanged = true;
+    }
+
+    if (stateChanged) {
+      undoStack.push(snapBefore);
+      if (undoStack.length > 60) undoStack.shift();
+    }
+
+    render();
+    broadcastState();
+  }
+
+  function setupScoreHoldHandlers(elId, plusCmd, fullCmd) {
+    var el = document.getElementById(elId);
+    var holdTimer = null;
+    var didHold = false;
+
+    function clearHold() {
+      if (holdTimer !== null) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      el.classList.remove("holding");
+    }
+
+    el.addEventListener("pointerdown", function(e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      didHold = false;
+      el.classList.add("holding");
+      holdTimer = setTimeout(function() {
+        didHold = true;
+        el.classList.remove("holding");
+        sendOrRun(fullCmd);
+      }, 650);
+    });
+
+    el.addEventListener("pointerup", function() {
+      var wasHeld = didHold;
+      clearHold();
+      if (!wasHeld) {
+        sendOrRun(plusCmd);
+      }
+    });
+
+    el.addEventListener("pointerleave", clearHold);
+    el.addEventListener("pointercancel", clearHold);
+  }
+
+  function checkWin() {
+    var rule = parseInt(document.getElementById("ruleSelect").value, 10);
+    var mode = document.getElementById("modeSelect").value;
+    var winner = -1;
+
+    if (rule === 10) {
+      if (p0 >= 10) winner = 0;
+      else if (p1 >= 10) winner = 1;
+    } else {
+      if ((p0 >= 11 && p0 - p1 >= 2) || p0 >= 15) winner = 0;
+      else if ((p1 >= 11 && p1 - p0 >= 2) || p1 >= 15) winner = 1;
+    }
+
+    if (winner === -1) return;
+
+    var name0 = document.getElementById("name0").value || "DOMÁCÍ";
+    var name1 = document.getElementById("name1").value || "HOSTÉ";
+    var winnerName = (winner === 0) ? name0 : name1;
+    var setScoreStr = p0 + ":" + p1;
+    currentSetScores.push(setScoreStr);
+
+    if (gameMode === "match") {
+      setHistoryItems.push({ text: setScoreStr, winner: winner, c0: currentColor0, c1: currentColor1 });
+    }
+
+    if (setWinners.length < 3) setWinners.push(winner);
+    else setWinners = [winner];
+
+    if (winner === 0) s0++;
+    else s1++;
+
+    locked = true;
+
+    if (gameMode === "tournament") {
+      var setsPlayed = s0 + s1;
+      var tournamentMatchDone = (mode === "sets") ? (setsPlayed >= 2) : (s0 === 2 || s1 === 2);
+      if (tournamentMatchDone) {
+        isMatchEnd = true;
+        var setsSummary = currentSetScores.join(", ");
+        var matchRecordText = name0 + " – " + name1 + " " + s0 + ":" + s1 + (setsSummary ? " (" + setsSummary + ")" : "");
+        var chipWinner = (s0 > s1) ? 0 : (s1 > s0 ? 1 : winner);
+        var permanentWinColor = (chipWinner === 0) ? currentColor0 : currentColor1;
+        var splitColorsObj = (mode === "sets") ? { left: currentColor0, right: currentColor1 } : null;
+        tournamentHistoryItems.push({
+          text: matchRecordText,
+          leftText: name0 + " " + s0,
+          rightText: s1 + " " + name1 + (setsSummary ? " (" + setsSummary + ")" : ""),
+          winner: chipWinner,
+          c0: currentColor0,
+          c1: currentColor1,
+          bgColor: permanentWinColor,
+          splitColors: splitColorsObj
+        });
+        if (s0 === s1) {
+          winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + " (" + setsSummary + ")";
+        } else {
+          var overallWinnerName = (s0 > s1) ? name0 : name1;
+          winMessage = "Zápas uložen do historie! Vítězí " + overallWinnerName + " (" + s0 + ":" + s1 + ")";
+        }
+      } else {
+        isMatchEnd = false;
+        winMessage = "Konec " + setsPlayed + ". setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
+      }
+      return;
+    }
+
+    if (mode === "sets") {
+      var setsDoneMatch = s0 + s1;
+      var twoSetMatchDone = (setsDoneMatch >= 2);
+      isMatchEnd = twoSetMatchDone;
+      if (twoSetMatchDone) {
+        var matchSetsSummary = currentSetScores.join(", ");
+        var twoSetScoreStr = name0 + " – " + name1 + " " + s0 + ":" + s1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : "");
+        matchHistoryItems.push({
+          text: twoSetScoreStr,
+          leftText: name0 + " " + s0,
+          rightText: s1 + " " + name1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : ""),
+          winner: winner,
+          c0: currentColor0,
+          c1: currentColor1,
+          splitColors: { left: currentColor0, right: currentColor1 }
+        });
+        if (s0 === s1) {
+          winMessage = "Konec 2 setů! Remíza " + s0 + ":" + s1 + " (" + matchSetsSummary + ")";
+        } else {
+          winMessage = "Konec 2 setů! Vyhrává " + ((s0 > s1) ? name0 : name1) + " (" + s0 + ":" + s1 + ")";
+        }
+      } else {
+        winMessage = "Konec setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
+      }
+    } else {
+      if (winner === 0) m0++;
+      else m1++;
+
+      if (s0 === 2 || s1 === 2) {
+        isMatchEnd = true;
+        var matchScoreStr = s0 + ":" + s1;
+        matchHistoryItems.push({ text: matchScoreStr, winner: winner, c0: currentColor0, c1: currentColor1 });
+        winMessage = "KONEC ZÁPASU (" + s0 + ":" + s1 + ")! Vítězí " + winnerName;
+      } else {
+        isMatchEnd = false;
+        winMessage = "Konec " + (s0 + s1) + ". setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
+      }
+    }
+  }
+
+  function startNextGame() {
+    var mode = document.getElementById("modeSelect").value;
+    var thirdStart = parseInt(document.getElementById("thirdSetSelect").value, 10);
+
+    if (gameMode === "tournament") {
+      if (mode !== "sets" && s0 === 1 && s1 === 1) {
+        p0 = thirdStart;
+        p1 = thirdStart;
+      } else {
+        p0 = 0;
+        p1 = 0;
+      }
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+      locked = false;
+      isMatchEnd = false;
+      winMessage = "";
+      return;
+    }
+
+    if (mode === "sets" && (s0 + s1) >= 2) {
+      s0 = 0; s1 = 0;
+      p0 = 0; p1 = 0;
+      setWinners = [];
+      currentSetScores = [];
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+    } else if (mode === "matches" && (s0 === 2 || s1 === 2)) {
+      s0 = 0; s1 = 0;
+      p0 = 0; p1 = 0;
+      setWinners = [];
+      currentSetScores = [];
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+    } else if (mode === "matches" && s0 === 1 && s1 === 1) {
+      p0 = thirdStart;
+      p1 = thirdStart;
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+    } else {
+      p0 = 0; p1 = 0;
+      setStartServe = 1 - setStartServe;
+      serve = setStartServe;
+    }
+    locked = false;
+    isMatchEnd = false;
+    winMessage = "";
+  }
+
+  function swapTeams() {
+    var tmpP = p0; p0 = p1; p1 = tmpP;
+    var tmpS = s0; s0 = s1; s1 = tmpS;
+    var tmpM = m0; m0 = m1; m1 = tmpM;
+    serve = 1 - serve;
+    setStartServe = 1 - setStartServe;
+
+    for (var i = 0; i < setWinners.length; i++) {
+      setWinners[i] = 1 - setWinners[i];
+    }
+
+    for (var j = 0; j < setHistoryItems.length; j++) {
+      setHistoryItems[j].winner = 1 - setHistoryItems[j].winner;
+    }
+
+    for (var k = 0; k < matchHistoryItems.length; k++) {
+      matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
+      if (matchHistoryItems[k].splitColors) {
+        var tmpL = matchHistoryItems[k].splitColors.left;
+        matchHistoryItems[k].splitColors.left = matchHistoryItems[k].splitColors.right;
+        matchHistoryItems[k].splitColors.right = tmpL;
+      }
+      if (matchHistoryItems[k].leftText || matchHistoryItems[k].rightText) {
+        var tmpTxt = matchHistoryItems[k].leftText;
+        matchHistoryItems[k].leftText = matchHistoryItems[k].rightText;
+        matchHistoryItems[k].rightText = tmpTxt;
+      }
+    }
+
+    var n0El = document.getElementById("name0");
+    var n1El = document.getElementById("name1");
+    var tmpN = n0El.value; n0El.value = n1El.value; n1El.value = tmpN;
+    document.getElementById("sideName0").value = n0El.value;
+    document.getElementById("sideName1").value = n1El.value;
+
+    applyTeamColors(currentColor1, currentColor0);
+  }
+
+  function renderSetBoxes() {
+    for (var i = 0; i < 3; i++) {
+      var box = document.getElementById("setBox" + i);
+      box.className = "set-box";
+      box.textContent = String(i + 1);
+      box.style.color = "";
+      if (setWinners[i] === 0) {
+        box.classList.add("win-home");
+        box.style.color = getContrastTextColor(currentColor0);
+      } else if (setWinners[i] === 1) {
+        box.classList.add("win-away");
+        box.style.color = getContrastTextColor(currentColor1);
+      }
+    }
+  }
+
+  function render() {
+    var mode = document.getElementById("modeSelect").value;
+    var isTournament = (gameMode === "tournament");
+    document.getElementById("gameModeSelect").value = gameMode;
+    document.getElementById("tournamentRosterGroup").style.display = isTournament ? "flex" : "none";
+    document.getElementById("modeSelectWrap").style.display = "flex";
+    document.getElementById("thirdSetWrap").style.display = (mode === "matches") ? "flex" : "none";
+
+    var n0El = document.getElementById("name0");
+    var n1El = document.getElementById("name1");
+    n0El.readOnly = isTournament;
+    n1El.readOnly = isTournament;
+    n0El.classList.toggle("pickable", isTournament);
+    n0El.classList.toggle("editable", !isTournament);
+    n1El.classList.toggle("pickable", isTournament);
+    n1El.classList.toggle("editable", !isTournament);
+
+    document.getElementById("score0").textContent = p0;
+    document.getElementById("score1").textContent = p1;
+
+    document.getElementById("card0").className = "team-card home-card" + (serve === 0 ? " serving" : "");
+    document.getElementById("card1").className = "team-card away-card" + (serve === 1 ? " serving" : "");
+
+    if (isTournament) {
+      document.getElementById("statusLabel").textContent = (mode === "sets") ? "TURNAJ (2 SETY)" : "TURNAJ (NA 2 VÍTĚZNÉ SETY)";
+      document.getElementById("mainCounter").textContent = s0 + " : " + s1;
+      document.getElementById("subCounter").style.display = "block";
+      var tSetNum = (mode === "sets")
+        ? Math.min(s0 + s1 + (locked ? 0 : 1), 2)
+        : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
+      document.getElementById("subCounter").textContent = "Sety zápasu: " + s0 + " : " + s1 + " (" + tSetNum + ". set)";
+    } else {
+      document.getElementById("statusLabel").textContent = "CELKOVÝ STAV UTKÁNÍ";
+      if (mode === "matches") {
+        document.getElementById("mainCounter").textContent = m0 + " : " + m1;
+        var currentSetNum = Math.min(s0 + s1 + (locked ? 0 : 1), 3);
+        document.getElementById("subCounter").style.display = "block";
+        document.getElementById("subCounter").textContent = "Aktuální zápas na sety: " + s0 + " : " + s1 + " (" + currentSetNum + ". set)";
+      } else {
+        document.getElementById("mainCounter").textContent = s0 + " : " + s1;
+        document.getElementById("subCounter").style.display = "none";
+      }
+    }
+
+    renderSetBoxes();
+    renderCountdown();
+    updateFullscreenButtonLabels();
+    updateUndoButtons();
+
+    var banner = document.getElementById("winBanner");
+    var nextSameBtn = document.getElementById("nextSameBtn");
+    var nextSwapBtn = document.getElementById("nextSwapBtn");
+    var winActionsMatch = document.getElementById("winActionsMatch");
+    var winActionsTournament = document.getElementById("winActionsTournament");
+
+    if (locked) {
+      banner.style.display = "flex";
+      document.getElementById("winText").textContent = winMessage;
+      if (isTournament) {
+        if (isMatchEnd) {
+          winActionsMatch.style.display = "none";
+          winActionsTournament.style.display = "flex";
+        } else {
+          winActionsTournament.style.display = "none";
+          winActionsMatch.style.display = "flex";
+          nextSameBtn.textContent = "Další set";
+          nextSwapBtn.textContent = "Další set + ⇄ Otočit strany";
+        }
+      } else {
+        winActionsTournament.style.display = "none";
+        winActionsMatch.style.display = "flex";
+        if (isMatchEnd) {
+          nextSameBtn.textContent = "Nový zápas";
+          nextSwapBtn.textContent = "Nový zápas + ⇄ Otočit strany";
+        } else {
+          nextSameBtn.textContent = "Další set";
+          nextSwapBtn.textContent = "Další set + ⇄ Otočit strany";
+        }
+      }
+    } else {
+      banner.style.display = "none";
+    }
+
+    document.getElementById("matchHistoryBlock").style.display = isTournament ? "none" : "flex";
+    document.getElementById("tournamentHistoryBlock").style.display = isTournament ? "flex" : "none";
+
+    renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
+    renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
+    renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
+  }
+
+  function updateKeyHints() {
+    var map = document.getElementById("keyMapSelect").value;
+    var hint = document.getElementById("keyHint");
+    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad * Tabulka, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
+    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad * Tabulka, / Nové utkání, 0–9, +, -, , aktivní | Menu: M";
+    else hint.textContent = "Numpad: * Tabulka | / Nové utkání | 4/1 L+ / L-, 6/3 P+ / P-, 2 TIME, 8 Reset TIME, 5 Strany, 7 Podání, 9 Režim, +/- Set, , Tón, 0 Zpět";
+  }
+
+  document.addEventListener("keydown", function(e) {
+    ensurePcFullscreenOnFirstGesture();
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+
+    var code = e.code || "";
+    var key = e.key || "";
+
+    if (code === "NumpadMultiply" || key === "*") {
+      e.preventDefault();
+      toggleNumpadModal();
+      return;
+    }
+
+    if (code === "NumpadDivide" || key === "/") {
+      e.preventDefault();
+      sendOrRun("newMatch");
+      return;
+    }
+
+    if (key === "Escape") {
+      toggleNumpadModal(false);
+      closeTeamPicker();
+      closeColorPopover();
+      closeResetConfirm();
+      closeNextTournamentModal();
+      return;
+    }
+
+    if (key.toLowerCase() === "m") {
+      toggleLocalSidebar();
+      return;
+    }
+
+    if (code === "Numpad1" || key === "1") {
+      e.preventDefault();
+      sendOrRun("minus0");
+      return;
+    }
+    if (code === "Numpad4" || key === "4") {
+      e.preventDefault();
+      sendOrRun("plus0");
+      return;
+    }
+    if (code === "Numpad3" || key === "3") {
+      e.preventDefault();
+      sendOrRun("minus1");
+      return;
+    }
+    if (code === "Numpad6" || key === "6") {
+      e.preventDefault();
+      sendOrRun("plus1");
+      return;
+    }
+    if (code === "Numpad0" || key === "0") {
+      e.preventDefault();
+      sendOrRun("undo");
+      return;
+    }
+    if (code === "Numpad2" || key === "2") {
+      e.preventDefault();
+      sendOrRun("toggleTime");
+      return;
+    }
+    if (code === "Numpad5" || key === "5") {
+      e.preventDefault();
+      sendOrRun("swap");
+      return;
+    }
+    if (code === "Numpad9" || key === "9") {
+      e.preventDefault();
+      requestThemeToggle();
+      return;
+    }
+    if (code === "Numpad8" || key === "8") {
+      e.preventDefault();
+      sendOrRun("resetTime");
+      return;
+    }
+    if (code === "Numpad7" || key === "7") {
+      e.preventDefault();
+      sendOrRun("swapServe");
+      return;
+    }
+    if (code === "NumpadAdd" || key === "+") {
+      e.preventDefault();
+      if (locked && gameMode === "match") sendOrRun("next");
+      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("next");
+      else if (locked && gameMode === "tournament" && isMatchEnd) openNextTournamentMatchModal();
+      return;
+    }
+    if (code === "NumpadSubtract" || key === "-") {
+      e.preventDefault();
+      if (locked && gameMode === "match") sendOrRun("nextSwap");
+      else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("nextSwap");
+      return;
+    }
+    if (code === "NumpadDecimal" || key === "," || key === ".") {
+      e.preventDefault();
+      sendOrRun("soundTime");
+      return;
+    }
+
+    var map = document.getElementById("keyMapSelect").value;
+    if (map === "arrows") {
+      if (key === "ArrowLeft") { e.preventDefault(); sendOrRun("plus0"); }
+      if (key === "ArrowRight") { e.preventDefault(); sendOrRun("plus1"); }
+    } else if (map === "al") {
+      if (key.toLowerCase() === "a") sendOrRun("plus0");
+      if (key.toLowerCase() === "l") sendOrRun("plus1");
+    }
+  });
+
+  function exportState() {
+    return {
+      type: "state",
+      gameMode: gameMode,
+      p0: p0, p1: p1, s0: s0, s1: s1, m0: m0, m1: m1,
+      serve: serve, locked: locked, isMatchEnd: isMatchEnd,
+      canUndo: undoStack.length > 0,
+      currentSetScores: currentSetScores.slice(),
+      setHistoryItems: cloneHistoryItems(setHistoryItems),
+      matchHistoryItems: cloneHistoryItems(matchHistoryItems),
+      tournamentHistoryItems: cloneHistoryItems(tournamentHistoryItems),
+      winMessage: winMessage,
+      setWinners: setWinners,
+      timeLeft: timeLeft, timeRunning: timeRunning,
+      timeSound: currentTimeSound,
+      pcFullscreenActive: pcFullscreenActive,
+      isLight: document.body.classList.contains("light-theme"),
+      c0: currentColor0,
+      c1: currentColor1,
+      name0: document.getElementById("name0").value,
+      name1: document.getElementById("name1").value,
+      mode: document.getElementById("modeSelect").value,
+      rule: document.getElementById("ruleSelect").value,
+      third: document.getElementById("thirdSetSelect").value
+    };
+  }
+
+  function importState(st) {
+    if (st.gameMode) gameMode = st.gameMode;
+    p0 = st.p0; p1 = st.p1; s0 = st.s0; s1 = st.s1; m0 = st.m0; m1 = st.m1;
+    serve = st.serve; locked = st.locked;
+    isMatchEnd = Boolean(st.isMatchEnd);
+    canUndoRemote = Boolean(st.canUndo);
+    currentSetScores = Array.isArray(st.currentSetScores) ? st.currentSetScores.slice() : [];
+    setHistoryItems = cloneHistoryItems(st.setHistoryItems);
+    matchHistoryItems = cloneHistoryItems(st.matchHistoryItems);
+    tournamentHistoryItems = cloneHistoryItems(st.tournamentHistoryItems);
+    winMessage = st.winMessage || "";
+    setWinners = Array.isArray(st.setWinners) ? st.setWinners : [];
+    if (typeof st.timeLeft === "number") timeLeft = st.timeLeft;
+    if (typeof st.timeRunning === "boolean") timeRunning = st.timeRunning;
+    if (typeof st.timeSound === "string") applyTimeSound(st.timeSound);
+    if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
+    if (typeof st.isLight === "boolean") applyTheme(st.isLight);
+    if (st.c0 && st.c1) applyTeamColors(st.c0, st.c1);
+    document.getElementById("name0").value = st.name0;
+    document.getElementById("name1").value = st.name1;
+    document.getElementById("sideName0").value = st.name0;
+    document.getElementById("sideName1").value = st.name1;
+    document.getElementById("modeSelect").value = st.mode;
+    document.getElementById("ruleSelect").value = st.rule;
+    document.getElementById("thirdSetSelect").value = st.third;
+    render();
+  }
+
+  function broadcastState() {
+    if (isRemoteController) return;
+    var st = exportState();
+    for (var i = 0; i < clientConns.length; i++) {
+      if (clientConns[i].open) clientConns[i].send(st);
+    }
+  }
+
+  function createPeerInstance() {
+    if (typeof Peer === "undefined") {
+      updateRoomCodeDisplays("OFFLINE");
+      return;
+    }
+    try {
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+        peer = null;
+      }
+      document.getElementById("netDot").className = "status-dot";
+      peer = new Peer("nohejbal-cz-" + roomCode, {
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" }
+          ]
+        }
+      });
+      peer.on("open", function() {
+        updateRoomCodeDisplays(roomCode);
+        document.getElementById("netDot").className = "status-dot ok";
+        if (isRemoteController && connectedTargetCode) {
+          connectToHost(connectedTargetCode);
+        }
+      });
+      peer.on("connection", function(conn) {
+        clientConns.push(conn);
+        document.getElementById("connStatus").textContent = "Mobil připojen (" + clientConns.length + ")";
+        conn.on("open", function() { conn.send(exportState()); });
+        conn.on("data", function(data) {
+          if (data && data.cmd) executeAction(data.cmd, data.val);
+        });
+        conn.on("close", function() {
+          clientConns = clientConns.filter(function(c) { return c !== conn; });
+          document.getElementById("connStatus").textContent = clientConns.length > 0 ? "Mobil připojen (" + clientConns.length + ")" : "";
+        });
+      });
+      peer.on("disconnected", function() {
+        document.getElementById("netDot").className = "status-dot";
+      });
+      peer.on("error", function(err) {
+        document.getElementById("connStatus").textContent = "Chyba spojení: " + (err.type || "zkontrolujte kód");
+      });
+    } catch (e) {
+      updateRoomCodeDisplays("OFFLINE");
+    }
+  }
+
+  function restartNetworkConnection() {
+    document.getElementById("connStatus").textContent = "Restartování připojení...";
+    if (isRemoteController && connectedTargetCode) {
+      if (hostConn) {
+        try { hostConn.close(); } catch (e) {}
+        hostConn = null;
+      }
+      if (peer && !peer.destroyed) {
+        if (peer.disconnected) peer.reconnect();
+        connectToHost(connectedTargetCode);
+      } else {
+        createPeerInstance();
+      }
+      return;
+    }
+
+    clientConns = [];
+    createPeerInstance();
+    document.getElementById("connStatus").textContent = "Připojení restartováno (kód " + roomCode + ")";
+  }
+
+  function initNetwork() {
+    updateRoomCodeDisplays(roomCode);
+    var s = document.createElement("script");
+    s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = function() {
+      createPeerInstance();
+    };
+    s.onerror = function() {
+      updateRoomCodeDisplays("OFFLINE");
+    };
+    document.body.appendChild(s);
+  }
+
+  function connectToHost(autoCode) {
+    var target = autoCode || document.getElementById("targetCodeInput").value.trim();
+    if (target.length !== 4 || !peer) return;
+    connectedTargetCode = target;
+    document.getElementById("connStatus").textContent = "Připojování k " + target + "...";
+
+    if (hostConn) {
+      try { hostConn.close(); } catch (e) {}
+    }
+
+    hostConn = peer.connect("nohejbal-cz-" + target, { reliable: true });
+    hostConn.on("open", function() {
+      setRemoteModeUI(true);
+      document.getElementById("connStatus").textContent = "Připojeno k PC (" + target + ")";
+      document.getElementById("connectBtn").textContent = "Připojeno";
+      document.getElementById("remoteBannerText").textContent = "📱 Ovládáte PC (" + target + ")";
+      toggleLocalSidebar(true);
+    });
+    hostConn.on("data", function(stateData) {
+      if (stateData && stateData.type === "state") {
+        importState(stateData);
+      }
+    });
+    hostConn.on("close", function() {
+      setRemoteModeUI(false);
+      document.getElementById("connStatus").textContent = "Spojení přerušeno – můžete restartovat";
+      document.getElementById("connectBtn").textContent = "Připojit";
+    });
+  }
+
+  function disconnectRemote() {
+    connectedTargetCode = "";
+    setRemoteModeUI(false);
+    if (hostConn) {
+      try { hostConn.close(); } catch (e) {}
+      hostConn = null;
+    }
+    document.getElementById("connectBtn").textContent = "Připojit";
+    document.getElementById("connStatus").textContent = "Odpojeno";
+    toggleLocalSidebar(false);
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && connectedTargetCode && (!hostConn || !hostConn.open)) {
+      if (peer && peer.disconnected) peer.reconnect();
+      setTimeout(function() { connectToHost(connectedTargetCode); }, 600);
+    }
+  });
+
+  loadSavedTeams();
+  renderTournamentList();
+  applyTeamColors(currentColor0, currentColor1);
+
+  try {
+    var savedSound = localStorage.getItem("nohejbal_time_sound");
+    if (savedSound) applyTimeSound(savedSound);
+  } catch (e) {}
+
+  try {
+    if (localStorage.getItem("nohejbal_theme") === "light") applyTheme(true);
+  } catch (e) {}
+
+  setupScoreHoldHandlers("score0", "plus0", "full0");
+  setupScoreHoldHandlers("score1", "plus1", "full1");
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  render();
+  if (isDesktopDevice()) {
+    toggleLocalFullscreen(true);
+  }
+  initNetwork();
+</script>
+</body>
+</html>
