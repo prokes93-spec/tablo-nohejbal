@@ -103,16 +103,12 @@
 
   body.pc-clean-start .quick-bar {
     display: flex;
-    min-height: 12px;
-    padding-right: 12px;
-  }
-
-  body.pc-clean-start .quick-bar .quick-collapsible {
-    display: none;
+    min-height: 36px;
+    padding-right: 92px;
   }
 
   body.pc-clean-start .main-area {
-    padding: 8px;
+    padding: 10px;
   }
 
   body.font-scores-only .score {
@@ -524,8 +520,8 @@
   }
 
   .quick-bar.collapsed-bar {
-    min-height: 14px;
-    padding-right: 12px;
+    min-height: 36px;
+    padding-right: 92px;
   }
 
   .quick-left {
@@ -549,7 +545,7 @@
   .more-dots-btn {
     width: auto;
     padding: 6px 11px;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1;
     font-weight: 900;
     background: var(--panel);
@@ -557,9 +553,9 @@
   }
 
   .quick-bar.collapsed-bar .more-dots-btn {
-    padding: 3px 10px;
-    font-size: 12px;
-    opacity: 0.78;
+    padding: 6px 12px;
+    font-size: 13px;
+    opacity: 0.92;
   }
 
   .quick-bar.collapsed-bar .more-dots-btn:hover {
@@ -1841,7 +1837,7 @@
 </aside>
 
 <main class="main-area" id="mainArea">
-  <div class="quick-bar collapsed-bar" id="topQuickBar">
+  <div class="quick-bar" id="topQuickBar">
     <div class="quick-left">
       <div class="quick-collapsible" id="quickCollapsible">
         <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
@@ -1868,7 +1864,7 @@
         <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
         <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
-      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Lišta</button>
+      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Skrýt nebo zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Lišta</button>
     </div>
   </div>
 
@@ -2623,7 +2619,7 @@
     if (!isDesktopDevice()) return;
     document.body.classList.add("pc-clean-start", "pc-ready-mode");
     toggleLocalSidebar(true);
-    toggleTopBarCollapsed(true);
+    toggleTopBarCollapsed(false);
     syncDisplayStateClasses();
     toggleLocalFullscreen(true);
   }
@@ -2707,16 +2703,7 @@
     var btn = document.getElementById("topBarDotsBtn");
     if (!bar) return;
 
-    if (document.body.classList.contains("pc-clean-start")) {
-      document.body.classList.remove("pc-clean-start");
-      bar.classList.remove("collapsed-bar");
-      if (btn) {
-        btn.textContent = "⋯";
-        btn.title = "Skrýt horní lištu";
-      }
-      writeStorage("nohejbal_topbar_collapsed", "0");
-      return;
-    }
+    document.body.classList.remove("pc-clean-start");
 
     var nextCollapsed = (typeof forceState === "boolean")
       ? forceState
