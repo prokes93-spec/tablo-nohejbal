@@ -554,7 +554,7 @@
 
   .quick-bar.collapsed-bar .more-dots-btn {
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: 15px;
     opacity: 0.92;
   }
 
@@ -1837,7 +1837,7 @@
 </aside>
 
 <main class="main-area" id="mainArea">
-  <div class="quick-bar" id="topQuickBar">
+  <div class="quick-bar collapsed-bar" id="topQuickBar">
     <div class="quick-left">
       <div class="quick-collapsible" id="quickCollapsible">
         <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
@@ -1864,7 +1864,7 @@
         <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
         <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
-      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Skrýt nebo zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Lišta</button>
+      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
     </div>
   </div>
 
@@ -2619,7 +2619,6 @@
     if (!isDesktopDevice()) return;
     document.body.classList.add("pc-clean-start", "pc-ready-mode");
     toggleLocalSidebar(true);
-    toggleTopBarCollapsed(false);
     syncDisplayStateClasses();
     toggleLocalFullscreen(true);
   }
@@ -2710,7 +2709,7 @@
       : !bar.classList.contains("collapsed-bar");
     bar.classList.toggle("collapsed-bar", nextCollapsed);
     if (btn) {
-      btn.textContent = nextCollapsed ? "⋯ Lišta" : "⋯";
+      btn.textContent = "⋯";
       btn.title = nextCollapsed ? "Zobrazit horní lištu" : "Skrýt horní lištu";
     }
     writeStorage("nohejbal_topbar_collapsed", nextCollapsed ? "1" : "0");
@@ -4586,7 +4585,13 @@
   if (savedFontMode) applyFontScaleMode(savedFontMode);
 
   if (readStorage("nohejbal_theme") === "light") applyTheme(true);
-  if (readStorage("nohejbal_topbar_collapsed") === "1") toggleTopBarCollapsed(true);
+
+  var savedTopBarState = readStorage("nohejbal_topbar_collapsed");
+  if (savedTopBarState === "0") {
+    toggleTopBarCollapsed(false);
+  } else {
+    toggleTopBarCollapsed(true);
+  }
 
   var savedWakeLock = readStorage("nohejbal_wake_lock");
   wakeLockEnabled = (savedWakeLock === "0") ? false : true;
