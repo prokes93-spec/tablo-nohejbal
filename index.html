@@ -102,6 +102,12 @@
   }
 
   body.pc-clean-start .quick-bar {
+    display: flex;
+    min-height: 12px;
+    padding-right: 12px;
+  }
+
+  body.pc-clean-start .quick-bar .quick-collapsible {
     display: none;
   }
 
@@ -551,9 +557,9 @@
   }
 
   .quick-bar.collapsed-bar .more-dots-btn {
-    padding: 2px 10px;
+    padding: 3px 10px;
     font-size: 12px;
-    opacity: 0.65;
+    opacity: 0.78;
   }
 
   .quick-bar.collapsed-bar .more-dots-btn:hover {
@@ -574,6 +580,10 @@
     font-size: 12px;
     font-weight: 900;
     background: var(--panel);
+  }
+
+  .mobile-hidden-menu-bar {
+    display: none;
   }
 
   .mobile-font-bar {
@@ -1616,6 +1626,27 @@
     body { flex-direction: column; }
     .main-area { height: auto; min-height: 100vh; overflow: visible; }
     .sidebar { width: 100%; min-width: 100%; height: auto; max-height: none; border-right: none; border-bottom: 2px solid var(--border); }
+    body.sidebar-is-hidden:not(.remote-mode) .mobile-hidden-menu-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .mobile-hidden-menu-bar .mobile-numpad-quick-btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      border-color: #10b981;
+      background: color-mix(in srgb, #10b981 20%, var(--panel));
+    }
+    .mobile-hidden-menu-bar .mobile-menu-quick-btn {
+      width: auto;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      background: var(--panel);
+    }
     .board { grid-template-columns: 1fr 1fr; gap: 8px; min-height: 200px; overflow: visible; }
     .active-time-center-box {
       width: min(74vw, 260px);
@@ -1837,8 +1868,13 @@
         <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
         <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
-      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Zobrazit lištu</button>
+      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Lišta</button>
     </div>
+  </div>
+
+  <div class="mobile-hidden-menu-bar" id="mobileHiddenMenuBar">
+    <button type="button" class="mobile-numpad-quick-btn" onclick="toggleNumpadModal(true)">🎮 Ovladač (*)</button>
+    <button type="button" class="mobile-menu-quick-btn" onclick="toggleLocalSidebar(false)">☰ Menu</button>
   </div>
 
   <div class="mobile-font-bar" id="mobileFontBar">
@@ -2670,12 +2706,24 @@
     var bar = document.getElementById("topQuickBar");
     var btn = document.getElementById("topBarDotsBtn");
     if (!bar) return;
+
+    if (document.body.classList.contains("pc-clean-start")) {
+      document.body.classList.remove("pc-clean-start");
+      bar.classList.remove("collapsed-bar");
+      if (btn) {
+        btn.textContent = "⋯";
+        btn.title = "Skrýt horní lištu";
+      }
+      writeStorage("nohejbal_topbar_collapsed", "0");
+      return;
+    }
+
     var nextCollapsed = (typeof forceState === "boolean")
       ? forceState
       : !bar.classList.contains("collapsed-bar");
     bar.classList.toggle("collapsed-bar", nextCollapsed);
     if (btn) {
-      btn.textContent = nextCollapsed ? "⋯ Zobrazit lištu" : "⋯";
+      btn.textContent = nextCollapsed ? "⋯ Lišta" : "⋯";
       btn.title = nextCollapsed ? "Zobrazit horní lištu" : "Skrýt horní lištu";
     }
     writeStorage("nohejbal_topbar_collapsed", nextCollapsed ? "1" : "0");
@@ -4265,12 +4313,7 @@
     }
 
     if (key.toLowerCase() === "h") {
-      if (document.body.classList.contains("pc-clean-start")) {
-        document.body.classList.remove("pc-clean-start");
-        toggleTopBarCollapsed(false);
-      } else {
-        toggleTopBarCollapsed();
-      }
+      toggleTopBarCollapsed();
       return;
     }
 
