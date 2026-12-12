@@ -101,6 +101,14 @@
     display: none;
   }
 
+  body.pc-clean-start .quick-bar {
+    display: none;
+  }
+
+  body.pc-clean-start .main-area {
+    padding: 8px;
+  }
+
   body.font-scores-only .score {
     font-size: clamp(92px, 28vh, 330px);
     letter-spacing: -5px;
@@ -1802,7 +1810,7 @@
 </aside>
 
 <main class="main-area" id="mainArea">
-  <div class="quick-bar" id="topQuickBar">
+  <div class="quick-bar collapsed-bar" id="topQuickBar">
     <div class="quick-left">
       <div class="quick-collapsible" id="quickCollapsible">
         <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
@@ -1829,7 +1837,7 @@
         <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
         <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
-      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Skrýt / zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
+      <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Skrýt nebo zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯ Zobrazit lištu</button>
     </div>
   </div>
 
@@ -2006,7 +2014,7 @@
 <div class="modal-backdrop" id="numpadGuideModalBackdrop" onclick="handleBackdropClick(event, 'numpadGuideModalBackdrop')">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="numpadGuideModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="numpadGuideModalTitle">⌨️ Ovládání numerickou klávesnicí</div>
+      <div class="modal-title" id="numpadGuideModalTitle">⌨️ Ovládání klávesnicí – návod pro tisk</div>
       <div class="modal-header-actions">
         <button type="button" class="modal-close primary" onclick="printNumpadGuide()">🖨️ Tisk</button>
         <button type="button" class="modal-close" onclick="closeNumpadGuideModal()">✕ Zavřít</button>
@@ -2015,7 +2023,7 @@
     <table class="numpad-guide-table">
       <thead>
         <tr>
-          <th style="width: 90px;">Klávesa</th>
+          <th style="width: 130px;">Klávesa</th>
           <th>Funkce</th>
         </tr>
       </thead>
@@ -2079,6 +2087,26 @@
         <tr>
           <td><span class="numpad-key-badge">*</span></td>
           <td><strong>Ovladač</strong> – otevře nebo zavře okno ovladače s náhledem stavu.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">M</span></td>
+          <td><strong>Boční menu</strong> – zobrazí nebo skryje postranní panel nastavení.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">H</span></td>
+          <td><strong>Horní lišta</strong> – sbalí nebo rozbalí horní rychlou lištu.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">Esc</span></td>
+          <td><strong>Zavřít okna</strong> – zavře otevřené modální okno, nabídku barev nebo průvodce.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">←</span> / <span class="numpad-key-badge">→</span></td>
+          <td><strong>Body (režim Šipky)</strong> – při zvoleném režimu Šipka vlevo / Šipka vpravo přidá +1 bod levému nebo pravému družstvu.</td>
+        </tr>
+        <tr>
+          <td><span class="numpad-key-badge">A</span> / <span class="numpad-key-badge">L</span></td>
+          <td><strong>Body (režim A / L)</strong> – při zvoleném režimu kláves A / L přidá +1 bod levému (A) nebo pravému (L) družstvu.</td>
         </tr>
       </tbody>
     </table>
@@ -2555,19 +2583,26 @@
     finishStartupWizard();
   }
 
+  function applyPcCleanStart() {
+    if (!isDesktopDevice()) return;
+    document.body.classList.add("pc-clean-start", "pc-ready-mode");
+    toggleLocalSidebar(true);
+    toggleTopBarCollapsed(true);
+    syncDisplayStateClasses();
+    toggleLocalFullscreen(true);
+  }
+
   function handleFirstUserGesture() {
     if (wakeLockEnabled) {
       acquireScreenWakeLock();
     }
+    if (isDesktopDevice() && !document.fullscreenElement) {
+      toggleLocalFullscreen(true);
+    }
     if (startupGestureHandled) return;
     startupGestureHandled = true;
 
-    if (isDesktopDevice()) {
-      document.body.classList.add("pc-ready-mode");
-      toggleLocalSidebar(true);
-      toggleLocalFullscreen(true);
-      openStartupWizard("mode");
-    } else {
+    if (!isDesktopDevice()) {
       openStartupWizard("connect-ask");
     }
   }
@@ -4230,7 +4265,12 @@
     }
 
     if (key.toLowerCase() === "h") {
-      toggleTopBarCollapsed();
+      if (document.body.classList.contains("pc-clean-start")) {
+        document.body.classList.remove("pc-clean-start");
+        toggleTopBarCollapsed(false);
+      } else {
+        toggleTopBarCollapsed();
+      }
       return;
     }
 
@@ -4531,6 +4571,7 @@
 
   updateClock();
   setInterval(updateClock, 1000);
+  applyPcCleanStart();
   render();
   initNetwork();
 </script>
