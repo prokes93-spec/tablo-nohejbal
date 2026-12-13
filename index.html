@@ -1531,7 +1531,7 @@
     opacity: 1;
   }
 
-  /* Hustý rastrový půltón (28 sloupců × 22 řad) od okraje dovnitř až pod číslo skóre */
+  /* Hustý rastrový půltón (32 sloupců × min. 34 řádků) od okraje dovnitř až pod číslo skóre */
   .side-dots-overlay {
     display: none;
     position: absolute;
@@ -1554,14 +1554,14 @@
 
   .side-dots-overlay.home-dots {
     left: 0;
-    width: min(72%, 340px);
+    width: min(74%, 350px);
     -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 65%, rgba(0, 0, 0, 0) 100%);
     mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 65%, rgba(0, 0, 0, 0) 100%);
   }
 
   .side-dots-overlay.away-dots {
     right: 0;
-    width: min(72%, 340px);
+    width: min(74%, 350px);
     -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 65%, rgba(0, 0, 0, 0) 100%);
     mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.96) 28%, rgba(0, 0, 0, 0.65) 65%, rgba(0, 0, 0, 0) 100%);
   }
@@ -1570,9 +1570,9 @@
     position: absolute;
     top: 2px;
     bottom: 2px;
-    width: 11px;
+    width: 9px;
     display: grid;
-    grid-template-rows: repeat(22, 1fr);
+    grid-template-rows: repeat(34, 1fr);
     justify-items: center;
     align-items: center;
   }
@@ -2615,9 +2615,9 @@
       { el: document.getElementById("homeDotsOverlay"), side: "left" },
       { el: document.getElementById("awayDotsOverlay"), side: "right" }
     ];
-    var rowsPerCol = 22;
-    var numCols = 28;
-    var stepPx = 11;
+    var rowsPerCol = 34;
+    var numCols = 32;
+    var stepPx = 9;
 
     for (var c = 0; c < containers.length; c++) {
       var item = containers[c];
@@ -2636,7 +2636,7 @@
         }
 
         var t = colIdx / (numCols - 1);
-        var dotSize = Math.max(1.5, 9.8 * Math.pow(1 - t, 1.35));
+        var dotSize = Math.max(1.4, 8.2 * Math.pow(1 - t, 1.35));
         var colorVar = (item.side === "left") ? "var(--team0-color)" : "var(--team1-color)";
 
         for (var r = 0; r < rowsPerCol; r++) {
