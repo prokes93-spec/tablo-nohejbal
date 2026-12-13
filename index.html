@@ -1531,7 +1531,7 @@
     opacity: 1;
   }
 
-  /* Tečky od velkých přes malé až do ztracena + lehký přesah pod čísla */
+  /* 9 řad teček od velkých přes malé až do ztracena + přesah pod číslo */
   .side-dots-overlay {
     display: none;
     position: absolute;
@@ -1539,7 +1539,7 @@
     bottom: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.85;
+    opacity: 0.88;
   }
 
   body:not(.is-tournament-mode).side-strip-dots .home-card .side-dots-overlay.home-dots,
@@ -1554,25 +1554,25 @@
 
   .side-dots-overlay.home-dots {
     left: 0;
-    width: min(56%, 240px);
-    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 26%, rgba(0, 0, 0, 0.28) 62%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 26%, rgba(0, 0, 0, 0.28) 62%, rgba(0, 0, 0, 0) 100%);
+    width: min(62%, 270px);
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 28%, rgba(0, 0, 0, 0.36) 64%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 28%, rgba(0, 0, 0, 0.36) 64%, rgba(0, 0, 0, 0) 100%);
   }
 
   .side-dots-overlay.away-dots {
     right: 0;
-    width: min(56%, 240px);
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 26%, rgba(0, 0, 0, 0.28) 62%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 26%, rgba(0, 0, 0, 0.28) 62%, rgba(0, 0, 0, 0) 100%);
+    width: min(62%, 270px);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 28%, rgba(0, 0, 0, 0.36) 64%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 28%, rgba(0, 0, 0, 0.36) 64%, rgba(0, 0, 0, 0) 100%);
   }
 
   .dots-col {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
+    top: 6px;
+    bottom: 6px;
+    display: grid;
+    grid-template-rows: repeat(9, 1fr);
+    justify-items: center;
     align-items: center;
   }
 
@@ -1582,41 +1582,47 @@
     flex-shrink: 0;
   }
 
-  .home-dots .dots-col:nth-child(1) { left: 4px; width: 16px; }
-  .home-dots .dots-col:nth-child(1) span { width: 14px; height: 14px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(1) { left: 4px; width: 18px; }
+  .home-dots .dots-col:nth-child(1) span { width: 15px; height: 15px; background: var(--team0-color); }
 
-  .home-dots .dots-col:nth-child(2) { left: 24px; width: 14px; }
-  .home-dots .dots-col:nth-child(2) span { width: 11px; height: 11px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(2) { left: 26px; width: 16px; }
+  .home-dots .dots-col:nth-child(2) span { width: 12px; height: 12px; background: var(--team0-color); }
 
-  .home-dots .dots-col:nth-child(3) { left: 42px; width: 12px; }
-  .home-dots .dots-col:nth-child(3) span { width: 8px; height: 8px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(3) { left: 46px; width: 14px; }
+  .home-dots .dots-col:nth-child(3) span { width: 9.5px; height: 9.5px; background: var(--team0-color); }
 
-  .home-dots .dots-col:nth-child(4) { left: 58px; width: 10px; }
-  .home-dots .dots-col:nth-child(4) span { width: 6px; height: 6px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(4) { left: 64px; width: 12px; }
+  .home-dots .dots-col:nth-child(4) span { width: 7px; height: 7px; background: var(--team0-color); }
 
-  .home-dots .dots-col:nth-child(5) { left: 72px; width: 8px; }
-  .home-dots .dots-col:nth-child(5) span { width: 4px; height: 4px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(5) { left: 80px; width: 10px; }
+  .home-dots .dots-col:nth-child(5) span { width: 5px; height: 5px; background: var(--team0-color); }
 
-  .home-dots .dots-col:nth-child(6) { left: 84px; width: 8px; }
-  .home-dots .dots-col:nth-child(6) span { width: 3px; height: 3px; background: var(--team0-color); }
+  .home-dots .dots-col:nth-child(6) { left: 94px; width: 9px; }
+  .home-dots .dots-col:nth-child(6) span { width: 3.5px; height: 3.5px; background: var(--team0-color); }
 
-  .away-dots .dots-col:nth-child(1) { right: 4px; width: 16px; }
-  .away-dots .dots-col:nth-child(1) span { width: 14px; height: 14px; background: var(--team1-color); }
+  .home-dots .dots-col:nth-child(7) { left: 106px; width: 8px; }
+  .home-dots .dots-col:nth-child(7) span { width: 2.5px; height: 2.5px; background: var(--team0-color); }
 
-  .away-dots .dots-col:nth-child(2) { right: 24px; width: 14px; }
-  .away-dots .dots-col:nth-child(2) span { width: 11px; height: 11px; background: var(--team1-color); }
+  .away-dots .dots-col:nth-child(1) { right: 4px; width: 18px; }
+  .away-dots .dots-col:nth-child(1) span { width: 15px; height: 15px; background: var(--team1-color); }
 
-  .away-dots .dots-col:nth-child(3) { right: 42px; width: 12px; }
-  .away-dots .dots-col:nth-child(3) span { width: 8px; height: 8px; background: var(--team1-color); }
+  .away-dots .dots-col:nth-child(2) { right: 26px; width: 16px; }
+  .away-dots .dots-col:nth-child(2) span { width: 12px; height: 12px; background: var(--team1-color); }
 
-  .away-dots .dots-col:nth-child(4) { right: 58px; width: 10px; }
-  .away-dots .dots-col:nth-child(4) span { width: 6px; height: 6px; background: var(--team1-color); }
+  .away-dots .dots-col:nth-child(3) { right: 46px; width: 14px; }
+  .away-dots .dots-col:nth-child(3) span { width: 9.5px; height: 9.5px; background: var(--team1-color); }
 
-  .away-dots .dots-col:nth-child(5) { right: 72px; width: 8px; }
-  .away-dots .dots-col:nth-child(5) span { width: 4px; height: 4px; background: var(--team1-color); }
+  .away-dots .dots-col:nth-child(4) { right: 64px; width: 12px; }
+  .away-dots .dots-col:nth-child(4) span { width: 7px; height: 7px; background: var(--team1-color); }
 
-  .away-dots .dots-col:nth-child(6) { right: 84px; width: 8px; }
-  .away-dots .dots-col:nth-child(6) span { width: 3px; height: 3px; background: var(--team1-color); }
+  .away-dots .dots-col:nth-child(5) { right: 80px; width: 10px; }
+  .away-dots .dots-col:nth-child(5) span { width: 5px; height: 5px; background: var(--team1-color); }
+
+  .away-dots .dots-col:nth-child(6) { right: 94px; width: 9px; }
+  .away-dots .dots-col:nth-child(6) span { width: 3.5px; height: 3.5px; background: var(--team1-color); }
+
+  .away-dots .dots-col:nth-child(7) { right: 106px; width: 8px; }
+  .away-dots .dots-col:nth-child(7) span { width: 2.5px; height: 2.5px; background: var(--team1-color); }
 
   .team-name {
     position: relative;
@@ -2650,8 +2656,8 @@
       document.getElementById("homeDotsOverlay"),
       document.getElementById("awayDotsOverlay")
     ];
-    var dotsPerCol = 9;
-    var numCols = 6;
+    var rowsPerCol = 9;
+    var numCols = 7;
     for (var c = 0; c < containers.length; c++) {
       var el = containers[c];
       if (!el) continue;
@@ -2659,7 +2665,7 @@
       for (var colIdx = 0; colIdx < numCols; colIdx++) {
         var colDiv = document.createElement("div");
         colDiv.className = "dots-col";
-        for (var r = 0; r < dotsPerCol; r++) {
+        for (var r = 0; r < rowsPerCol; r++) {
           colDiv.appendChild(document.createElement("span"));
         }
         el.appendChild(colDiv);
