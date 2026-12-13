@@ -48,6 +48,7 @@
     --pad-tint-alpha: 16%;
     --pad-minus-alpha: 10%;
     --pc-fs-mult: 1;
+    --side-strip-w: 0px;
   }
 
   body.light-theme {
@@ -529,6 +530,8 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
   }
 
   .quick-collapsible {
@@ -540,6 +543,25 @@
 
   .quick-bar.collapsed-bar .quick-collapsible {
     display: none;
+  }
+
+  .tournament-header-title {
+    display: none;
+    font-size: clamp(13px, 1.7vw, 19px);
+    font-weight: 900;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 11px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tournament-header-title.visible {
+    display: inline-block;
   }
 
   .more-dots-btn {
@@ -568,6 +590,15 @@
     font-size: 13px;
     font-weight: 900;
     background: var(--panel);
+  }
+
+  #quickTournamentLogBtn {
+    display: none;
+    border-color: #38bdf8;
+  }
+
+  body.is-tournament-mode #quickTournamentLogBtn {
+    display: inline-block;
   }
 
   .quick-select {
@@ -913,6 +944,43 @@
 
   .confirm-modal-box {
     width: min(500px, 100%);
+  }
+
+  .log-modal-box {
+    width: min(760px, 100%);
+  }
+
+  .tournament-log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tournament-log-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tournament-log-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .tournament-log-sets {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--subtext);
   }
 
   .wizard-step-pill {
@@ -1401,7 +1469,19 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, padding 0.15s ease;
+  }
+
+  .team-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--side-strip-w);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.15s ease, width 0.15s ease;
   }
 
   .team-card.home-card {
@@ -1422,6 +1502,53 @@
   .team-card.away-card.serving {
     border-width: 8px;
     box-shadow: inset 0 0 0 4px var(--team1-color), 0 0 26px color-mix(in srgb, var(--team1-color) 45%, transparent);
+  }
+
+  /* Široká boční grafika pouze v režimu Hra / Zápas (ne v turnaji) */
+  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card {
+    padding-left: calc(12px + clamp(22px, 3.6vw, 44px));
+  }
+  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card::before {
+    left: 0;
+    width: clamp(22px, 3.6vw, 44px);
+    background: var(--team0-color);
+    opacity: 0.92;
+  }
+  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card.serving::before {
+    opacity: 1;
+  }
+
+  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card {
+    padding-right: calc(12px + clamp(22px, 3.6vw, 44px));
+  }
+  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card::before {
+    right: 0;
+    width: clamp(22px, 3.6vw, 44px);
+    background: var(--team1-color);
+    opacity: 0.92;
+  }
+  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card.serving::before {
+    opacity: 1;
+  }
+
+  body:not(.is-tournament-mode).side-strip-gradient .team-card.home-card {
+    padding-left: calc(12px + clamp(26px, 4.4vw, 56px));
+  }
+  body:not(.is-tournament-mode).side-strip-gradient .team-card.home-card::before {
+    left: 0;
+    width: clamp(26px, 4.4vw, 56px);
+    background: linear-gradient(90deg, var(--team0-color) 0%, color-mix(in srgb, var(--team0-color) 28%, var(--panel)) 100%);
+    opacity: 1;
+  }
+
+  body:not(.is-tournament-mode).side-strip-gradient .team-card.away-card {
+    padding-right: calc(12px + clamp(26px, 4.4vw, 56px));
+  }
+  body:not(.is-tournament-mode).side-strip-gradient .team-card.away-card::before {
+    right: 0;
+    width: clamp(26px, 4.4vw, 56px);
+    background: linear-gradient(270deg, var(--team1-color) 0%, color-mix(in srgb, var(--team1-color) 28%, var(--panel)) 100%);
+    opacity: 1;
   }
 
   .team-name {
@@ -1670,16 +1797,16 @@
       color: #000000 !important;
       display: block !important;
     }
-    body > *:not(#numpadGuideModalBackdrop) {
+    body > *:not(.print-active-modal) {
       display: none !important;
     }
-    #numpadGuideModalBackdrop {
+    .print-active-modal {
       display: block !important;
       position: static !important;
       background: transparent !important;
       padding: 0 !important;
     }
-    #numpadGuideModalBackdrop .modal-box {
+    .print-active-modal .modal-box {
       width: 100% !important;
       max-height: none !important;
       overflow: visible !important;
@@ -1688,8 +1815,16 @@
       border: 2px solid #000000 !important;
       box-shadow: none !important;
     }
-    #numpadGuideModalBackdrop .modal-header-actions {
+    .print-active-modal .modal-header-actions {
       display: none !important;
+    }
+    .print-active-modal .tournament-log-card {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border-color: #000000 !important;
+    }
+    .print-active-modal .tournament-log-sets {
+      color: #000000 !important;
     }
     .numpad-guide-table th,
     .numpad-guide-table td {
@@ -1718,6 +1853,9 @@
           <option value="match">Zápas / Trénink (2 družstva)</option>
           <option value="tournament">Turnaj (soupiska 24 týmů)</option>
         </select>
+      </label>
+      <label id="tournamentNameWrap" style="display:none;">Název turnaje:
+        <input class="side-text" id="tournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="changeTournamentName(this.value)">
       </label>
       <label id="modeSelectWrap">Mód počítání:
         <select id="modeSelect" onchange="changeSettings()">
@@ -1796,6 +1934,13 @@
     <summary>Vzhled, zvuk a displej</summary>
     <div class="branch-body">
       <button type="button" id="wakeLockBtn" onclick="toggleWakeLockSetting()">💡 Držet displej zapnutý: Zapnuto</button>
+      <label>Boční grafika skóre (režim hry):
+        <select id="sideStripStyleSelect" onchange="changeSideStripStyle()">
+          <option value="none">Bez rozšíření</option>
+          <option value="solid">Plná barva</option>
+          <option value="gradient">Přechod</option>
+        </select>
+      </label>
       <label>Zvuk pro TIME:
         <select id="timeSoundSelect" onchange="changeTimeSound()">
           <option value="current">Současný (bzučák)</option>
@@ -1846,6 +1991,7 @@
         <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
         <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
         <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
+        <button type="button" class="quick-btn" id="quickTournamentLogBtn" onclick="openTournamentLogModal()">📋 Zápis turnaje</button>
         <select class="quick-select" id="topFontModeSelect" title="Nastavení velikosti písma" onchange="changeFontScaleMode(this.value)">
           <option value="1">🔤 Písmo 1: Výchozí</option>
           <option value="2">🔤 Písmo 2a: Jen číslice bodů (zvýrazněné)</option>
@@ -1865,6 +2011,7 @@
         <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
       <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
+      <span class="tournament-header-title" id="tournamentHeaderTitle"></span>
     </div>
   </div>
 
@@ -2008,9 +2155,12 @@
         </button>
         <button type="button" class="wizard-choice-card" id="wizChoiceTournament" onclick="wizardSelectGameType('tournament')">
           <span class="wizard-choice-title">Turnaj</span>
-          <span class="wizard-choice-desc">Soupiska až 24 týmů a turnajová historie.</span>
+          <span class="wizard-choice-desc">Soupiska až 24 týmů, zápis a turnajová historie.</span>
         </button>
       </div>
+      <label class="next-match-field" id="wizTournamentNameWrap" style="display:none;">Název turnaje:
+        <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="changeTournamentName(this.value)">
+      </label>
       <div class="wizard-footer-actions">
         <button type="button" onclick="showWizardStep('teams')">Dále: Zápis týmu →</button>
         <button type="button" class="primary" onclick="finishStartupWizard()">Spustit hru</button>
@@ -2040,6 +2190,20 @@
         <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Uložit a hrát</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tournamentLogModalBackdrop" onclick="handleBackdropClick(event, 'tournamentLogModalBackdrop')">
+  <div class="modal-box log-modal-box" role="dialog" aria-modal="true" aria-labelledby="tournamentLogModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="tournamentLogModalTitle">📋 Zápis turnaje</div>
+      <div class="modal-header-actions">
+        <button type="button" class="modal-close primary" onclick="printTournamentLog()">🖨️ Tisk</button>
+        <button type="button" class="modal-close" onclick="closeTournamentLogModal()">✕ Zavřít</button>
+      </div>
+    </div>
+    <div id="tournamentLogSummary" style="font-size:13px; font-weight:bold; color:var(--muted);"></div>
+    <div class="tournament-log-list" id="tournamentLogList"></div>
   </div>
 </div>
 
@@ -2178,7 +2342,7 @@
       <div class="modal-title" id="resetConfirmTitle">↺ Potvrdit reset všeho?</div>
       <button type="button" class="modal-close" onclick="closeResetConfirm()">✕</button>
     </div>
-    <div class="confirm-desc">Opravdu chcete smazat aktuální skóre, sety, zápasy i historii a vrátit časomíru TIME na 30 s?</div>
+    <div class="confirm-desc">Opravdu chcete smazat aktuální skóre, sety, zápasy i historii, vrátit výchozí názvy týmů v turnaji a vrátit časomíru TIME na 30 s?</div>
     <div class="confirm-actions">
       <button type="button" class="danger-solid" onclick="confirmResetAll()">Ano, resetovat</button>
       <button type="button" onclick="closeResetConfirm()">Ne, zrušit</button>
@@ -2371,11 +2535,14 @@
   });
 
   var gameMode = "match";
+  var tournamentName = "";
   var currentSetScores = [];
   var tournamentHistoryItems = [];
+  var tournamentDetailedMatches = [];
 
   var currentColor0 = "#3b82f6";
   var currentColor1 = "#ef4444";
+  var currentSideStripStyle = "none";
   var currentTimeSound = "current";
   var currentDrawPattern = "top-bottom";
   var currentFontScaleMode = "1";
@@ -2482,6 +2649,154 @@
     return window.innerWidth > 750 && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   }
 
+  function applySideStripStyle(styleVal) {
+    var valid = ["none", "solid", "gradient"];
+    currentSideStripStyle = valid.indexOf(styleVal) >= 0 ? styleVal : "none";
+    var sel = document.getElementById("sideStripStyleSelect");
+    if (sel) sel.value = currentSideStripStyle;
+
+    document.body.classList.remove("side-strip-solid", "side-strip-gradient");
+    if (currentSideStripStyle === "solid") {
+      document.body.classList.add("side-strip-solid");
+    } else if (currentSideStripStyle === "gradient") {
+      document.body.classList.add("side-strip-gradient");
+    }
+    writeStorage("nohejbal_side_strip_style", currentSideStripStyle);
+  }
+
+  function changeSideStripStyle() {
+    var val = document.getElementById("sideStripStyleSelect").value;
+    applySideStripStyle(val);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "sideStripStyle", val: currentSideStripStyle });
+    } else {
+      broadcastState();
+    }
+  }
+
+  function applyTournamentName(nameVal) {
+    tournamentName = (typeof nameVal === "string") ? nameVal : "";
+    var sideInput = document.getElementById("tournamentNameInput");
+    if (sideInput && sideInput.value !== tournamentName) {
+      sideInput.value = tournamentName;
+    }
+    var wizInput = document.getElementById("wizTournamentNameInput");
+    if (wizInput && wizInput.value !== tournamentName) {
+      wizInput.value = tournamentName;
+    }
+    writeStorage("nohejbal_tournament_name", tournamentName);
+    syncTournamentHeaderDisplay();
+  }
+
+  function changeTournamentName(val) {
+    applyTournamentName(val);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "setTournamentName", val: tournamentName });
+    } else {
+      broadcastState();
+    }
+  }
+
+  function syncTournamentHeaderDisplay() {
+    var isTour = (gameMode === "tournament");
+    document.body.classList.toggle("is-tournament-mode", isTour);
+
+    var wrap = document.getElementById("tournamentNameWrap");
+    if (wrap) wrap.style.display = isTour ? "flex" : "none";
+
+    var wizWrap = document.getElementById("wizTournamentNameWrap");
+    if (wizWrap) wizWrap.style.display = isTour ? "flex" : "none";
+
+    var headerTitle = document.getElementById("tournamentHeaderTitle");
+    var trimmed = (tournamentName || "").trim();
+    if (headerTitle) {
+      if (isTour && trimmed) {
+        headerTitle.textContent = trimmed;
+        headerTitle.classList.add("visible");
+      } else {
+        headerTitle.textContent = "";
+        headerTitle.classList.remove("visible");
+      }
+    }
+  }
+
+  function cloneDetailedMatches(arr) {
+    return Array.isArray(arr) ? arr.map(function(m) {
+      return {
+        num: m.num,
+        time: m.time,
+        team0: m.team0,
+        team1: m.team1,
+        color0: m.color0,
+        color1: m.color1,
+        sets0: m.sets0,
+        sets1: m.sets1,
+        setScores: Array.isArray(m.setScores) ? m.setScores.slice() : [],
+        resultLabel: m.resultLabel
+      };
+    }) : [];
+  }
+
+  function openTournamentLogModal() {
+    var modal = document.getElementById("tournamentLogModalBackdrop");
+    var titleEl = document.getElementById("tournamentLogModalTitle");
+    var sumEl = document.getElementById("tournamentLogSummary");
+    var listEl = document.getElementById("tournamentLogList");
+
+    var tTitle = (tournamentName || "").trim() || "Turnaj";
+    titleEl.textContent = "📋 Zápis turnaje – " + tTitle;
+
+    var count = tournamentDetailedMatches.length;
+    sumEl.textContent = "Celkem odehraných zápasů: " + count;
+    listEl.innerHTML = "";
+
+    if (count === 0) {
+      var emptyDiv = document.createElement("div");
+      emptyDiv.className = "confirm-desc";
+      emptyDiv.textContent = "Zatím nebyl dokončen žádný turnajový zápas.";
+      listEl.appendChild(emptyDiv);
+    } else {
+      for (var i = 0; i < tournamentDetailedMatches.length; i++) {
+        var m = tournamentDetailedMatches[i];
+        var card = document.createElement("div");
+        card.className = "tournament-log-card";
+        var accent = (m.sets0 >= m.sets1) ? (m.color0 || currentColor0) : (m.color1 || currentColor1);
+        card.style.borderLeftColor = accent;
+
+        var top = document.createElement("div");
+        top.className = "tournament-log-top";
+        var leftSpan = document.createElement("span");
+        leftSpan.textContent = "#" + m.num + "  " + m.team0 + " – " + m.team1;
+        var rightSpan = document.createElement("span");
+        rightSpan.textContent = "Sety " + m.sets0 + " : " + m.sets1 + (m.time ? " (" + m.time + ")" : "");
+        top.appendChild(leftSpan);
+        top.appendChild(rightSpan);
+
+        var setsDiv = document.createElement("div");
+        setsDiv.className = "tournament-log-sets";
+        var setsText = (m.setScores && m.setScores.length > 0) ? m.setScores.join(", ") : "-";
+        setsDiv.textContent = "Body v setech: " + setsText + (m.resultLabel ? "  •  " + m.resultLabel : "");
+
+        card.appendChild(top);
+        card.appendChild(setsDiv);
+        listEl.appendChild(card);
+      }
+    }
+
+    modal.classList.add("visible");
+  }
+
+  function closeTournamentLogModal() {
+    document.getElementById("tournamentLogModalBackdrop").classList.remove("visible");
+  }
+
+  function printTournamentLog() {
+    var modal = document.getElementById("tournamentLogModalBackdrop");
+    modal.classList.add("print-active-modal");
+    window.print();
+    modal.classList.remove("print-active-modal");
+  }
+
   function openStartupWizard(initialStep) {
     var backdrop = document.getElementById("startupWizardBackdrop");
     if (!backdrop) return;
@@ -2550,9 +2865,13 @@
   function syncWizardModeButtons() {
     var bMatch = document.getElementById("wizChoiceMatch");
     var bTour = document.getElementById("wizChoiceTournament");
+    var tWrap = document.getElementById("wizTournamentNameWrap");
+    var tInp = document.getElementById("wizTournamentNameInput");
     if (!bMatch || !bTour) return;
     bMatch.classList.toggle("selected", gameMode !== "tournament");
     bTour.classList.toggle("selected", gameMode === "tournament");
+    if (tWrap) tWrap.style.display = (gameMode === "tournament") ? "flex" : "none";
+    if (tInp && tInp.value !== tournamentName) tInp.value = tournamentName;
   }
 
   function wizardChooseConnect(wantsConnect) {
@@ -2585,6 +2904,9 @@
 
   function applyWizardTeamsAndStart() {
     if (gameMode === "tournament") {
+      var tNameInp = document.getElementById("wizTournamentNameInput");
+      if (tNameInp) applyTournamentName(tNameInp.value);
+
       var t0 = (document.getElementById("wizTourName0").value || "").trim();
       var t1 = (document.getElementById("wizTourName1").value || "").trim();
       if (t0) {
@@ -2724,7 +3046,10 @@
   }
 
   function printNumpadGuide() {
+    var modal = document.getElementById("numpadGuideModalBackdrop");
+    modal.classList.add("print-active-modal");
     window.print();
+    modal.classList.remove("print-active-modal");
   }
 
   function updateRoomCodeDisplays(val) {
@@ -2942,6 +3267,21 @@
       closeColorPopover();
     }
   });
+
+  function resetTournamentRosterToDefault() {
+    tournamentTeams = DEFAULT_TEAMS_24.map(function(t) {
+      return { name: t.name, color: t.color };
+    });
+    saveTeams();
+    renderTournamentList();
+    if (gameMode === "tournament") {
+      document.getElementById("name0").value = tournamentTeams[0].name;
+      document.getElementById("name1").value = tournamentTeams[1].name;
+      document.getElementById("sideName0").value = tournamentTeams[0].name;
+      document.getElementById("sideName1").value = tournamentTeams[1].name;
+      applyTeamColors(tournamentTeams[0].color, tournamentTeams[1].color);
+    }
+  }
 
   function loadSavedTeams() {
     try {
@@ -3270,6 +3610,7 @@
   function takeSnapshot() {
     return {
       gameMode: gameMode,
+      tournamentName: tournamentName,
       p0: p0, p1: p1, s0: s0, s1: s1, m0: m0, m1: m1,
       serve: serve, locked: locked, isMatchEnd: isMatchEnd,
       winMessage: winMessage,
@@ -3279,6 +3620,7 @@
       setHistoryItems: cloneHistoryItems(setHistoryItems),
       matchHistoryItems: cloneHistoryItems(matchHistoryItems),
       tournamentHistoryItems: cloneHistoryItems(tournamentHistoryItems),
+      tournamentDetailedMatches: cloneDetailedMatches(tournamentDetailedMatches),
       timeLeft: timeLeft, timeRunning: timeRunning,
       c0: currentColor0,
       c1: currentColor1,
@@ -3293,6 +3635,7 @@
   function restoreSnapshot(snap) {
     gameMode = snap.gameMode || "match";
     document.getElementById("gameModeSelect").value = gameMode;
+    if (typeof snap.tournamentName === "string") applyTournamentName(snap.tournamentName);
     p0 = snap.p0; p1 = snap.p1; s0 = snap.s0; s1 = snap.s1; m0 = snap.m0; m1 = snap.m1;
     serve = snap.serve; locked = snap.locked; isMatchEnd = Boolean(snap.isMatchEnd);
     winMessage = snap.winMessage || "";
@@ -3302,6 +3645,7 @@
     setHistoryItems = cloneHistoryItems(snap.setHistoryItems);
     matchHistoryItems = cloneHistoryItems(snap.matchHistoryItems);
     tournamentHistoryItems = cloneHistoryItems(snap.tournamentHistoryItems);
+    tournamentDetailedMatches = cloneDetailedMatches(snap.tournamentDetailedMatches);
     timeLeft = (typeof snap.timeLeft === "number") ? snap.timeLeft : 30;
     timeRunning = Boolean(snap.timeRunning);
     if (timeRunning) startCountdownLoop();
@@ -3768,6 +4112,14 @@
       applyFontScaleMode(val);
       broadcastState();
       return;
+    } else if (cmd === "sideStripStyle") {
+      applySideStripStyle(val);
+      broadcastState();
+      return;
+    } else if (cmd === "setTournamentName") {
+      applyTournamentName(val);
+      broadcastState();
+      return;
     } else if (cmd === "drawPattern") {
       applyDrawPattern(val);
       broadcastState();
@@ -3819,6 +4171,7 @@
       locked = false;
       isMatchEnd = false;
       winMessage = "";
+      syncTournamentHeaderDisplay();
       stateChanged = true;
     } else if (cmd === "colors" && val) {
       applyTeamColors(val.c0, val.c1);
@@ -3915,8 +4268,10 @@
       p0 = 0; p1 = 0; s0 = 0; s1 = 0; m0 = 0; m1 = 0;
       serve = 0; setStartServe = 0; locked = false; isMatchEnd = false;
       setHistoryItems = []; matchHistoryItems = []; tournamentHistoryItems = [];
+      tournamentDetailedMatches = [];
       currentSetScores = []; winMessage = ""; setWinners = [];
       resetCountdown();
+      resetTournamentRosterToDefault();
       stateChanged = true;
     }
 
@@ -4016,6 +4371,23 @@
           bgColor: permanentWinColor,
           isDraw: isDraw
         });
+
+        var nowClk = new Date();
+        var stamp = String(nowClk.getHours()).padStart(2, "0") + ":" + String(nowClk.getMinutes()).padStart(2, "0");
+        var resLabel = isDraw ? ("Remíza " + s0 + ":" + s1) : ("Vítěz: " + ((s0 > s1) ? name0 : name1));
+        tournamentDetailedMatches.push({
+          num: tournamentDetailedMatches.length + 1,
+          time: stamp,
+          team0: name0,
+          team1: name1,
+          color0: currentColor0,
+          color1: currentColor1,
+          sets0: s0,
+          sets1: s1,
+          setScores: currentSetScores.slice(),
+          resultLabel: resLabel
+        });
+
         if (isDraw) {
           winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + " (" + setsSummary + ")";
         } else {
@@ -4164,6 +4536,7 @@
     var mode = document.getElementById("modeSelect").value;
     var isTournament = (gameMode === "tournament");
     document.getElementById("gameModeSelect").value = gameMode;
+    syncTournamentHeaderDisplay();
     document.getElementById("twoTeamsGroup").style.display = isTournament ? "none" : "flex";
     document.getElementById("tournamentRosterGroup").style.display = isTournament ? "flex" : "none";
     document.getElementById("modeSelectWrap").style.display = "flex";
@@ -4285,6 +4658,7 @@
     if (key === "Escape") {
       toggleNumpadModal(false);
       closeNumpadGuideModal();
+      closeTournamentLogModal();
       closeTeamPicker();
       closeColorPopover();
       closeResetConfirm();
@@ -4383,6 +4757,7 @@
     return {
       type: "state",
       gameMode: gameMode,
+      tournamentName: tournamentName,
       p0: p0, p1: p1, s0: s0, s1: s1, m0: m0, m1: m1,
       serve: serve, locked: locked, isMatchEnd: isMatchEnd,
       canUndo: undoStack.length > 0,
@@ -4390,10 +4765,12 @@
       setHistoryItems: cloneHistoryItems(setHistoryItems),
       matchHistoryItems: cloneHistoryItems(matchHistoryItems),
       tournamentHistoryItems: cloneHistoryItems(tournamentHistoryItems),
+      tournamentDetailedMatches: cloneDetailedMatches(tournamentDetailedMatches),
       winMessage: winMessage,
       setWinners: setWinners,
       timeLeft: timeLeft, timeRunning: timeRunning,
       timeSound: currentTimeSound,
+      sideStripStyle: currentSideStripStyle,
       drawPattern: currentDrawPattern,
       fontScaleMode: currentFontScaleMode,
       pcFullscreenActive: pcFullscreenActive,
@@ -4410,6 +4787,7 @@
 
   function importState(st) {
     if (st.gameMode) gameMode = st.gameMode;
+    if (typeof st.tournamentName === "string") applyTournamentName(st.tournamentName);
     p0 = st.p0; p1 = st.p1; s0 = st.s0; s1 = st.s1; m0 = st.m0; m1 = st.m1;
     serve = st.serve; locked = st.locked;
     isMatchEnd = Boolean(st.isMatchEnd);
@@ -4418,11 +4796,13 @@
     setHistoryItems = cloneHistoryItems(st.setHistoryItems);
     matchHistoryItems = cloneHistoryItems(st.matchHistoryItems);
     tournamentHistoryItems = cloneHistoryItems(st.tournamentHistoryItems);
+    tournamentDetailedMatches = cloneDetailedMatches(st.tournamentDetailedMatches);
     winMessage = st.winMessage || "";
     setWinners = Array.isArray(st.setWinners) ? st.setWinners : [];
     if (typeof st.timeLeft === "number") timeLeft = st.timeLeft;
     if (typeof st.timeRunning === "boolean") timeRunning = st.timeRunning;
     if (typeof st.timeSound === "string") applyTimeSound(st.timeSound);
+    if (typeof st.sideStripStyle === "string") applySideStripStyle(st.sideStripStyle);
     if (typeof st.drawPattern === "string") applyDrawPattern(st.drawPattern);
     if (typeof st.fontScaleMode === "string") applyFontScaleMode(st.fontScaleMode);
     if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
@@ -4574,6 +4954,12 @@
   loadSavedTeams();
   renderTournamentList();
   applyTeamColors(currentColor0, currentColor1);
+
+  var savedTournamentName = readStorage("nohejbal_tournament_name");
+  if (savedTournamentName) applyTournamentName(savedTournamentName);
+
+  var savedSideStrip = readStorage("nohejbal_side_strip_style");
+  if (savedSideStrip) applySideStripStyle(savedSideStrip);
 
   var savedSound = readStorage("nohejbal_time_sound");
   if (savedSound) applyTimeSound(savedSound);
