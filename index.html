@@ -1525,29 +1525,29 @@
     box-shadow: inset 0 0 0 4px var(--team1-color), 0 0 26px color-mix(in srgb, var(--team1-color) 45%, transparent);
   }
 
-  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card {
+  body.side-strip-solid .team-card.home-card {
     padding-left: calc(12px + clamp(22px, 3.6vw, 44px));
   }
-  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card::before {
+  body.side-strip-solid .team-card.home-card::before {
     left: 0;
     width: clamp(22px, 3.6vw, 44px);
     background: var(--team0-color);
     opacity: 0.92;
   }
-  body:not(.is-tournament-mode).side-strip-solid .team-card.home-card.serving::before {
+  body.side-strip-solid .team-card.home-card.serving::before {
     opacity: 1;
   }
 
-  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card {
+  body.side-strip-solid .team-card.away-card {
     padding-right: calc(12px + clamp(22px, 3.6vw, 44px));
   }
-  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card::before {
+  body.side-strip-solid .team-card.away-card::before {
     right: 0;
     width: clamp(22px, 3.6vw, 44px);
     background: var(--team1-color);
     opacity: 0.92;
   }
-  body:not(.is-tournament-mode).side-strip-solid .team-card.away-card.serving::before {
+  body.side-strip-solid .team-card.away-card.serving::before {
     opacity: 1;
   }
 
@@ -1561,13 +1561,13 @@
     opacity: 0.95;
   }
 
-  body:not(.is-tournament-mode).side-strip-dots .home-card .side-dots-overlay.home-dots,
-  body:not(.is-tournament-mode).side-strip-dots .away-card .side-dots-overlay.away-dots {
+  body.side-strip-dots .home-card .side-dots-overlay.home-dots,
+  body.side-strip-dots .away-card .side-dots-overlay.away-dots {
     display: block;
   }
 
-  body:not(.is-tournament-mode).side-strip-dots .home-card.serving .side-dots-overlay.home-dots,
-  body:not(.is-tournament-mode).side-strip-dots .away-card.serving .side-dots-overlay.away-dots {
+  body.side-strip-dots .home-card.serving .side-dots-overlay.home-dots,
+  body.side-strip-dots .away-card.serving .side-dots-overlay.away-dots {
     opacity: 1;
   }
 
@@ -2775,6 +2775,7 @@
       document.body.classList.add("side-strip-solid");
     } else if (currentSideStripStyle === "dots") {
       document.body.classList.add("side-strip-dots");
+      buildSideDotsColumns();
     }
     writeStorage("nohejbal_side_strip_style", currentSideStripStyle);
   }
@@ -4066,6 +4067,9 @@
     document.getElementById("dot1").style.background = currentColor1;
     renderColorPickerButton("color0Btn", currentColor0);
     renderColorPickerButton("color1Btn", currentColor1);
+    if (currentSideStripStyle === "dots") {
+      buildSideDotsColumns();
+    }
     renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
     renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
     renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
@@ -4505,7 +4509,7 @@
       if (tournamentMatchDone) {
         isMatchEnd = true;
         var setsSummary = currentSetScores.join(", ");
-        var matchRecordText = name0 + " – " + name1 + " " + s0 + ":" + s1 + (setsSummary ? " (" + setsSummary + ")" : "");
+        var matchRecordText = name0 + " – " + name1 + " " + s0 + ":" + s1;
         var isDraw = (s0 === s1);
         var chipWinner = (s0 > s1) ? 0 : (s1 > s0 ? 1 : winner);
         var permanentWinColor = (chipWinner === 0) ? currentColor0 : currentColor1;
@@ -4535,7 +4539,7 @@
         });
 
         if (isDraw) {
-          winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + " (" + setsSummary + ")";
+          winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + (setsSummary ? " (" + setsSummary + ")" : "");
         } else {
           var overallWinnerName = (s0 > s1) ? name0 : name1;
           winMessage = "Zápas uložen do historie! Vítězí " + overallWinnerName + " (" + s0 + ":" + s1 + ")";
