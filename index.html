@@ -1575,6 +1575,7 @@
     grid-template-rows: repeat(34, 1fr);
     justify-items: center;
     align-items: center;
+    overflow: visible;
   }
 
   .dots-col span {
@@ -2625,6 +2626,9 @@
       if (!el) continue;
       el.innerHTML = "";
 
+      var overlayHeight = el.clientHeight || (window.innerHeight * 0.65);
+      var rowPitchPx = Math.max(1, (overlayHeight - 4) / rowsPerCol);
+
       for (var colIdx = 0; colIdx < numCols; colIdx++) {
         var colDiv = document.createElement("div");
         colDiv.className = "dots-col";
@@ -2636,7 +2640,13 @@
         }
 
         var t = colIdx / (numCols - 1);
-        var dotSize = Math.max(1.4, 8.2 * Math.pow(1 - t, 1.35));
+        var dotSize;
+        if (colIdx < 3) {
+          dotSize = Math.max(stepPx + 0.6, rowPitchPx + 0.6);
+        } else {
+          dotSize = Math.max(1.4, 8.2 * Math.pow(1 - t, 1.35));
+        }
+
         var colorVar = (item.side === "left") ? "var(--team0-color)" : "var(--team1-color)";
 
         for (var r = 0; r < rowsPerCol; r++) {
@@ -2650,6 +2660,10 @@
       }
     }
   }
+
+  window.addEventListener("resize", function() {
+    buildSideDotsColumns();
+  });
 
   function readStorage(key) {
     try {
