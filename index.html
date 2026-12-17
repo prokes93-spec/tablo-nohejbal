@@ -102,6 +102,78 @@
     display: none;
   }
 
+  /* Celostránkový overlay pro párování na PC */
+  .pc-pairing-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: radial-gradient(circle at top, #172554 0%, #0b1120 68%);
+    color: #f8fafc;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    gap: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  body.light-theme .pc-pairing-overlay {
+    background: radial-gradient(circle at top, #e0f2fe 0%, #f8fafc 70%);
+    color: #0f172a;
+  }
+
+  .pc-pairing-overlay.visible {
+    display: flex;
+  }
+
+  .pc-pairing-eyebrow {
+    font-size: clamp(14px, 1.8vw, 20px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #38bdf8;
+  }
+
+  body.light-theme .pc-pairing-eyebrow {
+    color: #0284c7;
+  }
+
+  .pc-pairing-code {
+    font-size: clamp(82px, 18vw, 190px);
+    font-weight: 900;
+    letter-spacing: clamp(12px, 2.2vw, 28px);
+    line-height: 1;
+    padding: 18px 34px 18px calc(34px + clamp(12px, 2.2vw, 28px));
+    border-radius: 26px;
+    border: 5px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.light-theme .pc-pairing-code {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #0284c7;
+  }
+
+  .pc-pairing-desc {
+    font-size: clamp(17px, 2.1vw, 26px);
+    font-weight: 900;
+    max-width: 780px;
+    line-height: 1.4;
+  }
+
+  .pc-pairing-sub {
+    font-size: clamp(14px, 1.5vw, 18px);
+    font-weight: bold;
+    opacity: 0.85;
+  }
+
   body.pc-clean-start .quick-bar {
     display: flex;
     min-height: 36px;
@@ -320,7 +392,7 @@
   .color-popover {
     display: none;
     position: fixed;
-    z-index: 90;
+    z-index: 95;
     width: 256px;
     max-height: 280px;
     overflow-y: auto;
@@ -925,7 +997,7 @@
   }
 
   #startupWizardBackdrop {
-    z-index: 75;
+    z-index: 90;
   }
 
   .modal-box {
@@ -1896,6 +1968,13 @@
 
 <span class="corner-room-code" id="cornerRoomCode">....</span>
 
+<div class="pc-pairing-overlay" id="pcPairingOverlay" onclick="handlePcPairingOverlayClick()">
+  <div class="pc-pairing-eyebrow">Připojení mobilního ovladače</div>
+  <div class="pc-pairing-code" id="pcPairingCodeBig">....</div>
+  <div class="pc-pairing-desc">Zadejte tento kód na mobilu pro okamžité ovládání.<br>Po připojení se automaticky zobrazí ovládání z mobilu.</div>
+  <div class="pc-pairing-sub">Klikněte kamkoliv pro ruční nastavení hry na PC (styl hry → týmy → zápas).</div>
+</div>
+
 <aside class="sidebar hidden" id="sidebar">
   <details class="menu-branch side-group" open>
     <summary>Pravidla hry</summary>
@@ -2175,19 +2254,11 @@
         <span class="wizard-step-pill" id="wizardStepBadge">Příprava hry</span>
         <div class="modal-title" id="wizardTitle" style="margin-top:4px;">Nastavení před hrou</div>
       </div>
-      <button type="button" class="modal-close" onclick="finishStartupWizard()">Přeskočit</button>
-    </div>
-
-    <div id="wizardStepConnectAsk" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Chcete se na mobilu připojit k jinému zařízení pomocí kódu?</div>
-      <div class="confirm-actions">
-        <button type="button" class="primary" onclick="wizardChooseConnect(true)">Ano, zadat kód</button>
-        <button type="button" onclick="wizardChooseConnect(false)">Ne, pokračovat na hru</button>
-      </div>
+      <button type="button" class="modal-close" onclick="finishStartupWizard()">Zavřít</button>
     </div>
 
     <div id="wizardStepConnectInput" style="display:none; flex-direction:column; gap:10px;">
-      <label class="next-match-field">Zadejte 4místný kód cílového zařízení:
+      <label class="next-match-field">Zadejte 4místný kód cílového PC:
         <div class="row-inline">
           <input class="code-input" id="wizardCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234" style="flex:1; width:auto;">
           <button type="button" class="primary" style="width:auto;" onclick="wizardConnectNow()">Připojit</button>
@@ -2195,13 +2266,12 @@
       </label>
       <div id="wizardConnectStatus" style="font-size:12px; color:var(--muted);"></div>
       <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('connect-ask')">← Zpět</button>
-        <button type="button" class="primary" onclick="showWizardStep('mode')">Pokračovat na typ hry →</button>
+        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
       </div>
     </div>
 
     <div id="wizardStepMode" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Vyberte typ hry:</div>
+      <div class="confirm-desc">Vyberte styl hry:</div>
       <div class="wizard-choice-grid">
         <button type="button" class="wizard-choice-card" id="wizChoiceMatch" onclick="wizardSelectGameType('match')">
           <span class="wizard-choice-title">Zápas / Trénink</span>
@@ -2216,8 +2286,8 @@
         <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="changeTournamentName(this.value)">
       </label>
       <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('teams')">Dále: Zápis týmu →</button>
-        <button type="button" class="primary" onclick="finishStartupWizard()">Spustit hru</button>
+        <button type="button" id="wizConnectShortcutBtn" onclick="showWizardStep('connect-input')">📱 Připojit k PC (kód)</button>
+        <button type="button" class="primary" onclick="showWizardStep('teams')">Pokračovat na družstva →</button>
       </div>
     </div>
 
@@ -2237,11 +2307,11 @@
         <label class="next-match-field">2. tým v zápase (vpravo):
           <input class="side-text" id="wizTourName1" type="text" placeholder="Např. SK Hosté B">
         </label>
-        <div style="font-size:12px; color:var(--muted);">Zadané názvy se zapíší i do soupisky a na tabuli. Dalších 24 týmů lze upravit v menu.</div>
+        <div style="font-size:12px; color:var(--muted);">Zadané názvy se zapíší do soupisky i na tabuli. Dalších 24 týmů lze upravit v menu.</div>
       </div>
       <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('mode')">← Zpět na typ hry</button>
-        <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Uložit a hrát</button>
+        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
+        <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Zahájit zápas</button>
       </div>
     </div>
   </div>
@@ -2278,86 +2348,26 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td><span class="numpad-key-badge">4</span></td>
-          <td><strong>Levý +1</strong> – přičte 1 bod levému družstvu a nastaví mu podání.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">6</span></td>
-          <td><strong>Pravý +1</strong> – přičte 1 bod pravému družstvu a nastaví mu podání.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">1</span></td>
-          <td><strong>Levý -1</strong> – odečte 1 bod levému družstvu v aktuálním setu.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">3</span></td>
-          <td><strong>Pravý -1</strong> – odečte 1 bod pravému družstvu v aktuálním setu.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">7</span></td>
-          <td><strong>Podání</strong> – přepne podání mezi levým a pravým družstvem.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">5</span></td>
-          <td><strong>Strany</strong> – prohodí levé a pravé družstvo včetně skóre, setů a barev.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">2</span></td>
-          <td><strong>TIME</strong> – spustí nebo pozastaví 30s odpočet TIME.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">8</span></td>
-          <td><strong>Reset TIME</strong> – zastaví odpočet a vrátí TIME zpět na 30 s.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">.</span></td>
-          <td><strong>Zvuk TIME</strong> – přehraje zvolený zvukový signál TIME.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">+</span></td>
-          <td><strong>Další set</strong> – po ukončení setu spustí další set (v turnaji po zápase výběr dvojice).</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">-</span></td>
-          <td><strong>Set + strany</strong> – po ukončení setu otočí strany a spustí další set.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">/</span></td>
-          <td><strong>Nové utkání</strong> – vynuluje aktuální sety/body a zahájí nové utkání.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">0</span></td>
-          <td><strong>Zpět</strong> – vrátí poslední akci (krok zpět).</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">9</span></td>
-          <td><strong>Motiv</strong> – přepne tmavý a světlý režim zobrazení.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">*</span></td>
-          <td><strong>Ovladač</strong> – otevře nebo zavře okno ovladače s náhledem stavu.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">M</span></td>
-          <td><strong>Boční menu</strong> – zobrazí nebo skryje postranní panel nastavení.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">H</span></td>
-          <td><strong>Horní lišta</strong> – sbalí nebo rozbalí horní rychlou lištu.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">Esc</span></td>
-          <td><strong>Zavřít okna</strong> – zavře otevřené modální okno, nabídku barev nebo průvodce.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">←</span> / <span class="numpad-key-badge">→</span></td>
-          <td><strong>Body (režim Šipky)</strong> – při zvoleném režimu Šipka vlevo / Šipka vpravo přidá +1 bod levému nebo pravému družstvu.</td>
-        </tr>
-        <tr>
-          <td><span class="numpad-key-badge">A</span> / <span class="numpad-key-badge">L</span></td>
-          <td><strong>Body (režim A / L)</strong> – při zvoleném režimu kláves A / L přidá +1 bod levému (A) nebo pravému (L) družstvu.</td>
-        </tr>
+        <tr><td><span class="numpad-key-badge">4</span></td><td><strong>Levý +1</strong> – přičte 1 bod levému družstvu a nastaví mu podání.</td></tr>
+        <tr><td><span class="numpad-key-badge">6</span></td><td><strong>Pravý +1</strong> – přičte 1 bod pravému družstvu a nastaví mu podání.</td></tr>
+        <tr><td><span class="numpad-key-badge">1</span></td><td><strong>Levý -1</strong> – odečte 1 bod levému družstvu v aktuálním setu.</td></tr>
+        <tr><td><span class="numpad-key-badge">3</span></td><td><strong>Pravý -1</strong> – odečte 1 bod pravému družstvu v aktuálním setu.</td></tr>
+        <tr><td><span class="numpad-key-badge">7</span></td><td><strong>Podání</strong> – přepne podání mezi levým a pravým družstvem.</td></tr>
+        <tr><td><span class="numpad-key-badge">5</span></td><td><strong>Strany</strong> – prohodí levé a pravé družstvo včetně skóre, setů a barev.</td></tr>
+        <tr><td><span class="numpad-key-badge">2</span></td><td><strong>TIME</strong> – spustí nebo pozastaví 30s odpočet TIME.</td></tr>
+        <tr><td><span class="numpad-key-badge">8</span></td><td><strong>Reset TIME</strong> – zastaví odpočet a vrátí TIME zpět na 30 s.</td></tr>
+        <tr><td><span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">.</span></td><td><strong>Zvuk TIME</strong> – přehraje zvolený zvukový signál TIME.</td></tr>
+        <tr><td><span class="numpad-key-badge">+</span></td><td><strong>Další set</strong> – po ukončení setu spustí další set (v turnaji po zápase výběr dvojice).</td></tr>
+        <tr><td><span class="numpad-key-badge">-</span></td><td><strong>Set + strany</strong> – po ukončení setu otočí strany a spustí další set.</td></tr>
+        <tr><td><span class="numpad-key-badge">/</span></td><td><strong>Nové utkání</strong> – vynuluje aktuální sety/body a zahájí nové utkání.</td></tr>
+        <tr><td><span class="numpad-key-badge">0</span></td><td><strong>Zpět</strong> – vrátí poslední akci (krok zpět).</td></tr>
+        <tr><td><span class="numpad-key-badge">9</span></td><td><strong>Motiv</strong> – přepne tmavý a světlý režim zobrazení.</td></tr>
+        <tr><td><span class="numpad-key-badge">*</span></td><td><strong>Ovladač</strong> – otevře nebo zavře okno ovladače s náhledem stavu.</td></tr>
+        <tr><td><span class="numpad-key-badge">M</span></td><td><strong>Boční menu</strong> – zobrazí nebo skryje postranní panel nastavení.</td></tr>
+        <tr><td><span class="numpad-key-badge">H</span></td><td><strong>Horní lišta</strong> – sbalí nebo rozbalí horní rychlou lištu.</td></tr>
+        <tr><td><span class="numpad-key-badge">Esc</span></td><td><strong>Zavřít okna</strong> – zavře otevřené modální okno, nabídku barev nebo průvodce.</td></tr>
+        <tr><td><span class="numpad-key-badge">←</span> / <span class="numpad-key-badge">→</span></td><td><strong>Body (režim Šipky)</strong> – při zvoleném režimu Šipka vlevo / Šipka vpravo přidá +1 bod levému nebo pravému družstvu.</td></tr>
+        <tr><td><span class="numpad-key-badge">A</span> / <span class="numpad-key-badge">L</span></td><td><strong>Body (režim A / L)</strong> – při zvoleném režimu kláves A / L přidá +1 bod levému (A) nebo pravému (L) družstvu.</td></tr>
       </tbody>
     </table>
   </div>
@@ -2617,7 +2627,11 @@
   var setHistoryItems = [];
   var matchHistoryItems = [];
   var pcFullscreenActive = false;
-  var startupGestureHandled = false;
+
+  /* Stavový automat úvodního toku:
+     PC: "landing" -> 1. klik: "pairing" (celá obr. + kód) -> připojení mobilu: "active" | další klik: "wizard" -> "active"
+     Mobil: "landing" -> 1. klik: "wizard" (styl hry -> družstva) -> "active" */
+  var pcStage = "landing";
   var undoStack = [];
   var canUndoRemote = false;
 
@@ -2665,12 +2679,9 @@
         }
 
         var t = colIdx / (numCols - 1);
-        var dotSize;
-        if (colIdx < 3) {
-          dotSize = Math.max(stepPx + 0.6, rowPitchPx + 0.6);
-        } else {
-          dotSize = Math.max(1.4, 8.2 * Math.pow(1 - t, 1.35));
-        }
+        var dotSize = (colIdx < 3)
+          ? Math.max(stepPx + 0.6, rowPitchPx + 0.6)
+          : Math.max(1.4, 8.2 * Math.pow(1 - t, 1.35));
 
         var colorVar = (item.side === "left") ? "var(--team0-color)" : "var(--team1-color)";
 
@@ -2741,9 +2752,7 @@
 
   async function releaseScreenWakeLock() {
     if (wakeLockSentinel) {
-      try {
-        await wakeLockSentinel.release();
-      } catch (e) {}
+      try { await wakeLockSentinel.release(); } catch (e) {}
       wakeLockSentinel = null;
     }
     updateWakeLockButton();
@@ -2752,15 +2761,29 @@
   async function toggleWakeLockSetting(forceState) {
     wakeLockEnabled = (typeof forceState === "boolean") ? forceState : !wakeLockEnabled;
     writeStorage("nohejbal_wake_lock", wakeLockEnabled ? "1" : "0");
-    if (wakeLockEnabled) {
-      await acquireScreenWakeLock();
-    } else {
-      await releaseScreenWakeLock();
-    }
+    if (wakeLockEnabled) await acquireScreenWakeLock();
+    else await releaseScreenWakeLock();
   }
 
   function isDesktopDevice() {
     return window.innerWidth > 750 && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  function showPcPairingOverlay() {
+    var ov = document.getElementById("pcPairingOverlay");
+    if (ov) ov.classList.add("visible");
+  }
+
+  function hidePcPairingOverlay() {
+    var ov = document.getElementById("pcPairingOverlay");
+    if (ov) ov.classList.remove("visible");
+  }
+
+  function handlePcPairingOverlayClick() {
+    if (pcStage !== "pairing") return;
+    hidePcPairingOverlay();
+    pcStage = "wizard";
+    openStartupWizard("mode");
   }
 
   function applySideStripStyle(styleVal) {
@@ -2781,8 +2804,7 @@
   }
 
   function changeSideStripStyle() {
-    var val = document.getElementById("sideStripStyleSelect").value;
-    applySideStripStyle(val);
+    applySideStripStyle(document.getElementById("sideStripStyleSelect").value);
     if (isRemoteController && hostConn && hostConn.open) {
       hostConn.send({ cmd: "sideStripStyle", val: currentSideStripStyle });
     } else {
@@ -2793,13 +2815,9 @@
   function applyTournamentName(nameVal) {
     tournamentName = (typeof nameVal === "string") ? nameVal : "";
     var sideInput = document.getElementById("tournamentNameInput");
-    if (sideInput && sideInput.value !== tournamentName) {
-      sideInput.value = tournamentName;
-    }
+    if (sideInput && sideInput.value !== tournamentName) sideInput.value = tournamentName;
     var wizInput = document.getElementById("wizTournamentNameInput");
-    if (wizInput && wizInput.value !== tournamentName) {
-      wizInput.value = tournamentName;
-    }
+    if (wizInput && wizInput.value !== tournamentName) wizInput.value = tournamentName;
     writeStorage("nohejbal_tournament_name", tournamentName);
     syncTournamentHeaderDisplay();
   }
@@ -2876,8 +2894,7 @@
         var m = tournamentDetailedMatches[i];
         var card = document.createElement("div");
         card.className = "tournament-log-card";
-        var accent = (m.sets0 >= m.sets1) ? (m.color0 || currentColor0) : (m.color1 || currentColor1);
-        card.style.borderLeftColor = accent;
+        card.style.borderLeftColor = (m.sets0 >= m.sets1) ? (m.color0 || currentColor0) : (m.color1 || currentColor1);
 
         var top = document.createElement("div");
         top.className = "tournament-log-top";
@@ -2917,7 +2934,7 @@
     var backdrop = document.getElementById("startupWizardBackdrop");
     if (!backdrop) return;
     syncWizardModeButtons();
-    showWizardStep(initialStep || (isDesktopDevice() ? "mode" : "connect-ask"));
+    showWizardStep(initialStep || "mode");
     backdrop.classList.add("visible");
   }
 
@@ -2928,27 +2945,27 @@
 
   function finishStartupWizard() {
     closeStartupWizard();
+    pcStage = "active";
   }
 
   function showWizardStep(stepName) {
     var badge = document.getElementById("wizardStepBadge");
     var title = document.getElementById("wizardTitle");
-    var sAsk = document.getElementById("wizardStepConnectAsk");
     var sCode = document.getElementById("wizardStepConnectInput");
     var sMode = document.getElementById("wizardStepMode");
     var sTeams = document.getElementById("wizardStepTeams");
 
-    sAsk.style.display = "none";
     sCode.style.display = "none";
     sMode.style.display = "none";
     sTeams.style.display = "none";
 
-    if (stepName === "connect-ask") {
-      badge.textContent = "Krok 1 – Připojení";
-      title.textContent = "Připojit mobil k jinému zařízení?";
-      sAsk.style.display = "flex";
-    } else if (stepName === "connect-input") {
-      badge.textContent = "Krok 1b – Kód zařízení";
+    var connectBtn = document.getElementById("wizConnectShortcutBtn");
+    if (connectBtn) {
+      connectBtn.style.display = isDesktopDevice() ? "none" : "inline-block";
+    }
+
+    if (stepName === "connect-input") {
+      badge.textContent = "Připojení k PC";
       title.textContent = "Zadejte kód pro připojení";
       sCode.style.display = "flex";
       setTimeout(function() {
@@ -2956,8 +2973,8 @@
         if (inp) inp.focus();
       }, 60);
     } else if (stepName === "teams") {
-      badge.textContent = isDesktopDevice() ? "Krok 2 – Družstva" : "Krok 3 – Družstva";
-      title.textContent = "Zápis týmu / družstev";
+      badge.textContent = "Krok 2 – Družstva";
+      title.textContent = gameMode === "tournament" ? "Zadání turnajových družstev" : "Výběr družstev pro zápas";
       syncWizardModeButtons();
       var isTour = (gameMode === "tournament");
       document.getElementById("wizMatchTeamsBox").style.display = isTour ? "none" : "flex";
@@ -2971,8 +2988,8 @@
       }
       sTeams.style.display = "flex";
     } else {
-      badge.textContent = isDesktopDevice() ? "Krok 1 – Typ hry" : "Krok 2 – Typ hry";
-      title.textContent = "Vyberte typ hry";
+      badge.textContent = "Krok 1 – Styl hry";
+      title.textContent = "Vyberte styl hry";
       syncWizardModeButtons();
       sMode.style.display = "flex";
     }
@@ -2990,14 +3007,6 @@
     if (tInp && tInp.value !== tournamentName) tInp.value = tournamentName;
   }
 
-  function wizardChooseConnect(wantsConnect) {
-    if (wantsConnect) {
-      showWizardStep("connect-input");
-    } else {
-      showWizardStep("mode");
-    }
-  }
-
   function wizardConnectNow() {
     var inp = document.getElementById("wizardCodeInput");
     var code = (inp ? inp.value : "").trim();
@@ -3006,7 +3015,7 @@
     if (code.length === 4) {
       document.getElementById("wizardConnectStatus").textContent = "Připojuji k " + code + "...";
       connectToHost(code);
-      showWizardStep("mode");
+      finishStartupWizard();
     } else {
       document.getElementById("wizardConnectStatus").textContent = "Zadejte prosím 4místný kód.";
     }
@@ -3016,6 +3025,20 @@
     executeAction("setGameMode", type);
     syncWizardModeButtons();
     showWizardStep("teams");
+  }
+
+  /* Čistý start utkání po průvodci – nic nezapisuje do historie/statistik */
+  function startFreshMatchNoStats() {
+    p0 = 0; p1 = 0; s0 = 0; s1 = 0;
+    locked = false;
+    isMatchEnd = false;
+    winMessage = "";
+    setWinners = [];
+    currentSetScores = [];
+    serve = 0;
+    setStartServe = 0;
+    undoStack = [];
+    resetCountdown();
   }
 
   function applyWizardTeamsAndStart() {
@@ -3046,10 +3069,14 @@
       document.getElementById("sideName1").value = n1;
     }
 
+    startFreshMatchNoStats();
+
     sendOrRun("names", {
       n0: document.getElementById("name0").value,
       n1: document.getElementById("name1").value
     });
+    render();
+    broadcastState();
     finishStartupWizard();
   }
 
@@ -3059,21 +3086,21 @@
     toggleTopBarCollapsed(true);
     toggleLocalSidebar(true);
     syncDisplayStateClasses();
-    toggleLocalFullscreen(true);
   }
 
   function handleFirstUserGesture() {
     if (wakeLockEnabled) {
       acquireScreenWakeLock();
     }
-    if (isDesktopDevice() && !document.fullscreenElement) {
-      toggleLocalFullscreen(true);
-    }
-    if (startupGestureHandled) return;
-    startupGestureHandled = true;
+    if (pcStage !== "landing") return;
 
-    if (!isDesktopDevice()) {
-      openStartupWizard("connect-ask");
+    if (isDesktopDevice()) {
+      pcStage = "pairing";
+      toggleLocalFullscreen(true);
+      showPcPairingOverlay();
+    } else {
+      pcStage = "wizard";
+      openStartupWizard("mode");
     }
   }
 
@@ -3170,8 +3197,10 @@
   function updateRoomCodeDisplays(val) {
     var mEl = document.getElementById("myRoomCode");
     var cEl = document.getElementById("cornerRoomCode");
+    var bEl = document.getElementById("pcPairingCodeBig");
     if (mEl) mEl.textContent = val;
     if (cEl) cEl.textContent = val;
+    if (bEl) bEl.textContent = val;
   }
 
   function isDefaultPresetName(name, idx) {
@@ -3216,13 +3245,10 @@
 
     var c0 = t0 ? t0.color : currentColor0;
     var c1 = t1 ? t1.color : currentColor1;
-    var n0 = t0 ? (t0.name + " (" + findColorMeta(c0).name + ")") : "";
-    var n1 = t1 ? (t1.name + " (" + findColorMeta(c1).name + ")") : "";
-
     dot0.style.background = c0;
-    dot0.title = n0;
     dot1.style.background = c1;
-    dot1.title = n1;
+    dot0.title = t0 ? (t0.name + " (" + findColorMeta(c0).name + ")") : "";
+    dot1.title = t1 ? (t1.name + " (" + findColorMeta(c1).name + ")") : "";
   }
 
   function onNextTournamentSelectChange() {
@@ -3252,9 +3278,7 @@
     sel1.innerHTML = "";
 
     for (var i = 0; i < modified.length; i++) {
-      var colorName = findColorMeta(modified[i].color).name;
-      var labelText = modified[i].name + " – " + colorName;
-
+      var labelText = modified[i].name + " – " + findColorMeta(modified[i].color).name;
       var opt0 = document.createElement("option");
       opt0.value = String(modified[i].index);
       opt0.textContent = labelText;
@@ -3280,11 +3304,9 @@
   function validateNextTournamentPair() {
     var v0 = document.getElementById("nextTeamSelect0").value;
     var v1 = document.getElementById("nextTeamSelect1").value;
-    var errEl = document.getElementById("nextTournamentPairError");
-    var btnEl = document.getElementById("confirmNextTournamentBtn");
     var same = (v0 === v1);
-    errEl.style.display = same ? "block" : "none";
-    btnEl.disabled = same;
+    document.getElementById("nextTournamentPairError").style.display = same ? "block" : "none";
+    document.getElementById("confirmNextTournamentBtn").disabled = same;
   }
 
   function confirmNextTournamentMatch() {
@@ -3346,8 +3368,7 @@
   }
 
   function closeColorPopover() {
-    var pop = document.getElementById("colorPopover");
-    pop.classList.remove("open");
+    document.getElementById("colorPopover").classList.remove("open");
     popoverTarget = null;
   }
 
@@ -3526,19 +3547,13 @@
         btnL.type = "button";
         btnL.className = "assign-btn";
         btnL.textContent = "L";
-        btnL.title = "Nastavit jako 1. družstvo (vlevo)";
-        btnL.onclick = function() {
-          assignTeamToSide(tournamentTeams[idx], 0);
-        };
+        btnL.onclick = function() { assignTeamToSide(tournamentTeams[idx], 0); };
 
         var btnR = document.createElement("button");
         btnR.type = "button";
         btnR.className = "assign-btn";
         btnR.textContent = "P";
-        btnR.title = "Nastavit jako 2. družstvo (vpravo)";
-        btnR.onclick = function() {
-          assignTeamToSide(tournamentTeams[idx], 1);
-        };
+        btnR.onclick = function() { assignTeamToSide(tournamentTeams[idx], 1); };
 
         row.appendChild(num);
         row.appendChild(input);
@@ -3551,22 +3566,17 @@
   }
 
   function handleBoardNameClick(sideIdx) {
-    if (gameMode === "tournament") {
-      openTeamPicker(sideIdx);
-    }
+    if (gameMode === "tournament") openTeamPicker(sideIdx);
   }
 
   function handleMiniTeamClick(sideIdx) {
-    if (gameMode === "tournament") {
-      openTeamPicker(sideIdx);
-    }
+    if (gameMode === "tournament") openTeamPicker(sideIdx);
   }
 
   function openTeamPicker(sideIdx) {
     if (gameMode !== "tournament") return;
     activePickerSide = sideIdx;
-    var title = document.getElementById("pickerModalTitle");
-    title.textContent = sideIdx === 0
+    document.getElementById("pickerModalTitle").textContent = sideIdx === 0
       ? "Vybrat 1. družstvo (vlevo) ze soupisky"
       : "Vybrat 2. družstvo (vpravo) ze soupisky";
 
@@ -3600,8 +3610,7 @@
 
   function toggleNumpadModal(forceState) {
     var backdrop = document.getElementById("numpadModalBackdrop");
-    var isOpen = backdrop.classList.contains("visible");
-    var nextOpen = (typeof forceState === "boolean") ? forceState : !isOpen;
+    var nextOpen = (typeof forceState === "boolean") ? forceState : !backdrop.classList.contains("visible");
     if (nextOpen) {
       updateNumpadMiniMonitor();
       backdrop.classList.add("visible");
@@ -3631,8 +3640,6 @@
     var team1El = document.getElementById("npMiniTeam1");
     team0El.classList.toggle("pickable", isTournament);
     team1El.classList.toggle("pickable", isTournament);
-    team0El.title = isTournament ? "Kliknutím změníte levý tým ze soupisky" : "";
-    team1El.title = isTournament ? "Kliknutím změníte pravý tým ze soupisky" : "";
 
     document.getElementById("npMiniName0").textContent = n0;
     document.getElementById("npMiniName1").textContent = n1;
@@ -3670,12 +3677,9 @@
       timeEl.textContent = "TIME: " + timeLeft + " s";
     }
 
-    var bannerEl = document.getElementById("npMiniBanner");
-    bannerEl.textContent = locked ? (winMessage || "Konec setu") : "";
-
-    var hasUndo = isRemoteController ? canUndoRemote : (undoStack.length > 0);
+    document.getElementById("npMiniBanner").textContent = locked ? (winMessage || "Konec setu") : "";
     var npUndo = document.getElementById("npBtnUndo");
-    if (npUndo) npUndo.disabled = !hasUndo;
+    if (npUndo) npUndo.disabled = !(isRemoteController ? canUndoRemote : (undoStack.length > 0));
   }
 
   function handleBackdropClick(e, backdropId) {
@@ -3700,15 +3704,12 @@
   function getContrastTextColor(hex) {
     if (!hex || typeof hex !== "string") return "#ffffff";
     var clean = hex.replace("#", "").trim();
-    if (clean.length === 3) {
-      clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
-    }
+    if (clean.length === 3) clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
     if (clean.length !== 6) return "#ffffff";
     var r = parseInt(clean.slice(0, 2), 16);
     var g = parseInt(clean.slice(2, 4), 16);
     var b = parseInt(clean.slice(4, 6), 16);
-    var luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.62 ? "#000000" : "#ffffff";
+    return ((0.299 * r + 0.587 * g + 0.114 * b) / 255) > 0.62 ? "#000000" : "#ffffff";
   }
 
   function renderHistoryItems(containerId, items, emptyText) {
@@ -3728,28 +3729,19 @@
       if (isDrawChip) {
         var colA = item.c0 || currentColor0;
         var colB = item.c1 || currentColor1;
-        if (currentDrawPattern === "stripes") {
-          chip.style.background = "repeating-linear-gradient(to bottom, " +
-            colA + " 0px, " + colA + " 5px, " +
-            colB + " 5px, " + colB + " 10px)";
-        } else {
-          chip.style.background = "linear-gradient(to bottom, " +
-            colA + " 0%, " + colA + " 50%, " +
-            colB + " 50%, " + colB + " 100%)";
-        }
+        chip.style.background = (currentDrawPattern === "stripes")
+          ? "repeating-linear-gradient(to bottom, " + colA + " 0px, " + colA + " 5px, " + colB + " 5px, " + colB + " 10px)"
+          : "linear-gradient(to bottom, " + colA + " 0%, " + colA + " 50%, " + colB + " 50%, " + colB + " 100%)";
         var lbl = document.createElement("span");
         lbl.className = "hist-chip-label";
         lbl.textContent = item.text;
         chip.appendChild(lbl);
       } else {
         chip.textContent = item.text;
-        var bgHex = item.bgColor
-          ? item.bgColor
-          : ((item.winner === 0) ? (item.c0 || currentColor0) : (item.c1 || currentColor1));
+        var bgHex = item.bgColor ? item.bgColor : ((item.winner === 0) ? (item.c0 || currentColor0) : (item.c1 || currentColor1));
         chip.style.background = bgHex;
         chip.style.color = getContrastTextColor(bgHex);
       }
-
       el.appendChild(chip);
     }
   }
@@ -3839,7 +3831,6 @@
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume();
-
       var now = audioCtx.currentTime;
 
       if (currentTimeSound === "horn") {
@@ -3863,10 +3854,7 @@
           pOsc.stop(baseT + 0.82);
         }
       } else if (currentTimeSound === "carhorn") {
-        var tones = [
-          { start: 0, dur: 0.26 },
-          { start: 0.34, dur: 0.42 }
-        ];
+        var tones = [{ start: 0, dur: 0.26 }, { start: 0.34, dur: 0.42 }];
         for (var i = 0; i < tones.length; i++) {
           var t0 = now + tones[i].start;
           var t1 = t0 + tones[i].dur;
@@ -3945,26 +3933,20 @@
         var osc2 = audioCtx.createOscillator();
         var filter = audioCtx.createBiquadFilter();
         var gain = audioCtx.createGain();
-
         osc1.type = "sawtooth";
         osc1.frequency.setValueAtTime(132, now);
-
         osc2.type = "square";
         osc2.frequency.setValueAtTime(138, now);
-
         filter.type = "lowpass";
         filter.frequency.setValueAtTime(620, now);
-
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(0.28, now + 0.03);
         gain.gain.setValueAtTime(0.28, now + 0.82);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-
         osc1.connect(filter);
         osc2.connect(filter);
         filter.connect(gain);
         gain.connect(audioCtx.destination);
-
         osc1.start(now);
         osc2.start(now);
         osc1.stop(now + 0.96);
@@ -3975,10 +3957,10 @@
 
   function updateClock() {
     var now = new Date();
-    var hh = String(now.getHours()).padStart(2, "0");
-    var mm = String(now.getMinutes()).padStart(2, "0");
-    var ss = String(now.getSeconds()).padStart(2, "0");
-    document.getElementById("liveClock").textContent = hh + ":" + mm + ":" + ss;
+    document.getElementById("liveClock").textContent =
+      String(now.getHours()).padStart(2, "0") + ":" +
+      String(now.getMinutes()).padStart(2, "0") + ":" +
+      String(now.getSeconds()).padStart(2, "0");
   }
 
   function renderCountdown() {
@@ -3990,12 +3972,7 @@
 
     el.textContent = String(timeLeft);
     centerVal.textContent = String(timeLeft);
-
-    if (timeRunning && timeLeft > 0) {
-      centerBox.classList.add("visible");
-    } else {
-      centerBox.classList.remove("visible");
-    }
+    centerBox.classList.toggle("visible", timeRunning && timeLeft > 0);
 
     cell.classList.remove("running", "expired");
     if (timeLeft <= 0) {
@@ -4067,9 +4044,7 @@
     document.getElementById("dot1").style.background = currentColor1;
     renderColorPickerButton("color0Btn", currentColor0);
     renderColorPickerButton("color1Btn", currentColor1);
-    if (currentSideStripStyle === "dots") {
-      buildSideDotsColumns();
-    }
+    if (currentSideStripStyle === "dots") buildSideDotsColumns();
     renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
     renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
     renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
@@ -4093,13 +4068,8 @@
 
   function setRemoteModeUI(active) {
     isRemoteController = active;
-    if (active) {
-      document.body.classList.add("remote-mode");
-      document.getElementById("remoteBanner").style.display = "flex";
-    } else {
-      document.body.classList.remove("remote-mode");
-      document.getElementById("remoteBanner").style.display = "none";
-    }
+    document.body.classList.toggle("remote-mode", active);
+    document.getElementById("remoteBanner").style.display = active ? "flex" : "none";
     updateUndoButtons();
   }
 
@@ -4111,9 +4081,7 @@
     else sb.classList.toggle("hidden");
     btn.textContent = sb.classList.contains("hidden") ? "☰ Menu" : "☰ Skrýt menu";
     syncDisplayStateClasses();
-    if (!isRemoteController) {
-      broadcastState();
-    }
+    if (!isRemoteController) broadcastState();
   }
 
   function requestPcSidebarToggle() {
@@ -4125,15 +4093,9 @@
   }
 
   function applyTheme(isLight) {
-    if (isLight) {
-      document.body.classList.add("light-theme");
-      document.getElementById("themeBtn").textContent = "🌙 Přepnout na tmavý režim";
-      document.getElementById("quickThemeBtn").textContent = "🌙 Tmavý režim";
-    } else {
-      document.body.classList.remove("light-theme");
-      document.getElementById("themeBtn").textContent = "☀️ Přepnout na světlý režim";
-      document.getElementById("quickThemeBtn").textContent = "☀️ Světlý režim";
-    }
+    document.body.classList.toggle("light-theme", isLight);
+    document.getElementById("themeBtn").textContent = isLight ? "🌙 Přepnout na tmavý režim" : "☀️ Přepnout na světlý režim";
+    document.getElementById("quickThemeBtn").textContent = isLight ? "🌙 Tmavý režim" : "☀️ Světlý režim";
     writeStorage("nohejbal_theme", isLight ? "light" : "dark");
     renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
     renderHistoryItems("matchHistory", matchHistoryItems, "zatím žádné");
@@ -4186,14 +4148,10 @@
   }
 
   document.addEventListener("fullscreenchange", function() {
-    if (!isRemoteController) {
-      pcFullscreenActive = Boolean(document.fullscreenElement);
-    }
+    if (!isRemoteController) pcFullscreenActive = Boolean(document.fullscreenElement);
     syncDisplayStateClasses();
     updateFullscreenButtonLabels();
-    if (!isRemoteController) {
-      broadcastState();
-    }
+    if (!isRemoteController) broadcastState();
   });
 
   document.addEventListener("pointerdown", function() {
@@ -4201,9 +4159,7 @@
   }, { passive: true });
 
   document.addEventListener("visibilitychange", function() {
-    if (document.visibilityState === "visible" && wakeLockEnabled) {
-      acquireScreenWakeLock();
-    }
+    if (document.visibilityState === "visible" && wakeLockEnabled) acquireScreenWakeLock();
     if (!document.hidden && connectedTargetCode && (!hostConn || !hostConn.open)) {
       if (peer && peer.disconnected) peer.reconnect();
       setTimeout(function() { connectToHost(connectedTargetCode); }, 600);
@@ -4236,11 +4192,8 @@
       if (teamIdx === 0) p0 = 10;
       else p1 = 10;
     } else {
-      if (teamIdx === 0) {
-        p0 = Math.min(15, Math.max(11, p1 + 2));
-      } else {
-        p1 = Math.min(15, Math.max(11, p0 + 2));
-      }
+      if (teamIdx === 0) p0 = Math.min(15, Math.max(11, p1 + 2));
+      else p1 = Math.min(15, Math.max(11, p0 + 2));
     }
     serve = teamIdx;
     checkWin();
@@ -4248,56 +4201,25 @@
 
   function swapServeOnly() {
     serve = 1 - serve;
-    if (p0 === 0 && p1 === 0) {
-      setStartServe = serve;
-    }
+    if (p0 === 0 && p1 === 0) setStartServe = serve;
   }
 
   function executeAction(cmd, val) {
-    if (cmd === "theme") {
-      applyTheme(Boolean(val));
-      broadcastState();
-      return;
-    } else if (cmd === "fontScaleMode") {
-      applyFontScaleMode(val);
-      broadcastState();
-      return;
-    } else if (cmd === "sideStripStyle") {
-      applySideStripStyle(val);
-      broadcastState();
-      return;
-    } else if (cmd === "setTournamentName") {
-      applyTournamentName(val);
-      broadcastState();
-      return;
-    } else if (cmd === "drawPattern") {
-      applyDrawPattern(val);
-      broadcastState();
-      return;
-    } else if (cmd === "fullscreen") {
-      toggleLocalFullscreen();
-      return;
-    } else if (cmd === "setFullscreen") {
-      toggleLocalFullscreen(Boolean(val));
-      return;
-    } else if (cmd === "toggleSidebar") {
-      toggleLocalSidebar();
-      return;
-    } else if (cmd === "soundTime") {
+    if (cmd === "theme") { applyTheme(Boolean(val)); broadcastState(); return; }
+    else if (cmd === "fontScaleMode") { applyFontScaleMode(val); broadcastState(); return; }
+    else if (cmd === "sideStripStyle") { applySideStripStyle(val); broadcastState(); return; }
+    else if (cmd === "setTournamentName") { applyTournamentName(val); broadcastState(); return; }
+    else if (cmd === "drawPattern") { applyDrawPattern(val); broadcastState(); return; }
+    else if (cmd === "fullscreen") { toggleLocalFullscreen(); return; }
+    else if (cmd === "setFullscreen") { toggleLocalFullscreen(Boolean(val)); return; }
+    else if (cmd === "toggleSidebar") { toggleLocalSidebar(); return; }
+    else if (cmd === "soundTime") {
       playTimeEndBuzzer();
-      if (isRemoteController && hostConn && hostConn.open) {
-        hostConn.send({ cmd: "soundTime" });
-      }
+      if (isRemoteController && hostConn && hostConn.open) hostConn.send({ cmd: "soundTime" });
       return;
-    } else if (cmd === "timeSound") {
-      applyTimeSound(val);
-      broadcastState();
-      return;
-    } else if (cmd === "undo") {
-      if (undoStack.length > 0) {
-        var prev = undoStack.pop();
-        restoreSnapshot(prev);
-      }
+    } else if (cmd === "timeSound") { applyTimeSound(val); broadcastState(); return; }
+    else if (cmd === "undo") {
+      if (undoStack.length > 0) restoreSnapshot(undoStack.pop());
       render();
       broadcastState();
       return;
@@ -4306,27 +4228,18 @@
     var stateChanged = false;
     var snapBefore = takeSnapshot();
 
-    if (cmd === "toggleTime") {
-      toggleCountdown();
-      stateChanged = true;
-    } else if (cmd === "resetTime") {
-      resetCountdown();
-      stateChanged = true;
-    } else if (cmd === "setGameMode") {
+    if (cmd === "toggleTime") { toggleCountdown(); stateChanged = true; }
+    else if (cmd === "resetTime") { resetCountdown(); stateChanged = true; }
+    else if (cmd === "setGameMode") {
       gameMode = (val === "tournament") ? "tournament" : "match";
       document.getElementById("gameModeSelect").value = gameMode;
       p0 = 0; p1 = 0; s0 = 0; s1 = 0;
-      setWinners = [];
-      currentSetScores = [];
-      locked = false;
-      isMatchEnd = false;
-      winMessage = "";
+      setWinners = []; currentSetScores = [];
+      locked = false; isMatchEnd = false; winMessage = "";
       syncTournamentHeaderDisplay();
       stateChanged = true;
-    } else if (cmd === "colors" && val) {
-      applyTeamColors(val.c0, val.c1);
-      stateChanged = true;
-    } else if (cmd === "names" && val) {
+    } else if (cmd === "colors" && val) { applyTeamColors(val.c0, val.c1); stateChanged = true; }
+    else if (cmd === "names" && val) {
       document.getElementById("name0").value = val.n0;
       document.getElementById("name1").value = val.n1;
       document.getElementById("sideName0").value = val.n0;
@@ -4337,59 +4250,21 @@
       document.getElementById("ruleSelect").value = val.rule;
       document.getElementById("thirdSetSelect").value = val.third;
       stateChanged = true;
-    } else if (cmd === "serve0") {
-      serve = 0;
-      if (p0 === 0 && p1 === 0) setStartServe = 0;
-      stateChanged = true;
-    } else if (cmd === "serve1") {
-      serve = 1;
-      if (p0 === 0 && p1 === 0) setStartServe = 1;
-      stateChanged = true;
-    } else if (cmd === "plus0" && !locked) {
-      p0++;
-      serve = 0;
-      checkWin();
-      stateChanged = true;
-    } else if (cmd === "plus1" && !locked) {
-      p1++;
-      serve = 1;
-      checkWin();
-      stateChanged = true;
-    } else if (cmd === "full0" && !locked) {
-      giveFullSetPoints(0);
-      stateChanged = true;
-    } else if (cmd === "full1" && !locked) {
-      giveFullSetPoints(1);
-      stateChanged = true;
-    } else if (cmd === "minus0" && !locked && p0 > 0) {
-      p0--;
-      stateChanged = true;
-    } else if (cmd === "minus1" && !locked && p1 > 0) {
-      p1--;
-      stateChanged = true;
-    } else if (cmd === "next" && locked && gameMode === "match") {
-      startNextGame();
-      stateChanged = true;
-    } else if (cmd === "nextSwap" && locked && gameMode === "match") {
-      swapTeams();
-      startNextGame();
-      stateChanged = true;
-    } else if (cmd === "next" && locked && gameMode === "tournament" && !isMatchEnd) {
-      startNextGame();
-      stateChanged = true;
-    } else if (cmd === "nextSwap" && locked && gameMode === "tournament" && !isMatchEnd) {
-      swapTeams();
-      startNextGame();
-      stateChanged = true;
-    } else if (cmd === "nextTournamentMatch" && val) {
+    } else if (cmd === "serve0") { serve = 0; if (p0 === 0 && p1 === 0) setStartServe = 0; stateChanged = true; }
+    else if (cmd === "serve1") { serve = 1; if (p0 === 0 && p1 === 0) setStartServe = 1; stateChanged = true; }
+    else if (cmd === "plus0" && !locked) { p0++; serve = 0; checkWin(); stateChanged = true; }
+    else if (cmd === "plus1" && !locked) { p1++; serve = 1; checkWin(); stateChanged = true; }
+    else if (cmd === "full0" && !locked) { giveFullSetPoints(0); stateChanged = true; }
+    else if (cmd === "full1" && !locked) { giveFullSetPoints(1); stateChanged = true; }
+    else if (cmd === "minus0" && !locked && p0 > 0) { p0--; stateChanged = true; }
+    else if (cmd === "minus1" && !locked && p1 > 0) { p1--; stateChanged = true; }
+    else if (cmd === "next" && locked && (gameMode === "match" || (gameMode === "tournament" && !isMatchEnd))) { startNextGame(); stateChanged = true; }
+    else if (cmd === "nextSwap" && locked && (gameMode === "match" || (gameMode === "tournament" && !isMatchEnd))) { swapTeams(); startNextGame(); stateChanged = true; }
+    else if (cmd === "nextTournamentMatch" && val) {
       p0 = 0; p1 = 0; s0 = 0; s1 = 0;
-      setWinners = [];
-      currentSetScores = [];
-      locked = false;
-      isMatchEnd = false;
-      winMessage = "";
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
+      setWinners = []; currentSetScores = [];
+      locked = false; isMatchEnd = false; winMessage = "";
+      setStartServe = 1 - setStartServe; serve = setStartServe;
       document.getElementById("name0").value = val.n0;
       document.getElementById("name1").value = val.n1;
       document.getElementById("sideName0").value = val.n0;
@@ -4399,22 +4274,14 @@
       stateChanged = true;
     } else if (cmd === "newMatch") {
       p0 = 0; p1 = 0; s0 = 0; s1 = 0;
-      setWinners = [];
-      currentSetScores = [];
-      locked = false;
-      isMatchEnd = false;
-      winMessage = "";
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
+      setWinners = []; currentSetScores = [];
+      locked = false; isMatchEnd = false; winMessage = "";
+      setStartServe = 1 - setStartServe; serve = setStartServe;
       resetCountdown();
       stateChanged = true;
-    } else if (cmd === "swap") {
-      swapTeams();
-      stateChanged = true;
-    } else if (cmd === "swapServe") {
-      swapServeOnly();
-      stateChanged = true;
-    } else if (cmd === "reset") {
+    } else if (cmd === "swap") { swapTeams(); stateChanged = true; }
+    else if (cmd === "swapServe") { swapServeOnly(); stateChanged = true; }
+    else if (cmd === "reset") {
       p0 = 0; p1 = 0; s0 = 0; s1 = 0; m0 = 0; m1 = 0;
       serve = 0; setStartServe = 0; locked = false; isMatchEnd = false;
       setHistoryItems = []; matchHistoryItems = []; tournamentHistoryItems = [];
@@ -4440,10 +4307,7 @@
     var didHold = false;
 
     function clearHold() {
-      if (holdTimer !== null) {
-        clearTimeout(holdTimer);
-        holdTimer = null;
-      }
+      if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; }
       el.classList.remove("holding");
     }
 
@@ -4461,9 +4325,7 @@
     el.addEventListener("pointerup", function() {
       var wasHeld = didHold;
       clearHold();
-      if (!wasHeld) {
-        sendOrRun(plusCmd);
-      }
+      if (!wasHeld) sendOrRun(plusCmd);
     });
 
     el.addEventListener("pointerleave", clearHold);
@@ -4482,7 +4344,6 @@
       if ((p0 >= 11 && p0 - p1 >= 2) || p0 >= 15) winner = 0;
       else if ((p1 >= 11 && p1 - p0 >= 2) || p1 >= 15) winner = 1;
     }
-
     if (winner === -1) return;
 
     var name0 = document.getElementById("name0").value || "DOMÁCÍ";
@@ -4500,7 +4361,6 @@
 
     if (winner === 0) s0++;
     else s1++;
-
     locked = true;
 
     if (gameMode === "tournament") {
@@ -4508,23 +4368,19 @@
       var tournamentMatchDone = (mode === "sets") ? (setsPlayed >= 2) : (s0 === 2 || s1 === 2);
       if (tournamentMatchDone) {
         isMatchEnd = true;
-        var setsSummary = currentSetScores.join(", ");
-        var matchRecordText = name0 + " – " + name1 + " " + s0 + ":" + s1;
         var isDraw = (s0 === s1);
         var chipWinner = (s0 > s1) ? 0 : (s1 > s0 ? 1 : winner);
-        var permanentWinColor = (chipWinner === 0) ? currentColor0 : currentColor1;
         tournamentHistoryItems.push({
-          text: matchRecordText,
+          text: name0 + " – " + name1 + " " + s0 + ":" + s1,
           winner: chipWinner,
           c0: currentColor0,
           c1: currentColor1,
-          bgColor: permanentWinColor,
+          bgColor: (chipWinner === 0) ? currentColor0 : currentColor1,
           isDraw: isDraw
         });
 
         var nowClk = new Date();
         var stamp = String(nowClk.getHours()).padStart(2, "0") + ":" + String(nowClk.getMinutes()).padStart(2, "0");
-        var resLabel = isDraw ? ("Remíza " + s0 + ":" + s1) : ("Vítěz: " + ((s0 > s1) ? name0 : name1));
         tournamentDetailedMatches.push({
           num: tournamentDetailedMatches.length + 1,
           time: stamp,
@@ -4535,15 +4391,12 @@
           sets0: s0,
           sets1: s1,
           setScores: currentSetScores.slice(),
-          resultLabel: resLabel
+          resultLabel: isDraw ? ("Remíza " + s0 + ":" + s1) : ("Vítěz: " + ((s0 > s1) ? name0 : name1))
         });
 
-        if (isDraw) {
-          winMessage = "Zápas uložen do historie! Remíza " + s0 + ":" + s1 + (setsSummary ? " (" + setsSummary + ")" : "");
-        } else {
-          var overallWinnerName = (s0 > s1) ? name0 : name1;
-          winMessage = "Zápas uložen do historie! Vítězí " + overallWinnerName + " (" + s0 + ":" + s1 + ")";
-        }
+        winMessage = isDraw
+          ? ("Zápas uložen do historie! Remíza " + s0 + ":" + s1)
+          : ("Zápas uložen do historie! Vítězí " + ((s0 > s1) ? name0 : name1) + " (" + s0 + ":" + s1 + ")");
       } else {
         isMatchEnd = false;
         winMessage = "Konec " + setsPlayed + ". setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
@@ -4557,19 +4410,16 @@
       isMatchEnd = twoSetMatchDone;
       if (twoSetMatchDone) {
         var matchSetsSummary = currentSetScores.join(", ");
-        var twoSetScoreStr = s0 + ":" + s1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : "");
         matchHistoryItems.push({
-          text: twoSetScoreStr,
+          text: s0 + ":" + s1 + (matchSetsSummary ? " (" + matchSetsSummary + ")" : ""),
           winner: winner,
           c0: currentColor0,
           c1: currentColor1,
           bgColor: (s0 === s1) ? "#64748b" : ((s0 > s1) ? currentColor0 : currentColor1)
         });
-        if (s0 === s1) {
-          winMessage = "Konec 2 setů! Remíza " + s0 + ":" + s1 + " (" + matchSetsSummary + ")";
-        } else {
-          winMessage = "Konec 2 setů! Vyhrává " + ((s0 > s1) ? name0 : name1) + " (" + s0 + ":" + s1 + ")";
-        }
+        winMessage = (s0 === s1)
+          ? ("Konec 2 setů! Remíza " + s0 + ":" + s1 + " (" + matchSetsSummary + ")")
+          : ("Konec 2 setů! Vyhrává " + ((s0 > s1) ? name0 : name1) + " (" + s0 + ":" + s1 + ")");
       } else {
         winMessage = "Konec setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
       }
@@ -4579,8 +4429,7 @@
 
       if (s0 === 2 || s1 === 2) {
         isMatchEnd = true;
-        var matchScoreStr = s0 + ":" + s1;
-        matchHistoryItems.push({ text: matchScoreStr, winner: winner, c0: currentColor0, c1: currentColor1 });
+        matchHistoryItems.push({ text: s0 + ":" + s1, winner: winner, c0: currentColor0, c1: currentColor1 });
         winMessage = "KONEC ZÁPASU (" + s0 + ":" + s1 + ")! Vítězí " + winnerName;
       } else {
         isMatchEnd = false;
@@ -4594,48 +4443,23 @@
     var thirdStart = parseInt(document.getElementById("thirdSetSelect").value, 10);
 
     if (gameMode === "tournament") {
-      if (mode !== "sets" && s0 === 1 && s1 === 1) {
-        p0 = thirdStart;
-        p1 = thirdStart;
-      } else {
-        p0 = 0;
-        p1 = 0;
-      }
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
-      locked = false;
-      isMatchEnd = false;
-      winMessage = "";
+      if (mode !== "sets" && s0 === 1 && s1 === 1) { p0 = thirdStart; p1 = thirdStart; }
+      else { p0 = 0; p1 = 0; }
+      setStartServe = 1 - setStartServe; serve = setStartServe;
+      locked = false; isMatchEnd = false; winMessage = "";
       return;
     }
 
-    if (mode === "sets" && (s0 + s1) >= 2) {
-      s0 = 0; s1 = 0;
-      p0 = 0; p1 = 0;
-      setWinners = [];
-      currentSetScores = [];
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
-    } else if (mode === "matches" && (s0 === 2 || s1 === 2)) {
-      s0 = 0; s1 = 0;
-      p0 = 0; p1 = 0;
-      setWinners = [];
-      currentSetScores = [];
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
+    if ((mode === "sets" && (s0 + s1) >= 2) || (mode === "matches" && (s0 === 2 || s1 === 2))) {
+      s0 = 0; s1 = 0; p0 = 0; p1 = 0;
+      setWinners = []; currentSetScores = [];
     } else if (mode === "matches" && s0 === 1 && s1 === 1) {
-      p0 = thirdStart;
-      p1 = thirdStart;
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
+      p0 = thirdStart; p1 = thirdStart;
     } else {
       p0 = 0; p1 = 0;
-      setStartServe = 1 - setStartServe;
-      serve = setStartServe;
     }
-    locked = false;
-    isMatchEnd = false;
-    winMessage = "";
+    setStartServe = 1 - setStartServe; serve = setStartServe;
+    locked = false; isMatchEnd = false; winMessage = "";
   }
 
   function swapTeams() {
@@ -4645,17 +4469,9 @@
     serve = 1 - serve;
     setStartServe = 1 - setStartServe;
 
-    for (var i = 0; i < setWinners.length; i++) {
-      setWinners[i] = 1 - setWinners[i];
-    }
-
-    for (var j = 0; j < setHistoryItems.length; j++) {
-      setHistoryItems[j].winner = 1 - setHistoryItems[j].winner;
-    }
-
-    for (var k = 0; k < matchHistoryItems.length; k++) {
-      matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
-    }
+    for (var i = 0; i < setWinners.length; i++) setWinners[i] = 1 - setWinners[i];
+    for (var j = 0; j < setHistoryItems.length; j++) setHistoryItems[j].winner = 1 - setHistoryItems[j].winner;
+    for (var k = 0; k < matchHistoryItems.length; k++) matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
 
     var n0El = document.getElementById("name0");
     var n1El = document.getElementById("name1");
@@ -4703,7 +4519,6 @@
 
     document.getElementById("score0").textContent = p0;
     document.getElementById("score1").textContent = p1;
-
     document.getElementById("card0").className = "team-card home-card" + (serve === 0 ? " serving" : "");
     document.getElementById("card1").className = "team-card away-card" + (serve === 1 ? " serving" : "");
 
@@ -4711,9 +4526,7 @@
       document.getElementById("statusLabel").textContent = (mode === "sets") ? "TURNAJ (2 SETY)" : "TURNAJ (NA 2 VÍTĚZNÉ SETY)";
       document.getElementById("mainCounter").textContent = s0 + " : " + s1;
       document.getElementById("subCounter").style.display = "block";
-      var tSetNum = (mode === "sets")
-        ? Math.min(s0 + s1 + (locked ? 0 : 1), 2)
-        : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
+      var tSetNum = (mode === "sets") ? Math.min(s0 + s1 + (locked ? 0 : 1), 2) : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
       document.getElementById("subCounter").textContent = "Sety zápasu: " + s0 + " : " + s1 + " (" + tSetNum + ". set)";
     } else {
       document.getElementById("statusLabel").textContent = "CELKOVÝ STAV UTKÁNÍ";
@@ -4793,17 +4606,8 @@
     var code = e.code || "";
     var key = e.key || "";
 
-    if (code === "NumpadMultiply" || key === "*") {
-      e.preventDefault();
-      toggleNumpadModal();
-      return;
-    }
-
-    if (code === "NumpadDivide" || key === "/") {
-      e.preventDefault();
-      sendOrRun("newMatch");
-      return;
-    }
+    if (code === "NumpadMultiply" || key === "*") { e.preventDefault(); toggleNumpadModal(); return; }
+    if (code === "NumpadDivide" || key === "/") { e.preventDefault(); sendOrRun("newMatch"); return; }
 
     if (key === "Escape") {
       toggleNumpadModal(false);
@@ -4817,81 +4621,22 @@
       return;
     }
 
-    if (key.toLowerCase() === "m") {
-      toggleLocalSidebar();
-      return;
-    }
+    if (key.toLowerCase() === "m") { toggleLocalSidebar(); return; }
+    if (key.toLowerCase() === "h") { toggleTopBarCollapsed(); return; }
 
-    if (key.toLowerCase() === "h") {
-      toggleTopBarCollapsed();
-      return;
-    }
-
-    if (code === "Numpad1" || key === "1") {
-      e.preventDefault();
-      sendOrRun("minus0");
-      return;
-    }
-    if (code === "Numpad4" || key === "4") {
-      e.preventDefault();
-      sendOrRun("plus0");
-      return;
-    }
-    if (code === "Numpad3" || key === "3") {
-      e.preventDefault();
-      sendOrRun("minus1");
-      return;
-    }
-    if (code === "Numpad6" || key === "6") {
-      e.preventDefault();
-      sendOrRun("plus1");
-      return;
-    }
-    if (code === "Numpad0" || key === "0") {
-      e.preventDefault();
-      sendOrRun("undo");
-      return;
-    }
-    if (code === "Numpad2" || key === "2") {
-      e.preventDefault();
-      sendOrRun("toggleTime");
-      return;
-    }
-    if (code === "Numpad5" || key === "5") {
-      e.preventDefault();
-      sendOrRun("swap");
-      return;
-    }
-    if (code === "Numpad9" || key === "9") {
-      e.preventDefault();
-      requestThemeToggle();
-      return;
-    }
-    if (code === "Numpad8" || key === "8") {
-      e.preventDefault();
-      sendOrRun("resetTime");
-      return;
-    }
-    if (code === "Numpad7" || key === "7") {
-      e.preventDefault();
-      sendOrRun("swapServe");
-      return;
-    }
-    if (code === "NumpadAdd" || key === "+") {
-      e.preventDefault();
-      triggerNumpadFlow("+");
-      return;
-    }
-    if (code === "NumpadSubtract" || key === "-") {
-      e.preventDefault();
-      triggerNumpadFlow("-");
-      return;
-    }
-    if (code === "NumpadDecimal" || key === "," || key === ".") {
-      e.preventDefault();
-      sendOrRun("soundTime");
-      return;
-    }
+    if (code === "Numpad1" || key === "1") { e.preventDefault(); sendOrRun("minus0"); return; }
+    if (code === "Numpad4" || key === "4") { e.preventDefault(); sendOrRun("plus0"); return; }
+    if (code === "Numpad3" || key === "3") { e.preventDefault(); sendOrRun("minus1"); return; }
+    if (code === "Numpad6" || key === "6") { e.preventDefault(); sendOrRun("plus1"); return; }
+    if (code === "Numpad0" || key === "0") { e.preventDefault(); sendOrRun("undo"); return; }
+    if (code === "Numpad2" || key === "2") { e.preventDefault(); sendOrRun("toggleTime"); return; }
+    if (code === "Numpad5" || key === "5") { e.preventDefault(); sendOrRun("swap"); return; }
+    if (code === "Numpad9" || key === "9") { e.preventDefault(); requestThemeToggle(); return; }
+    if (code === "Numpad8" || key === "8") { e.preventDefault(); sendOrRun("resetTime"); return; }
+    if (code === "Numpad7" || key === "7") { e.preventDefault(); sendOrRun("swapServe"); return; }
+    if (code === "NumpadAdd" || key === "+") { e.preventDefault(); triggerNumpadFlow("+"); return; }
+    if (code === "NumpadSubtract" || key === "-") { e.preventDefault(); triggerNumpadFlow("-"); return; }
+    if (code === "NumpadDecimal" || key === "," || key === ".") { e.preventDefault(); sendOrRun("soundTime"); return; }
 
     var map = document.getElementById("keyMapSelect").value;
     if (map === "arrows") {
@@ -4982,10 +4727,7 @@
       return;
     }
     try {
-      if (peer) {
-        try { peer.destroy(); } catch (e) {}
-        peer = null;
-      }
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
       document.getElementById("netDot").className = "status-dot";
       peer = new Peer("nohejbal-cz-" + roomCode, {
         config: {
@@ -4998,13 +4740,19 @@
       peer.on("open", function() {
         updateRoomCodeDisplays(roomCode);
         document.getElementById("netDot").className = "status-dot ok";
-        if (isRemoteController && connectedTargetCode) {
-          connectToHost(connectedTargetCode);
-        }
+        if (isRemoteController && connectedTargetCode) connectToHost(connectedTargetCode);
       });
       peer.on("connection", function(conn) {
         clientConns.push(conn);
         document.getElementById("connStatus").textContent = "Mobil připojen (" + clientConns.length + ")";
+
+        /* Jakmile se připojí mobil, PC automaticky opustí obrazovku s kódem a zobrazí tabuli ovládanou z mobilu */
+        if (pcStage === "pairing") {
+          hidePcPairingOverlay();
+          closeStartupWizard();
+          pcStage = "active";
+        }
+
         conn.on("open", function() { conn.send(exportState()); });
         conn.on("data", function(data) {
           if (data && data.cmd) executeAction(data.cmd, data.val);
@@ -5028,10 +4776,7 @@
   function restartNetworkConnection() {
     document.getElementById("connStatus").textContent = "Restartování připojení...";
     if (isRemoteController && connectedTargetCode) {
-      if (hostConn) {
-        try { hostConn.close(); } catch (e) {}
-        hostConn = null;
-      }
+      if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
       if (peer && !peer.destroyed) {
         if (peer.disconnected) peer.reconnect();
         connectToHost(connectedTargetCode);
@@ -5040,7 +4785,6 @@
       }
       return;
     }
-
     clientConns = [];
     createPeerInstance();
     document.getElementById("connStatus").textContent = "Připojení restartováno (kód " + roomCode + ")";
@@ -5050,12 +4794,8 @@
     updateRoomCodeDisplays(roomCode);
     var s = document.createElement("script");
     s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-    s.onload = function() {
-      createPeerInstance();
-    };
-    s.onerror = function() {
-      updateRoomCodeDisplays("OFFLINE");
-    };
+    s.onload = function() { createPeerInstance(); };
+    s.onerror = function() { updateRoomCodeDisplays("OFFLINE"); };
     document.body.appendChild(s);
   }
 
@@ -5065,9 +4805,7 @@
     connectedTargetCode = target;
     document.getElementById("connStatus").textContent = "Připojování k " + target + "...";
 
-    if (hostConn) {
-      try { hostConn.close(); } catch (e) {}
-    }
+    if (hostConn) { try { hostConn.close(); } catch (e) {} }
 
     hostConn = peer.connect("nohejbal-cz-" + target, { reliable: true });
     hostConn.on("open", function() {
@@ -5078,9 +4816,7 @@
       toggleLocalSidebar(true);
     });
     hostConn.on("data", function(stateData) {
-      if (stateData && stateData.type === "state") {
-        importState(stateData);
-      }
+      if (stateData && stateData.type === "state") importState(stateData);
     });
     hostConn.on("close", function() {
       setRemoteModeUI(false);
@@ -5092,10 +4828,7 @@
   function disconnectRemote() {
     connectedTargetCode = "";
     setRemoteModeUI(false);
-    if (hostConn) {
-      try { hostConn.close(); } catch (e) {}
-      hostConn = null;
-    }
+    if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
     document.getElementById("connectBtn").textContent = "Připojit";
     document.getElementById("connStatus").textContent = "Odpojeno";
     toggleLocalSidebar(false);
@@ -5127,11 +4860,8 @@
 
   var savedWakeLock = readStorage("nohejbal_wake_lock");
   wakeLockEnabled = (savedWakeLock === "0") ? false : true;
-  if (wakeLockEnabled) {
-    acquireScreenWakeLock();
-  } else {
-    updateWakeLockButton();
-  }
+  if (wakeLockEnabled) acquireScreenWakeLock();
+  else updateWakeLockButton();
 
   setupScoreHoldHandlers("score0", "plus0", "full0");
   setupScoreHoldHandlers("score1", "plus1", "full1");
