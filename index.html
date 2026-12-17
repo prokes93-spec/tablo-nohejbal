@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ovladač — Menu v mobilu jako na PC</title>
+  <title>Ovladač — Pravidla a struktura menu</title>
   <style>
     :root {
       --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #162033;
-      --panel-3: #1c2840;
+      --card: #111827;
+      --card-2: #172033;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #2a3952;
+      --line: #334155;
 
-      /* Barevné větve */
-      --c-rules: #2563eb;     /* 1. Pravidla (modrá) */
-      --c-rules-soft: #3b82f6;
-      --c-name: #0891b2;      /* Případně Název (tyrkysová) */
-      --c-sets: #06b6d4;      /* Stav setů (azurová) */
-      --c-match: #16a34a;     /* 2. Zápas / Skóre (zelená) */
-      --c-tourney: #d97706;   /* 3. Přehled / Turnaj (oranžová) */
+      /* Barvy větví */
+      --rules-main: #2563eb;     /* 1. Pravidla (modrá) */
+      --rules-sub: #3b82f6;      /* Typ hry / Počet setů */
+      --name-branch: #0891b2;    /* Případně Název (tyrkysová) */
+      --sets-state: #06b6d4;     /* Stav setů (azurová/tyrkysová) */
+      --match-branch: #16a34a;   /* 2. Zápas / Skóre (zelená) */
+      --tourney-branch: #d97706; /* 3. Přehled / Turnaj (oranžová) */
     }
 
     * {
@@ -30,208 +29,186 @@
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 14px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
     }
 
-    .app-container {
+    .mobile-shell {
       max-width: 520px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Horní živý přehled zvoleného nastavení */
+    .summary-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--rules-main);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .summary-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .summary-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .summary-meta strong {
+      color: var(--text);
+    }
+
+    /* Hlavní větev menu */
+    .branch {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .branch-header {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .branch-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .branch--rules > .branch-header {
+      border-left: 6px solid var(--rules-main);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.16), transparent 65%);
+    }
+
+    .branch--match > .branch-header {
+      border-left: 6px solid var(--match-branch);
+      background: linear-gradient(90deg, rgba(22, 163, 74, 0.14), transparent 65%);
+    }
+
+    .branch--tourney > .branch-header {
+      border-left: 6px solid var(--tourney-branch);
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.14), transparent 65%);
+    }
+
+    .chevron {
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .branch.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .branch.collapsed .branch-body {
+      display: none;
+    }
+
+    .branch-body {
+      padding: 10px 12px 14px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    /* Horní lišta jako na PC */
-    .top-menubar {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    /* Sestupné vnořené větve (odsazení + barevný pruh) */
+    .node {
       border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .top-status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 4px 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 13px;
-    }
-
-    .status-main {
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .status-sub {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .nav-tab {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .dot-rules { background: var(--c-rules); }
-    .dot-match { background: var(--c-match); }
-    .dot-tourney { background: var(--c-tourney); }
-
-    .nav-tab[data-target="branchRules"].active {
-      border-color: #60a5fa;
-      background: rgba(37, 99, 235, 0.22);
-    }
-
-    .nav-tab[data-target="branchMatch"].active {
-      border-color: #4ade80;
-      background: rgba(22, 163, 74, 0.22);
-    }
-
-    .nav-tab[data-target="branchTourney"].active {
-      border-color: #fbbf24;
-      background: rgba(217, 119, 6, 0.22);
-    }
-
-    /* Sekce / větve */
-    .branch {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .branch-bar {
-      width: 100%;
-      border: 0;
-      padding: 11px 14px;
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .branch--rules .branch-bar {
-      border-left: 5px solid var(--c-rules);
-    }
-
-    .branch--match .branch-bar {
-      border-left: 5px solid var(--c-match);
-    }
-
-    .branch--tourney .branch-bar {
-      border-left: 5px solid var(--c-tourney);
-    }
-
-    .branch-arrow {
-      font-size: 12px;
-      color: var(--muted);
-      transition: transform 0.18s ease;
-    }
-
-    .branch.collapsed .branch-arrow {
-      transform: rotate(-90deg);
-    }
-
-    .branch.collapsed .branch-content {
-      display: none;
-    }
-
-    .branch-content {
-      padding: 10px 12px 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Stromové vnoření podobné PC */
-    .tree-item {
-      border-radius: 8px;
-      padding: 9px 11px;
-      background: var(--panel-2);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       position: relative;
     }
 
-    .tree-lvl-1 {
-      margin-left: 6px;
-      border-left: 3px solid var(--c-rules-soft);
+    .lvl-1 {
+      margin-left: 8px;
+      border-left: 4px solid var(--rules-sub);
     }
 
-    .tree-lvl-2-opt {
-      margin-left: 18px;
-      border-left: 3px solid var(--c-name);
+    .lvl-2 {
+      margin-left: 20px;
+      border-left: 4px solid var(--name-branch);
       background: rgba(8, 145, 178, 0.08);
     }
 
-    .tree-lvl-2 {
-      margin-left: 18px;
-      border-left: 3px solid var(--c-rules-soft);
+    .lvl-2-sets {
+      margin-left: 20px;
+      border-left: 4px solid var(--rules-sub);
     }
 
-    .tree-lvl-3 {
-      margin-left: 30px;
-      border-left: 3px solid var(--c-sets);
+    .lvl-3 {
+      margin-left: 32px;
+      border-left: 4px solid var(--sets-state);
       background: rgba(6, 182, 212, 0.08);
     }
 
-    .tree-head {
+    .node-path {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 5px;
+      gap: 6px;
     }
 
-    .t-rules { color: #93c5fd; }
-    .t-name  { color: #67e8f9; }
-    .t-sets  { color: #a5f3fc; }
-    .t-match { color: #86efac; }
-    .t-tour  { color: #fcd34d; }
+    .path-rules { color: #93c5fd; }
+    .path-name  { color: #67e8f9; }
+    .path-sets  { color: #a5f3fc; }
+    .path-match { color: #86efac; }
+    .path-tour  { color: #fcd34d; }
 
-    .tag-optional {
+    .opt-tag {
       font-size: 10px;
+      font-weight: 600;
       padding: 1px 6px;
-      border-radius: 5px;
+      border-radius: 6px;
       background: rgba(8, 145, 178, 0.22);
       color: #a5f3fc;
       border: 1px solid rgba(103, 232, 249, 0.3);
@@ -239,279 +216,291 @@
 
     label {
       display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     select, input[type="text"] {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 7px;
-      border: 1px solid #3b4d6b;
-      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
       color: var(--text);
-      font-size: 14px;
+      font-size: 15px;
     }
 
-    .sets-mode-row {
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
+    }
+
+    .segmented {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    .mode-btn {
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid #3b4d6b;
-      background: var(--bg);
+    .seg-btn {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
       color: var(--text);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .mode-btn.active {
-      background: var(--c-rules);
+    .seg-btn.active {
+      background: var(--rules-main);
       border-color: #93c5fd;
+      color: #ffffff;
     }
 
-    .score-line {
+    /* Stav setů — úprava levého / pravého hráče nebo týmu */
+    .sets-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
     }
 
-    .side-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 8px;
+    .set-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
       text-align: center;
     }
 
-    .side-title {
+    .set-box-label {
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
-    .side-ctrl {
+    .set-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .step-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      border: 1px solid #3b4d6b;
-      background: var(--panel-3);
+    .mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
       color: var(--text);
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .score-num {
-      font-size: 18px;
-      font-weight: 800;
-      min-width: 20px;
+    .mini-btn:active {
+      transform: scale(0.96);
     }
 
-    .sep-colon {
-      font-size: 18px;
+    .set-val {
+      font-size: 20px;
+      font-weight: 800;
+      min-width: 24px;
+    }
+
+    .colon {
+      font-size: 20px;
       font-weight: 800;
       color: var(--muted);
     }
 
-    .tree-footer {
-      margin-top: 6px;
+    .helper-row {
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .link-btn {
+    .reset-link {
       background: transparent;
       border: 0;
       color: #67e8f9;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      padding: 0;
+      padding: 2px 4px;
     }
 
-    .apply-btn {
+    .primary-action {
       width: 100%;
       margin-top: 4px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 12px;
+      border-radius: 10px;
       border: 0;
-      background: var(--c-match);
-      color: #fff;
-      font-size: 14px;
+      background: var(--match-branch);
+      color: #ffffff;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .note {
-      margin: 0;
-      font-size: 12px;
+    .info-box {
+      font-size: 13px;
       color: var(--muted);
+      margin: 0;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div class="mobile-shell">
 
-    <!-- Horní lišta jako na PC: stav + přepínač hlavních větví -->
-    <header class="top-menubar">
-      <div class="top-status">
-        <span id="barGame" class="status-main">Nohejbal — jednotlivci</span>
-        <span id="barMeta" class="status-sub">Bez názvu • Na 2 sety • Setový stav 0 : 0</span>
+    <!-- Horní živý přehled aktuálně nastavených pravidel -->
+    <section class="summary-bar" aria-label="Aktuální nastavení">
+      <div class="summary-top">
+        <span class="badge">1. Pravidla • Sestupně</span>
+        <span id="summarySetsBadge" class="badge">Na 2 sety</span>
       </div>
-      <nav class="nav-tabs" aria-label="Hlavní větve menu">
-        <button type="button" class="nav-tab active" data-target="branchRules" onclick="focusBranch('branchRules')">
-          <span class="dot dot-rules"></span>
-          <span>1. Pravidla</span>
-        </button>
-        <button type="button" class="nav-tab" data-target="branchMatch" onclick="focusBranch('branchMatch')">
-          <span class="dot dot-match"></span>
-          <span>2. Zápas</span>
-        </button>
-        <button type="button" class="nav-tab" data-target="branchTourney" onclick="focusBranch('branchTourney')">
-          <span class="dot dot-tourney"></span>
-          <span>3. Přehled</span>
-        </button>
-      </nav>
-    </header>
+      <h1 id="summaryTitle" class="summary-title">Nohejbal — jednotlivci</h1>
+      <div class="summary-meta">
+        <span>Název: <strong id="summaryName">— bez názvu —</strong></span>
+        <span>Stav setů: <strong id="summarySetsScore">0 : 0</strong></span>
+      </div>
+    </section>
 
-    <!-- VĚTEV 1: PRAVIDLA (sestupně: Typ hry -> Případně název -> Počet setů -> Stav setů) -->
+    <!-- HLAVNÍ VĚTEV 1: PRAVIDLA (sestupně: Typ hry -> Případně název -> Počet setů -> Stav setů) -->
     <section id="branchRules" class="branch branch--rules">
-      <button type="button" class="branch-bar" onclick="toggleSection('branchRules')">
-        <span>1. PRAVIDLA</span>
-        <span class="branch-arrow">▼</span>
+      <button type="button" class="branch-header" onclick="toggleBranch('branchRules')">
+        <span class="branch-header-left">
+          <span>1. PRAVIDLA</span>
+        </span>
+        <span class="chevron">▼</span>
       </button>
 
-      <div class="branch-content">
-        <div class="tree-item tree-lvl-1">
-          <div class="tree-head t-rules">
-            <span>└─ 1.1 Typ hry</span>
-            <span>Větev 1</span>
+      <div class="branch-body">
+        <!-- Úroveň 1: Typ hry -->
+        <div class="node lvl-1">
+          <div class="node-path path-rules">
+            <span>1.1 TYP HRY</span>
+            <span>Úroveň 1</span>
           </div>
-          <label for="gameType">Režim / disciplína</label>
-          <select id="gameType" onchange="syncUI()">
+          <label for="gameTypeSelect">Vyberte typ hry</label>
+          <select id="gameTypeSelect" onchange="updateState()">
             <option value="Nohejbal — jednotlivci" selected>Nohejbal — jednotlivci</option>
             <option value="Nohejbal — dvojice">Nohejbal — dvojice</option>
             <option value="Nohejbal — trojice">Nohejbal — trojice</option>
-            <option value="Vlastní režim">Vlastní režim</option>
+            <option value="Vlastní režim hry">Vlastní režim hry</option>
           </select>
         </div>
 
-        <div class="tree-item tree-lvl-2-opt">
-          <div class="tree-head t-name">
-            <span>   └─ 1.1.1 Název</span>
-            <span class="tag-optional">případně</span>
+        <!-- Úroveň 2 (podvětev pod typem hry): Případně název -->
+        <div class="node lvl-2">
+          <div class="node-path path-name">
+            <span>1.1.1 NÁZEV</span>
+            <span class="opt-tag">případně / nepovinné</span>
           </div>
-          <label for="gameName">Název turnaje nebo zápasu (volitelné)</label>
+          <label for="eventNameInput">Název turnaje nebo zápasu (volitelné)</label>
           <input
-            id="gameName"
+            id="eventNameInput"
             type="text"
-            placeholder="např. Zimní turnaj Tachov"
-            oninput="syncUI()"
+            placeholder="např. Zimní pohár Tachov — Skupina A"
+            oninput="updateState()"
           />
         </div>
 
-        <div class="tree-item tree-lvl-2">
-          <div class="tree-head t-rules">
-            <span>   └─ 1.2 Počet setů</span>
-            <span>Formát</span>
+        <!-- Úroveň 2: Počet setů -->
+        <div class="node lvl-2-sets">
+          <div class="node-path path-rules">
+            <span>1.2 POČET SETŮ</span>
+            <span>Úroveň 2</span>
           </div>
-          <label>Cílový počet setů</label>
-          <div class="sets-mode-row">
-            <button type="button" id="setsBtn2" class="mode-btn active" onclick="chooseSets(2)">Na 2 sety</button>
-            <button type="button" id="setsBtn3" class="mode-btn" onclick="chooseSets(3)">Na 3 sety</button>
+          <label>Cílový formát utkání</label>
+          <div class="segmented" role="group" aria-label="Počet setů">
+            <button type="button" id="btnSets2" class="seg-btn active" onclick="setMaxSets(2)">Na 2 sety</button>
+            <button type="button" id="btnSets3" class="seg-btn" onclick="setMaxSets(3)">Na 3 sety</button>
           </div>
         </div>
 
-        <div class="tree-item tree-lvl-3">
-          <div class="tree-head t-sets">
-            <span>      └─ 1.2.1 Stav setů</span>
-            <span>Stav</span>
+        <!-- Úroveň 3 (nejhlubší sestupná podvětev): Stav setů -->
+        <div class="node lvl-3">
+          <div class="node-path path-sets">
+            <span>1.2.1 STAV SETŮ</span>
+            <span>Úroveň 3</span>
           </div>
           <label>Aktuální / výchozí stav setů</label>
-          <div class="score-line">
-            <div class="side-card">
-              <div class="side-title">Strana A</div>
-              <div class="side-ctrl">
-                <button type="button" class="step-btn" onclick="adjSet('A', -1)">−</button>
-                <span id="valA" class="score-num">0</span>
-                <button type="button" class="step-btn" onclick="adjSet('A', 1)">+</button>
+          <div class="sets-grid">
+            <div class="set-box">
+              <div class="set-box-label">Strana A (domácí)</div>
+              <div class="set-controls">
+                <button type="button" class="mini-btn" onclick="changeSetScore('A', -1)" aria-label="Ubrat set straně A">−</button>
+                <span id="setsA" class="set-val">0</span>
+                <button type="button" class="mini-btn" onclick="changeSetScore('A', 1)" aria-label="Přidat set straně A">+</button>
               </div>
             </div>
 
-            <div class="sep-colon">:</div>
+            <div class="colon">:</div>
 
-            <div class="side-card">
-              <div class="side-title">Strana B</div>
-              <div class="side-ctrl">
-                <button type="button" class="step-btn" onclick="adjSet('B', -1)">−</button>
-                <span id="valB" class="score-num">0</span>
-                <button type="button" class="step-btn" onclick="adjSet('B', 1)">+</button>
+            <div class="set-box">
+              <div class="set-box-label">Strana B (hosté)</div>
+              <div class="set-controls">
+                <button type="button" class="mini-btn" onclick="changeSetScore('B', -1)" aria-label="Ubrat set straně B">−</button>
+                <span id="setsB" class="set-val">0</span>
+                <button type="button" class="mini-btn" onclick="changeSetScore('B', 1)" aria-label="Přidat set straně B">+</button>
               </div>
             </div>
           </div>
-          <div class="tree-footer">
-            <span id="maxSetInfo">Max. setů: 2</span>
-            <button type="button" class="link-btn" onclick="resetSetState()">Vynulovat (0:0)</button>
+          <div class="helper-row">
+            <span id="setsLimitHint">Max. setů na stranu: 2</span>
+            <button type="button" class="reset-link" onclick="resetSets()">Vynulovat stav (0:0)</button>
           </div>
         </div>
 
-        <button type="button" class="apply-btn" onclick="focusBranch('branchMatch')">
-          Použít a přejít na 2. Zápas
+        <button type="button" class="primary-action" onclick="confirmRulesAndOpenMatch()">
+          Potvrdit pravidla → Přejít na 2. Zápas
         </button>
       </div>
     </section>
 
-    <!-- VĚTEV 2: ZÁPAS / SKÓRE -->
+    <!-- HLAVNÍ VĚTEV 2: ZÁPAS / SKÓRE (zelená větev) -->
     <section id="branchMatch" class="branch branch--match">
-      <button type="button" class="branch-bar" onclick="toggleSection('branchMatch')">
-        <span>2. ZÁPAS / SKÓRE</span>
-        <span class="branch-arrow">▼</span>
+      <button type="button" class="branch-header" onclick="toggleBranch('branchMatch')">
+        <span class="branch-header-left">
+          <span>2. ZÁPAS / SKÓRE</span>
+        </span>
+        <span class="chevron">▼</span>
       </button>
-      <div class="branch-content">
-        <div class="tree-item tree-lvl-1" style="border-left-color: var(--c-match);">
-          <div class="tree-head t-match">
-            <span>└─ 2.1 Řízení zápasu</span>
-            <span>Aktivní větev</span>
+      <div class="branch-body">
+        <div class="node lvl-1" style="border-left-color: var(--match-branch);">
+          <div class="node-path path-match">
+            <span>2.1 AKTIVNÍ UTKÁNÍ</span>
+            <span>Zelená větev</span>
           </div>
-          <p id="matchSummary" class="note">
-            Nohejbal — jednotlivci • Na 2 sety • Stav setů 0 : 0
+          <p id="matchPreviewText" class="info-box">
+            Připraveno pro: Nohejbal — jednotlivci • Stav setů 0 : 0
           </p>
         </div>
       </div>
     </section>
 
-    <!-- VĚTEV 3: PŘEHLED / TURNÁJ -->
+    <!-- HLAVNÍ VĚTEV 3: PŘEHLED / TURNÁJ (oranžová větev) -->
     <section id="branchTourney" class="branch branch--tourney collapsed">
-      <button type="button" class="branch-bar" onclick="toggleSection('branchTourney')">
-        <span>3. PŘEHLED / TURNÁJ</span>
-        <span class="branch-arrow">▼</span>
+      <button type="button" class="branch-header" onclick="toggleBranch('branchTourney')">
+        <span class="branch-header-left">
+          <span>3. PŘEHLED / TURNÁJ</span>
+        </span>
+        <span class="chevron">▼</span>
       </button>
-      <div class="branch-content">
-        <div class="tree-item tree-lvl-1" style="border-left-color: var(--c-tourney);">
-          <div class="tree-head t-tour">
-            <span>└─ 3.1 Tabulky a zápasy</span>
-            <span>Přehled</span>
+      <div class="branch-body">
+        <div class="node lvl-1" style="border-left-color: var(--tourney-branch);">
+          <div class="node-path path-tour">
+            <span>3.1 VÝSLEDKY A HISTORIE</span>
+            <span>Oranžová větev</span>
           </div>
-          <p class="note">
-            Samostatná větev pro přehled výsledků a turnajový stav.
+          <p class="info-box">
+            Oddělená větev pro přehled zápasů, tabulky a historii.
           </p>
         </div>
       </div>
@@ -520,73 +509,69 @@
   </div>
 
   <script>
-    const cfg = {
+    const state = {
       gameType: "Nohejbal — jednotlivci",
-      gameName: "",
+      eventName: "",
       maxSets: 2,
-      a: 0,
-      b: 0
+      setsA: 0,
+      setsB: 0
     };
 
-    function toggleSection(id) {
+    function toggleBranch(id) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("collapsed");
     }
 
-    function focusBranch(id) {
-      document.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.target === id);
-      });
-      const sec = document.getElementById(id);
-      if (sec) {
-        sec.classList.remove("collapsed");
-        sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+    function setMaxSets(count) {
+      state.maxSets = count;
+      state.setsA = Math.min(state.setsA, count);
+      state.setsB = Math.min(state.setsB, count);
+
+      document.getElementById("btnSets2").classList.toggle("active", count === 2);
+      document.getElementById("btnSets3").classList.toggle("active", count === 3);
+      updateState();
     }
 
-    function chooseSets(n) {
-      cfg.maxSets = n;
-      cfg.a = Math.min(cfg.a, n);
-      cfg.b = Math.min(cfg.b, n);
-      document.getElementById("setsBtn2").classList.toggle("active", n === 2);
-      document.getElementById("setsBtn3").classList.toggle("active", n === 3);
-      syncUI();
-    }
-
-    function adjSet(side, delta) {
+    function changeSetScore(side, delta) {
       if (side === "A") {
-        cfg.a = Math.max(0, Math.min(cfg.maxSets, cfg.a + delta));
+        state.setsA = Math.max(0, Math.min(state.maxSets, state.setsA + delta));
       } else {
-        cfg.b = Math.max(0, Math.min(cfg.maxSets, cfg.b + delta));
+        state.setsB = Math.max(0, Math.min(state.maxSets, state.setsB + delta));
       }
-      syncUI();
+      updateState();
     }
 
-    function resetSetState() {
-      cfg.a = 0;
-      cfg.b = 0;
-      syncUI();
+    function resetSets() {
+      state.setsA = 0;
+      state.setsB = 0;
+      updateState();
     }
 
-    function syncUI() {
-      cfg.gameType = document.getElementById("gameType").value;
-      cfg.gameName = document.getElementById("gameName").value.trim();
-
-      document.getElementById("valA").textContent = cfg.a;
-      document.getElementById("valB").textContent = cfg.b;
-      document.getElementById("maxSetInfo").textContent = `Max. setů: ${cfg.maxSets}`;
-
-      const nameLabel = cfg.gameName ? cfg.gameName : "Bez názvu";
-      document.getElementById("barGame").textContent = cfg.gameType;
-      document.getElementById("barMeta").textContent =
-        `${nameLabel} • Na ${cfg.maxSets} sety • Stav setů ${cfg.a} : ${cfg.b}`;
-
-      const extraName = cfg.gameName ? ` (${cfg.gameName})` : "";
-      document.getElementById("matchSummary").textContent =
-        `${cfg.gameType}${extraName} • Na ${cfg.maxSets} sety • Stav setů ${cfg.a} : ${cfg.b}`;
+    function confirmRulesAndOpenMatch() {
+      document.getElementById("branchRules").classList.add("collapsed");
+      document.getElementById("branchMatch").classList.remove("collapsed");
+      document.getElementById("branchMatch").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    syncUI();
+    function updateState() {
+      state.gameType = document.getElementById("gameTypeSelect").value;
+      state.eventName = document.getElementById("eventNameInput").value.trim();
+
+      document.getElementById("setsA").textContent = state.setsA;
+      document.getElementById("setsB").textContent = state.setsB;
+      document.getElementById("setsLimitHint").textContent = `Max. setů na stranu: ${state.maxSets}`;
+
+      document.getElementById("summaryTitle").textContent = state.gameType;
+      document.getElementById("summarySetsBadge").textContent = `Na ${state.maxSets} sety`;
+      document.getElementById("summaryName").textContent = state.eventName || "— bez názvu —";
+      document.getElementById("summarySetsScore").textContent = `${state.setsA} : ${state.setsB}`;
+
+      const namePart = state.eventName ? ` (${state.eventName})` : "";
+      document.getElementById("matchPreviewText").textContent =
+        `Připraveno pro: ${state.gameType}${namePart} • Formát na ${state.maxSets} sety • Stav setů ${state.setsA} : ${state.setsB}`;
+    }
+
+    updateState();
   </script>
 </body>
 </html>
