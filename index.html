@@ -392,7 +392,7 @@
   .color-popover {
     display: none;
     position: fixed;
-    z-index: 95;
+    z-index: 120;
     width: 256px;
     max-height: 280px;
     overflow-y: auto;
@@ -1015,7 +1015,7 @@
   }
 
   .confirm-modal-box {
-    width: min(500px, 100%);
+    width: min(560px, 100%);
   }
 
   .log-modal-box {
@@ -1110,7 +1110,55 @@
     padding: 10px;
     display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .wizard-match-team-row {
+    display: grid;
+    grid-template-columns: 1fr 190px;
     gap: 8px;
+    align-items: end;
+  }
+
+  .wizard-tour-table {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .wizard-tour-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 170px;
+    gap: 6px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .wizard-tour-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wizard-tour-count {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--muted);
+  }
+
+  .wizard-add-team-btn {
+    width: auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 900;
   }
 
   .wizard-footer-actions {
@@ -1487,7 +1535,9 @@
   }
 
   @media (max-width: 520px) {
-    .wizard-choice-grid {
+    .wizard-choice-grid,
+    .wizard-match-team-row,
+    .wizard-tour-row {
       grid-template-columns: 1fr;
     }
     .modal-box {
@@ -1982,7 +2032,7 @@
       <label>Typ akce:
         <select id="gameModeSelect" onchange="changeGameMode()">
           <option value="match">Zápas / Trénink (2 družstva)</option>
-          <option value="tournament">Turnaj (soupiska 24 týmů)</option>
+          <option value="tournament">Turnaj (soupiska až 24 týmů)</option>
         </select>
       </label>
       <label id="tournamentNameWrap" style="display:none;">Název turnaje:
@@ -2010,7 +2060,7 @@
   </details>
 
   <details class="menu-branch side-group">
-    <summary>Družstva a soupiska (24 týmů)</summary>
+    <summary>Družstva a soupiska (až 24 týmů)</summary>
     <div class="branch-body">
       <div id="twoTeamsGroup" style="display:flex; flex-direction:column; gap:8px;">
         <label>Název 1. družstva (vlevo):
@@ -2279,7 +2329,7 @@
         </button>
         <button type="button" class="wizard-choice-card" id="wizChoiceTournament" onclick="wizardSelectGameType('tournament')">
           <span class="wizard-choice-title">Turnaj</span>
-          <span class="wizard-choice-desc">Soupiska až 24 týmů, zápis a turnajová historie.</span>
+          <span class="wizard-choice-desc">Tabulka od 3 do 24 družstev, zápis a turnajová historie.</span>
         </button>
       </div>
       <label class="next-match-field" id="wizTournamentNameWrap" style="display:none;">Název turnaje:
@@ -2293,22 +2343,33 @@
 
     <div id="wizardStepTeams" style="display:none; flex-direction:column; gap:10px;">
       <div id="wizMatchTeamsBox" class="wizard-team-box">
-        <label class="next-match-field">1. družstvo (vlevo):
-          <input class="side-text" id="wizName0" type="text" placeholder="DOMÁCÍ">
-        </label>
-        <label class="next-match-field">2. družstvo (vpravo):
-          <input class="side-text" id="wizName1" type="text" placeholder="HOSTÉ">
-        </label>
+        <div class="wizard-match-team-row">
+          <label class="next-match-field">1. družstvo (vlevo):
+            <input class="side-text" id="wizName0" type="text" placeholder="DOMÁCÍ">
+          </label>
+          <label class="next-match-field">Barva:
+            <button type="button" class="color-picker-btn" id="wizMatchColor0Btn" onclick="toggleColorPopover(event, 'wizMatch0')"></button>
+          </label>
+        </div>
+        <div class="wizard-match-team-row">
+          <label class="next-match-field">2. družstvo (vpravo):
+            <input class="side-text" id="wizName1" type="text" placeholder="HOSTÉ">
+          </label>
+          <label class="next-match-field">Barva:
+            <button type="button" class="color-picker-btn" id="wizMatchColor1Btn" onclick="toggleColorPopover(event, 'wizMatch1')"></button>
+          </label>
+        </div>
       </div>
+
       <div id="wizTournamentTeamsBox" class="wizard-team-box" style="display:none;">
-        <label class="next-match-field">1. tým v zápase (vlevo):
-          <input class="side-text" id="wizTourName0" type="text" placeholder="Např. TJ Sokol A">
-        </label>
-        <label class="next-match-field">2. tým v zápase (vpravo):
-          <input class="side-text" id="wizTourName1" type="text" placeholder="Např. SK Hosté B">
-        </label>
-        <div style="font-size:12px; color:var(--muted);">Zadané názvy se zapíší do soupisky i na tabuli. Dalších 24 týmů lze upravit v menu.</div>
+        <div class="wizard-tour-toolbar">
+          <span class="wizard-tour-count" id="wizTourCountLabel">Počet družstev: 3 / 24</span>
+          <button type="button" class="wizard-add-team-btn" id="wizAddTeamBtn" onclick="addWizardTournamentTeamRow()">+ Přidat družstvo</button>
+        </div>
+        <div class="wizard-tour-table" id="wizTournamentTable"></div>
+        <div style="font-size:12px; color:var(--muted);">První dvě družstva nastoupí do úvodního zápasu. Další družstva můžete přidávat až do 24.</div>
       </div>
+
       <div class="wizard-footer-actions">
         <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
         <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Zahájit zápas</button>
@@ -2401,7 +2462,7 @@
       </div>
     </div>
     <div id="nextTournamentInsufficient" class="next-match-warn" style="display: none;">
-      V turnajové soupisce je potřeba upravit alespoň 2 týmy (změnit jejich výchozí název „Tým 1“ – „Tým 24“), aby bylo z čeho vybrat další dvojici.
+      V turnajové soupisce je potřeba mít alespoň 2 družstva, aby bylo z čeho vybrat další dvojici.
     </div>
   </div>
 </div>
@@ -2538,7 +2599,7 @@
 <div class="modal-backdrop" id="pickerModalBackdrop" onclick="handleBackdropClick(event, 'pickerModalBackdrop')">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="pickerModalTitle">Vybrat tým ze soupisky (24 týmů)</div>
+      <div class="modal-title" id="pickerModalTitle">Vybrat tým ze soupisky</div>
       <button type="button" class="modal-close" onclick="closeTeamPicker()">✕ Zavřít</button>
     </div>
     <div class="picker-grid" id="pickerGrid"></div>
@@ -2573,6 +2634,9 @@
     { name: "Bílá", hex: "#ffffff" }
   ];
 
+  var MAX_TOURNAMENT_TEAMS = 24;
+  var INITIAL_WIZARD_TOURNAMENT_COUNT = 3;
+
   var DEFAULT_TEAMS_24 = [
     { name: "Tým 1", color: "#3b82f6" },
     { name: "Tým 2", color: "#ef4444" },
@@ -2600,9 +2664,13 @@
     { name: "Tým 24", color: "#ffffff" }
   ];
 
-  var tournamentTeams = DEFAULT_TEAMS_24.map(function(t) {
+  var tournamentTeams = DEFAULT_TEAMS_24.slice(0, INITIAL_WIZARD_TOURNAMENT_COUNT).map(function(t) {
     return { name: t.name, color: t.color };
   });
+
+  var wizMatchColor0 = "#3b82f6";
+  var wizMatchColor1 = "#ef4444";
+  var wizTournamentRows = [];
 
   var gameMode = "match";
   var tournamentName = "";
@@ -2930,15 +2998,126 @@
     modal.classList.remove("print-active-modal");
   }
 
+  function initWizardTournamentRows() {
+    var startCount = Math.min(
+      MAX_TOURNAMENT_TEAMS,
+      Math.max(INITIAL_WIZARD_TOURNAMENT_COUNT, tournamentTeams.length || INITIAL_WIZARD_TOURNAMENT_COUNT)
+    );
+    wizTournamentRows = [];
+    for (var i = 0; i < startCount; i++) {
+      var existing = tournamentTeams[i];
+      var def = DEFAULT_TEAMS_24[i] || { name: "Tým " + (i + 1), color: "#3b82f6" };
+      wizTournamentRows.push({
+        name: (existing && existing.name) ? existing.name : def.name,
+        color: (existing && existing.color) ? existing.color : def.color
+      });
+    }
+  }
+
+  function addWizardTournamentTeamRow() {
+    if (wizTournamentRows.length >= MAX_TOURNAMENT_TEAMS) return;
+    var nextIdx = wizTournamentRows.length;
+    var def = DEFAULT_TEAMS_24[nextIdx] || { name: "Tým " + (nextIdx + 1), color: "#3b82f6" };
+    wizTournamentRows.push({
+      name: def.name,
+      color: def.color
+    });
+    renderWizardTournamentTable();
+  }
+
+  function renderWizardTournamentTable() {
+    var tableEl = document.getElementById("wizTournamentTable");
+    var countEl = document.getElementById("wizTourCountLabel");
+    var addBtn = document.getElementById("wizAddTeamBtn");
+    if (!tableEl) return;
+
+    if (countEl) {
+      countEl.textContent = "Počet družstev: " + wizTournamentRows.length + " / " + MAX_TOURNAMENT_TEAMS;
+    }
+    if (addBtn) {
+      addBtn.disabled = wizTournamentRows.length >= MAX_TOURNAMENT_TEAMS;
+    }
+
+    tableEl.innerHTML = "";
+    for (var i = 0; i < wizTournamentRows.length; i++) {
+      (function(idx) {
+        var row = document.createElement("div");
+        row.className = "wizard-tour-row";
+
+        var num = document.createElement("span");
+        num.className = "tournament-num";
+        num.textContent = String(idx + 1);
+
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "tournament-name-input";
+        inp.value = wizTournamentRows[idx].name;
+        inp.placeholder = "Název družstva " + (idx + 1);
+        inp.oninput = function() {
+          wizTournamentRows[idx].name = inp.value;
+        };
+        inp.onchange = function() {
+          var def = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1) };
+          wizTournamentRows[idx].name = inp.value.trim() || def.name;
+          inp.value = wizTournamentRows[idx].name;
+        };
+
+        var colBtn = document.createElement("button");
+        colBtn.type = "button";
+        colBtn.className = "color-picker-btn";
+        colBtn.style.padding = "5px 8px";
+        colBtn.style.fontSize = "12px";
+        var meta = findColorMeta(wizTournamentRows[idx].color);
+        colBtn.appendChild(createDotSpan(meta.hex));
+        var colLbl = document.createElement("span");
+        colLbl.textContent = meta.name;
+        colBtn.appendChild(colLbl);
+        colBtn.onclick = function(ev) {
+          toggleColorPopover(ev, "wizTour:" + idx);
+        };
+
+        row.appendChild(num);
+        row.appendChild(inp);
+        row.appendChild(colBtn);
+        tableEl.appendChild(row);
+      })(i);
+    }
+  }
+
+  function renderWizardMatchColors() {
+    var btn0 = document.getElementById("wizMatchColor0Btn");
+    var btn1 = document.getElementById("wizMatchColor1Btn");
+    if (btn0) {
+      var m0Meta = findColorMeta(wizMatchColor0);
+      btn0.innerHTML = "";
+      btn0.appendChild(createDotSpan(m0Meta.hex));
+      var t0 = document.createElement("span");
+      t0.textContent = m0Meta.name;
+      btn0.appendChild(t0);
+    }
+    if (btn1) {
+      var m1Meta = findColorMeta(wizMatchColor1);
+      btn1.innerHTML = "";
+      btn1.appendChild(createDotSpan(m1Meta.hex));
+      var t1 = document.createElement("span");
+      t1.textContent = m1Meta.name;
+      btn1.appendChild(t1);
+    }
+  }
+
   function openStartupWizard(initialStep) {
     var backdrop = document.getElementById("startupWizardBackdrop");
     if (!backdrop) return;
+    wizMatchColor0 = currentColor0;
+    wizMatchColor1 = currentColor1;
+    initWizardTournamentRows();
     syncWizardModeButtons();
     showWizardStep(initialStep || "mode");
     backdrop.classList.add("visible");
   }
 
   function closeStartupWizard() {
+    closeColorPopover();
     var backdrop = document.getElementById("startupWizardBackdrop");
     if (backdrop) backdrop.classList.remove("visible");
   }
@@ -2974,17 +3153,20 @@
       }, 60);
     } else if (stepName === "teams") {
       badge.textContent = "Krok 2 – Družstva";
-      title.textContent = gameMode === "tournament" ? "Zadání turnajových družstev" : "Výběr družstev pro zápas";
+      title.textContent = gameMode === "tournament" ? "Zadání turnajových družstev" : "Výběr družstev a barev pro zápas";
       syncWizardModeButtons();
       var isTour = (gameMode === "tournament");
       document.getElementById("wizMatchTeamsBox").style.display = isTour ? "none" : "flex";
       document.getElementById("wizTournamentTeamsBox").style.display = isTour ? "flex" : "none";
       if (isTour) {
-        document.getElementById("wizTourName0").value = document.getElementById("name0").value || "";
-        document.getElementById("wizTourName1").value = document.getElementById("name1").value || "";
+        if (!wizTournamentRows || wizTournamentRows.length < INITIAL_WIZARD_TOURNAMENT_COUNT) {
+          initWizardTournamentRows();
+        }
+        renderWizardTournamentTable();
       } else {
         document.getElementById("wizName0").value = document.getElementById("name0").value || "DOMÁCÍ";
         document.getElementById("wizName1").value = document.getElementById("name1").value || "HOSTÉ";
+        renderWizardMatchColors();
       }
       sTeams.style.display = "flex";
     } else {
@@ -3046,20 +3228,29 @@
       var tNameInp = document.getElementById("wizTournamentNameInput");
       if (tNameInp) applyTournamentName(tNameInp.value);
 
-      var t0 = (document.getElementById("wizTourName0").value || "").trim();
-      var t1 = (document.getElementById("wizTourName1").value || "").trim();
-      if (t0) {
-        tournamentTeams[0].name = t0;
-        document.getElementById("name0").value = t0;
-        document.getElementById("sideName0").value = t0;
+      var cleanRows = wizTournamentRows.slice(0, MAX_TOURNAMENT_TEAMS).map(function(r, idx) {
+        var def = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1), color: "#3b82f6" };
+        return {
+          name: (r.name && r.name.trim()) ? r.name.trim() : def.name,
+          color: r.color || def.color
+        };
+      });
+      if (cleanRows.length < 2) {
+        var def0 = DEFAULT_TEAMS_24[0];
+        var def1 = DEFAULT_TEAMS_24[1];
+        if (cleanRows.length === 0) cleanRows.push({ name: def0.name, color: def0.color });
+        cleanRows.push({ name: def1.name, color: def1.color });
       }
-      if (t1) {
-        tournamentTeams[1].name = t1;
-        document.getElementById("name1").value = t1;
-        document.getElementById("sideName1").value = t1;
-      }
+
+      tournamentTeams = cleanRows;
       saveTeams();
       renderTournamentList();
+
+      document.getElementById("name0").value = tournamentTeams[0].name;
+      document.getElementById("name1").value = tournamentTeams[1].name;
+      document.getElementById("sideName0").value = tournamentTeams[0].name;
+      document.getElementById("sideName1").value = tournamentTeams[1].name;
+      applyTeamColors(tournamentTeams[0].color, tournamentTeams[1].color);
     } else {
       var n0 = (document.getElementById("wizName0").value || "").trim() || "DOMÁCÍ";
       var n1 = (document.getElementById("wizName1").value || "").trim() || "HOSTÉ";
@@ -3067,6 +3258,7 @@
       document.getElementById("name1").value = n1;
       document.getElementById("sideName0").value = n0;
       document.getElementById("sideName1").value = n1;
+      applyTeamColors(wizMatchColor0, wizMatchColor1);
     }
 
     startFreshMatchNoStats();
@@ -3074,6 +3266,10 @@
     sendOrRun("names", {
       n0: document.getElementById("name0").value,
       n1: document.getElementById("name1").value
+    });
+    sendOrRun("colors", {
+      c0: currentColor0,
+      c1: currentColor1
     });
     render();
     broadcastState();
@@ -3203,32 +3399,14 @@
     if (bEl) bEl.textContent = val;
   }
 
-  function isDefaultPresetName(name, idx) {
-    if (!name || typeof name !== "string") return true;
-    var trimmed = name.trim();
-    if (!trimmed) return true;
-    var defaultName = DEFAULT_TEAMS_24[idx] ? DEFAULT_TEAMS_24[idx].name : "";
-    var paddedDefault = "Tým " + String(idx + 1).padStart(2, "0");
-    return trimmed === defaultName || trimmed === paddedDefault;
-  }
-
-  function isModifiedTournamentTeam(teamObj, idx) {
-    if (!teamObj || typeof teamObj.name !== "string") return false;
-    return !isDefaultPresetName(teamObj.name, idx);
-  }
-
-  function getModifiedTournamentTeams() {
-    var result = [];
-    for (var i = 0; i < tournamentTeams.length; i++) {
-      if (isModifiedTournamentTeam(tournamentTeams[i], i)) {
-        result.push({
-          index: i,
-          name: tournamentTeams[i].name.trim(),
-          color: tournamentTeams[i].color
-        });
-      }
-    }
-    return result;
+  function getActiveTournamentTeams() {
+    return tournamentTeams.map(function(t, i) {
+      return {
+        index: i,
+        name: (t && t.name && t.name.trim()) ? t.name.trim() : ("Tým " + (i + 1)),
+        color: (t && t.color) ? t.color : "#3b82f6"
+      };
+    });
   }
 
   function syncNextTournamentColorDots() {
@@ -3258,11 +3436,11 @@
 
   function openNextTournamentMatchModal() {
     if (gameMode !== "tournament") return;
-    var modified = getModifiedTournamentTeams();
+    var activeTeams = getActiveTournamentTeams();
     var formEl = document.getElementById("nextTournamentForm");
     var warnEl = document.getElementById("nextTournamentInsufficient");
 
-    if (modified.length < 2) {
+    if (activeTeams.length < 2) {
       formEl.style.display = "none";
       warnEl.style.display = "block";
       document.getElementById("nextTournamentModalBackdrop").classList.add("visible");
@@ -3277,15 +3455,15 @@
     sel0.innerHTML = "";
     sel1.innerHTML = "";
 
-    for (var i = 0; i < modified.length; i++) {
-      var labelText = modified[i].name + " – " + findColorMeta(modified[i].color).name;
+    for (var i = 0; i < activeTeams.length; i++) {
+      var labelText = activeTeams[i].name + " – " + findColorMeta(activeTeams[i].color).name;
       var opt0 = document.createElement("option");
-      opt0.value = String(modified[i].index);
+      opt0.value = String(activeTeams[i].index);
       opt0.textContent = labelText;
       sel0.appendChild(opt0);
 
       var opt1 = document.createElement("option");
-      opt1.value = String(modified[i].index);
+      opt1.value = String(activeTeams[i].index);
       opt1.textContent = labelText;
       sel1.appendChild(opt1);
     }
@@ -3379,6 +3557,18 @@
     } else if (target === "color1") {
       applyTeamColors(currentColor0, hex);
       sendOrRun("colors", { c0: currentColor0, c1: currentColor1 });
+    } else if (target === "wizMatch0") {
+      wizMatchColor0 = hex;
+      renderWizardMatchColors();
+    } else if (target === "wizMatch1") {
+      wizMatchColor1 = hex;
+      renderWizardMatchColors();
+    } else if (target && target.indexOf("wizTour:") === 0) {
+      var wIdx = parseInt(target.split(":")[1], 10);
+      if (!isNaN(wIdx) && wizTournamentRows[wIdx]) {
+        wizTournamentRows[wIdx].color = hex;
+        renderWizardTournamentTable();
+      }
     } else if (target && target.indexOf("team:") === 0) {
       var idx = parseInt(target.split(":")[1], 10);
       if (!isNaN(idx) && tournamentTeams[idx]) {
@@ -3437,9 +3627,10 @@
   });
 
   function resetTournamentRosterToDefault() {
-    tournamentTeams = DEFAULT_TEAMS_24.map(function(t) {
+    tournamentTeams = DEFAULT_TEAMS_24.slice(0, INITIAL_WIZARD_TOURNAMENT_COUNT).map(function(t) {
       return { name: t.name, color: t.color };
     });
+    initWizardTournamentRows();
     saveTeams();
     renderTournamentList();
     if (gameMode === "tournament") {
@@ -3453,20 +3644,18 @@
 
   function loadSavedTeams() {
     try {
-      var raw = readStorage("nohejbal_teams_24_v3");
+      var raw = readStorage("nohejbal_teams_24_v4");
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === 24) {
+        if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= MAX_TOURNAMENT_TEAMS) {
           tournamentTeams = parsed.map(function(item, idx) {
-            var fallback = DEFAULT_TEAMS_24[idx];
+            var fallback = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1), color: "#3b82f6" };
             if (typeof item === "string") {
-              var s = item.trim();
-              if (!s || isDefaultPresetName(s, idx)) s = fallback.name;
+              var s = item.trim() || fallback.name;
               return { name: s, color: fallback.color };
             }
             if (item && typeof item === "object") {
               var n = (typeof item.name === "string" && item.name.trim()) ? item.name.trim() : fallback.name;
-              if (isDefaultPresetName(n, idx)) n = fallback.name;
               return {
                 name: n,
                 color: (typeof item.color === "string" && item.color.trim()) ? item.color.trim() : fallback.color
@@ -3481,7 +3670,7 @@
 
   function saveTeams() {
     try {
-      writeStorage("nohejbal_teams_24_v3", JSON.stringify(tournamentTeams));
+      writeStorage("nohejbal_teams_24_v4", JSON.stringify(tournamentTeams));
     } catch (e) {}
   }
 
@@ -3524,12 +3713,14 @@
         num.className = "tournament-num";
         num.textContent = String(idx + 1);
 
+        var def = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1), color: "#3b82f6" };
+
         var input = document.createElement("input");
         input.className = "tournament-name-input";
         input.type = "text";
         input.value = tournamentTeams[idx].name;
         input.onchange = function() {
-          tournamentTeams[idx].name = input.value.trim() || DEFAULT_TEAMS_24[idx].name;
+          tournamentTeams[idx].name = input.value.trim() || def.name;
           input.value = tournamentTeams[idx].name;
           saveTeams();
         };
@@ -4746,7 +4937,6 @@
         clientConns.push(conn);
         document.getElementById("connStatus").textContent = "Mobil připojen (" + clientConns.length + ")";
 
-        /* Jakmile se připojí mobil, PC automaticky opustí obrazovku s kódem a zobrazí tabuli ovládanou z mobilu */
         if (pcStage === "pairing") {
           hidePcPairingOverlay();
           closeStartupWizard();
@@ -4836,6 +5026,7 @@
 
   buildSideDotsColumns();
   loadSavedTeams();
+  initWizardTournamentRows();
   renderTournamentList();
   applyTeamColors(currentColor0, currentColor1);
 
