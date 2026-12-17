@@ -49,6 +49,13 @@
     --pad-minus-alpha: 10%;
     --pc-fs-mult: 1;
     --side-strip-w: 0px;
+
+    /* Barevné rozdělení sekcí menu */
+    --sec-rules: #3b82f6;
+    --sec-teams: #10b981;
+    --sec-net: #06b6d4;
+    --sec-ui: #a855f7;
+    --sec-ctrl: #f59e0b;
   }
 
   body.light-theme {
@@ -71,6 +78,12 @@
     --set-empty: #e2e8f0;
     --pad-tint-alpha: 20%;
     --pad-minus-alpha: 12%;
+
+    --sec-rules: #1d4ed8;
+    --sec-teams: #047857;
+    --sec-net: #0e7490;
+    --sec-ui: #7e22ce;
+    --sec-ctrl: #b45309;
   }
 
   * { box-sizing: border-box; }
@@ -289,11 +302,19 @@
   }
 
   details.menu-branch {
+    --branch-accent: var(--sec-rules);
     background: var(--bg);
     border: 1px solid var(--border);
+    border-left: 5px solid var(--branch-accent);
     border-radius: 10px;
     overflow: hidden;
   }
+
+  details.menu-branch[data-branch="rules"] { --branch-accent: var(--sec-rules); }
+  details.menu-branch[data-branch="teams"] { --branch-accent: var(--sec-teams); }
+  details.menu-branch[data-branch="net"]   { --branch-accent: var(--sec-net); }
+  details.menu-branch[data-branch="ui"]    { --branch-accent: var(--sec-ui); }
+  details.menu-branch[data-branch="ctrl"]  { --branch-accent: var(--sec-ctrl); }
 
   details.menu-branch > summary {
     list-style: none;
@@ -304,11 +325,21 @@
     text-transform: uppercase;
     letter-spacing: 0.8px;
     color: var(--text);
-    background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+    background: color-mix(in srgb, var(--branch-accent) 16%, var(--panel));
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     user-select: none;
+  }
+
+  details.menu-branch > summary::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--branch-accent);
+    flex-shrink: 0;
   }
 
   details.menu-branch > summary::-webkit-details-marker {
@@ -318,7 +349,8 @@
   details.menu-branch > summary::after {
     content: "▾";
     font-size: 12px;
-    color: var(--muted);
+    color: var(--branch-accent);
+    margin-left: auto;
     transition: transform 0.15s ease;
   }
 
@@ -332,6 +364,11 @@
     flex-direction: column;
     gap: 8px;
     border-top: 1px solid var(--border);
+  }
+
+  .branch-body .nav-link-accent {
+    border-color: color-mix(in srgb, var(--branch-accent) 65%, var(--border));
+    background: color-mix(in srgb, var(--branch-accent) 12%, var(--input-bg));
   }
 
   .side-group label {
@@ -477,6 +514,7 @@
   button.danger {
     border-color: #dc2626;
     color: #ef4444;
+    background: color-mix(in srgb, #dc2626 12%, var(--input-bg));
   }
   body.light-theme button.danger {
     background: #fee2e2;
@@ -549,7 +587,7 @@
 
   .code-badge {
     background: var(--badge-bg);
-    border: 2px solid var(--badge-border);
+    border: 2px solid var(--sec-net);
     color: var(--badge-text);
     padding: 4px 10px;
     border-radius: 6px;
@@ -622,8 +660,8 @@
     font-size: clamp(13px, 1.7vw, 19px);
     font-weight: 900;
     color: var(--text);
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--sec-teams) 16%, var(--panel));
+    border: 1px solid var(--sec-teams);
     border-radius: 8px;
     padding: 5px 11px;
     max-width: 100%;
@@ -664,9 +702,35 @@
     background: var(--panel);
   }
 
+  .q-tag-ctrl {
+    border-color: var(--sec-ctrl);
+    background: color-mix(in srgb, var(--sec-ctrl) 14%, var(--panel));
+  }
+
+  .q-tag-net {
+    border-color: var(--sec-net);
+    background: color-mix(in srgb, var(--sec-net) 14%, var(--panel));
+  }
+
+  .q-tag-teams {
+    border-color: var(--sec-teams);
+    background: color-mix(in srgb, var(--sec-teams) 14%, var(--panel));
+  }
+
+  .q-tag-ui {
+    border-color: var(--sec-ui);
+    background: color-mix(in srgb, var(--sec-ui) 14%, var(--panel));
+  }
+
+  .q-tag-rules {
+    border-color: var(--sec-rules);
+    background: color-mix(in srgb, var(--sec-rules) 14%, var(--panel));
+  }
+
   #quickTournamentLogBtn {
     display: none;
-    border-color: #38bdf8;
+    border-color: var(--sec-net);
+    background: color-mix(in srgb, var(--sec-net) 18%, var(--panel));
   }
 
   body.is-tournament-mode #quickTournamentLogBtn {
@@ -678,7 +742,8 @@
     padding: 6px 10px;
     font-size: 12px;
     font-weight: 900;
-    background: var(--panel);
+    background: color-mix(in srgb, var(--sec-ui) 12%, var(--panel));
+    border-color: var(--sec-ui);
   }
 
   .mobile-hidden-menu-bar {
@@ -689,8 +754,8 @@
     display: none;
     align-items: center;
     gap: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--sec-ui) 12%, var(--panel));
+    border: 1px solid var(--sec-ui);
     border-radius: 10px;
     padding: 6px 10px;
     font-size: 12px;
@@ -711,7 +776,7 @@
 
   .controller-launch-btn {
     border-color: #10b981;
-    background: color-mix(in srgb, #10b981 20%, var(--panel));
+    background: color-mix(in srgb, #10b981 22%, var(--panel));
   }
 
   #pcMenuBtn, #remoteReconnectBtn, #remoteSetupBtn {
@@ -1104,9 +1169,21 @@
     line-height: 1.35;
   }
 
+  .wizard-rules-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sec-rules);
+    border-radius: 12px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
   .wizard-team-box {
     background: var(--bg);
     border: 1px solid var(--border);
+    border-left: 4px solid var(--sec-teams);
     border-radius: 12px;
     padding: 10px;
     display: flex;
@@ -1192,7 +1269,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
   }
 
@@ -1537,6 +1614,7 @@
 
   @media (max-width: 520px) {
     .wizard-choice-grid,
+    .wizard-rules-box,
     .wizard-match-team-row,
     .wizard-tour-row {
       grid-template-columns: 1fr;
@@ -1943,7 +2021,8 @@
       padding: 9px 12px;
       font-size: 13px;
       font-weight: 900;
-      background: var(--panel);
+      background: color-mix(in srgb, var(--sec-rules) 15%, var(--panel));
+      border-color: var(--sec-rules);
     }
     .board { grid-template-columns: 1fr 1fr; gap: 8px; min-height: 200px; overflow: visible; }
     .active-time-center-box {
@@ -2027,7 +2106,7 @@
 </div>
 
 <aside class="sidebar hidden" id="sidebar">
-  <details class="menu-branch side-group" open>
+  <details class="menu-branch side-group" data-branch="rules" open>
     <summary>Pravidla hry</summary>
     <div class="branch-body">
       <label>Typ akce:
@@ -2060,7 +2139,7 @@
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="teams">
     <summary>Družstva a soupiska (až 24 týmů)</summary>
     <div class="branch-body">
       <div id="twoTeamsGroup" style="display:flex; flex-direction:column; gap:8px;">
@@ -2094,7 +2173,7 @@
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="net">
     <summary>Online propojení (Mobil ↔ PC)</summary>
     <div class="branch-body">
       <div class="row-inline" style="justify-content: space-between;">
@@ -2107,15 +2186,15 @@
           <button class="primary" id="connectBtn" type="button" onclick="connectToHost()">Připojit</button>
         </div>
       </label>
-      <button type="button" id="menuReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat připojení</button>
+      <button type="button" class="nav-link-accent" id="menuReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat připojení</button>
       <div id="connStatus" style="font-size:12px; color:var(--muted);"></div>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="ui">
     <summary>Vzhled, zvuk a displej</summary>
     <div class="branch-body">
-      <button type="button" id="wakeLockBtn" onclick="toggleWakeLockSetting()">💡 Držet displej zapnutý: Zapnuto</button>
+      <button type="button" class="nav-link-accent" id="wakeLockBtn" onclick="toggleWakeLockSetting()">💡 Držet displej zapnutý: Zapnuto</button>
       <label>Boční grafika skóre (režim hry):
         <select id="sideStripStyleSelect" onchange="changeSideStripStyle()">
           <option value="none">Bez rozšíření</option>
@@ -2138,17 +2217,17 @@
           <option value="stripes">Více vodorovných pruhů</option>
         </select>
       </label>
-      <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
-      <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
-      <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
+      <button type="button" class="nav-link-accent" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
+      <button type="button" class="nav-link-accent" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
+      <button type="button" class="nav-link-accent" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
       <button type="button" class="controller-launch-btn" id="sideNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="ctrl">
     <summary>Ovládání a akce</summary>
     <div class="branch-body">
-      <button type="button" onclick="openStartupWizard('mode')">🧭 Spustit přípravu hry</button>
+      <button type="button" class="nav-link-accent" onclick="openStartupWizard('mode')">🧭 Spustit přípravu hry</button>
       <label>Klávesové zkratky:
         <select id="keyMapSelect" onchange="updateKeyHints()">
           <option value="numpad">Numerická klávesnice (0–9, +, -, /, ,)</option>
@@ -2156,8 +2235,8 @@
           <option value="al">Klávesa A / Klávesa L</option>
         </select>
       </label>
-      <button type="button" onclick="sendOrRun('newMatch')">▶ Nové utkání (/)</button>
-      <button type="button" id="sideUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+      <button type="button" class="nav-link-accent" onclick="sendOrRun('newMatch')">▶ Nové utkání (/)</button>
+      <button type="button" class="nav-link-accent" id="sideUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
       <button type="button" class="danger" onclick="requestResetConfirm()">↺ Reset všeho</button>
     </div>
   </details>
@@ -2167,13 +2246,13 @@
   <div class="quick-bar collapsed-bar" id="topQuickBar">
     <div class="quick-left">
       <div class="quick-collapsible" id="quickCollapsible">
-        <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
-        <button type="button" class="quick-btn" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
-        <button type="button" class="quick-btn" id="remoteSetupBtn" onclick="openStartupWizard('mode')">🧭 Hra a týmy</button>
-        <button type="button" class="quick-btn" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
-        <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
-        <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
-        <button type="button" class="quick-btn" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
+        <button type="button" class="quick-btn q-tag-rules" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
+        <button type="button" class="quick-btn q-tag-rules" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
+        <button type="button" class="quick-btn q-tag-teams" id="remoteSetupBtn" onclick="openStartupWizard('mode')">🧭 Hra a týmy</button>
+        <button type="button" class="quick-btn q-tag-net" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
+        <button type="button" class="quick-btn q-tag-ctrl" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+        <button type="button" class="quick-btn q-tag-ctrl" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
+        <button type="button" class="quick-btn q-tag-ctrl" id="quickSwapBtn" onclick="sendOrRun('swap')">⇄ Otočit strany</button>
         <button type="button" class="quick-btn" id="quickTournamentLogBtn" onclick="openTournamentLogModal()">📋 Zápis turnaje</button>
         <select class="quick-select" id="topFontModeSelect" title="Nastavení velikosti písma" onchange="changeFontScaleMode(this.value)">
           <option value="1">🔤 Písmo 1: Výchozí</option>
@@ -2185,13 +2264,13 @@
           <option value="6">🔤 Písmo 6: Větší poměr 4 (celá obr. PC bez menu)</option>
         </select>
         <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
-        <button type="button" class="quick-btn" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
+        <button type="button" class="quick-btn q-tag-ctrl" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
         <div class="remote-banner" id="remoteBanner">
           <span id="remoteBannerText">📱 Ovládáte PC</span>
           <button type="button" onclick="disconnectRemote()">Odpojit</button>
         </div>
-        <button type="button" class="quick-btn" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
-        <button type="button" class="quick-btn" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
+        <button type="button" class="quick-btn q-tag-ui" id="quickThemeBtn" onclick="requestThemeToggle()">☀️ Světlý režim</button>
+        <button type="button" class="quick-btn q-tag-ui" id="pcFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka PC</button>
       </div>
       <button type="button" class="more-dots-btn" id="topBarDotsBtn" title="Zobrazit horní lištu" aria-label="Zobrazit horní lištu" onclick="toggleTopBarCollapsed()">⋯</button>
       <span class="tournament-header-title" id="tournamentHeaderTitle"></span>
@@ -2310,7 +2389,7 @@
     </div>
 
     <div id="wizardStepMode" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Vyberte styl hry:</div>
+      <div class="confirm-desc">Vyberte styl hry a nastavte pravidla:</div>
       <div class="wizard-choice-grid">
         <button type="button" class="wizard-choice-card" id="wizChoiceMatch" onclick="wizardSelectGameType('match')">
           <span class="wizard-choice-title">Zápas / Trénink</span>
@@ -2321,9 +2400,32 @@
           <span class="wizard-choice-desc">Tabulka od 3 do 24 družstev, zápis a turnajová historie.</span>
         </button>
       </div>
+
       <label class="next-match-field" id="wizTournamentNameWrap" style="display:none;">Název turnaje:
         <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="handleWizardTournamentNameInput(this.value)">
       </label>
+
+      <div class="wizard-rules-box" id="wizRulesBox">
+        <label class="next-match-field">Počítání:
+          <select id="wizModeSelect" onchange="handleWizardRuleChange()">
+            <option value="matches">1) Zápasy (na 2 vítězné sety)</option>
+            <option value="sets">2) Pouze sety (2 sety – 2:0 nebo 1:1)</option>
+          </select>
+        </label>
+        <label class="next-match-field">Set do:
+          <select id="wizRuleSelect" onchange="handleWizardRuleChange()">
+            <option value="10">10 bodů (bez rozdílu)</option>
+            <option value="11">11 bodů (o 2, max 15)</option>
+          </select>
+        </label>
+        <label class="next-match-field" id="wizThirdSetWrap">3. set od:
+          <select id="wizThirdSetSelect" onchange="handleWizardRuleChange()">
+            <option value="5">5 : 5 (zkrácený)</option>
+            <option value="0">0 : 0 (celý)</option>
+          </select>
+        </label>
+      </div>
+
       <div class="wizard-footer-actions">
         <button type="button" class="primary" onclick="showWizardStep('teams')">Pokračovat na družstva →</button>
       </div>
@@ -2359,13 +2461,13 @@
       </div>
 
       <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
+        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry a pravidla</button>
         <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Pokračovat na kód PC →</button>
       </div>
     </div>
 
     <div id="wizardStepConnectInput" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Zadejte 4místný kód zobrazený na úvodní obrazovce PC. Zadaná hra a týmy se po připojení rovnou přenesou do PC.</div>
+      <div class="confirm-desc">Zadejte 4místný kód zobrazený na úvodní obrazovce PC. Zadaná hra, pravidla a týmy se po připojení rovnou přenesou do PC.</div>
       <label class="next-match-field">Kód z úvodní obrazovky PC:
         <div class="row-inline">
           <input class="code-input" id="wizardCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234" style="flex:1; width:auto;">
@@ -2976,6 +3078,50 @@
     }
   }
 
+  function syncWizardRulesControls() {
+    var modeSel = document.getElementById("wizModeSelect");
+    var ruleSel = document.getElementById("wizRuleSelect");
+    var thirdSel = document.getElementById("wizThirdSetSelect");
+    var thirdWrap = document.getElementById("wizThirdSetWrap");
+    if (!modeSel || !ruleSel || !thirdSel) return;
+
+    var mainMode = document.getElementById("modeSelect").value;
+    var mainRule = document.getElementById("ruleSelect").value;
+    var mainThird = document.getElementById("thirdSetSelect").value;
+
+    modeSel.value = mainMode;
+    ruleSel.value = mainRule;
+    thirdSel.value = mainThird;
+    if (thirdWrap) {
+      thirdWrap.style.display = (mainMode === "matches") ? "flex" : "none";
+    }
+  }
+
+  function handleWizardRuleChange() {
+    mobileSetupDirty = true;
+    var modeSel = document.getElementById("wizModeSelect");
+    var ruleSel = document.getElementById("wizRuleSelect");
+    var thirdSel = document.getElementById("wizThirdSetSelect");
+    var thirdWrap = document.getElementById("wizThirdSetWrap");
+    if (!modeSel || !ruleSel || !thirdSel) return;
+
+    if (thirdWrap) {
+      thirdWrap.style.display = (modeSel.value === "matches") ? "flex" : "none";
+    }
+
+    document.getElementById("modeSelect").value = modeSel.value;
+    document.getElementById("ruleSelect").value = ruleSel.value;
+    document.getElementById("thirdSetSelect").value = thirdSel.value;
+
+    if (!isRemoteController) {
+      executeAction("settings", {
+        mode: modeSel.value,
+        rule: ruleSel.value,
+        third: thirdSel.value
+      });
+    }
+  }
+
   function syncTournamentHeaderDisplay() {
     var isTour = (gameMode === "tournament");
     document.body.classList.toggle("is-tournament-mode", isTour);
@@ -3191,6 +3337,7 @@
     wizMatchColor1 = currentColor1;
     initWizardTournamentRows();
     syncWizardModeButtons();
+    syncWizardRulesControls();
     showWizardStep(initialStep || "mode");
     backdrop.classList.add("visible");
   }
@@ -3224,8 +3371,8 @@
       var stEl = document.getElementById("wizardConnectStatus");
       if (stEl) {
         stEl.textContent = isRemoteController
-          ? ("Připojeno k PC (" + connectedTargetCode + "). Týmy a hra jsou připraveny k přenosu.")
-          : "Po zadání 4místného kódu z PC se navolí týmy a nastavení rovnou přenesou na PC.";
+          ? ("Připojeno k PC (" + connectedTargetCode + "). Hra, pravidla a týmy jsou připraveny k přenosu.")
+          : "Po zadání 4místného kódu z PC se navolená hra, pravidla a týmy rovnou přenesou na PC.";
       }
       sCode.style.display = "flex";
       setTimeout(function() {
@@ -3251,9 +3398,10 @@
       }
       sTeams.style.display = "flex";
     } else {
-      badge.textContent = "Krok 1 – Styl hry";
-      title.textContent = "Vyberte styl hry";
+      badge.textContent = "Krok 1 – Styl hry a pravidla";
+      title.textContent = "Vyberte typ hry a pravidla";
       syncWizardModeButtons();
+      syncWizardRulesControls();
       sMode.style.display = "flex";
     }
   }
@@ -3282,7 +3430,7 @@
 
     mobileSetupDirty = true;
     pendingConnectAfterSetup = true;
-    document.getElementById("wizardConnectStatus").textContent = "Připojuji k PC (" + code + ") a odesílám nastavené týmy...";
+    document.getElementById("wizardConnectStatus").textContent = "Připojuji k PC (" + code + ") a odesílám nastavení...";
 
     if (isRemoteController && hostConn && hostConn.open && connectedTargetCode === code) {
       pushSetupToHost();
@@ -3299,6 +3447,7 @@
     mobileSetupDirty = true;
     executeAction("setGameMode", type);
     syncWizardModeButtons();
+    syncWizardRulesControls();
     showWizardStep("teams");
   }
 
@@ -3316,6 +3465,13 @@
   }
 
   function applyWizardTeamsAndStart() {
+    var wMode = document.getElementById("wizModeSelect");
+    var wRule = document.getElementById("wizRuleSelect");
+    var wThird = document.getElementById("wizThirdSetSelect");
+    if (wMode) document.getElementById("modeSelect").value = wMode.value;
+    if (wRule) document.getElementById("ruleSelect").value = wRule.value;
+    if (wThird) document.getElementById("thirdSetSelect").value = wThird.value;
+
     if (gameMode === "tournament") {
       var tNameInp = document.getElementById("wizTournamentNameInput");
       if (tNameInp) applyTournamentName(tNameInp.value);
