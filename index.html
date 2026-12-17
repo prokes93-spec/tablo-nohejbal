@@ -714,12 +714,13 @@
     background: color-mix(in srgb, #10b981 20%, var(--panel));
   }
 
-  #pcMenuBtn, #remoteReconnectBtn {
+  #pcMenuBtn, #remoteReconnectBtn, #remoteSetupBtn {
     display: none;
   }
 
   body.remote-mode #pcMenuBtn,
-  body.remote-mode #remoteReconnectBtn {
+  body.remote-mode #remoteReconnectBtn,
+  body.remote-mode #remoteSetupBtn {
     display: inline-block;
   }
 
@@ -2168,6 +2169,7 @@
       <div class="quick-collapsible" id="quickCollapsible">
         <button type="button" class="quick-btn" id="toggleMenuBtn" onclick="toggleLocalSidebar()">☰ Menu</button>
         <button type="button" class="quick-btn" id="pcMenuBtn" onclick="requestPcSidebarToggle()">☰ Menu PC</button>
+        <button type="button" class="quick-btn" id="remoteSetupBtn" onclick="openStartupWizard('mode')">🧭 Hra a týmy</button>
         <button type="button" class="quick-btn" id="remoteReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat spojení</button>
         <button type="button" class="quick-btn" id="quickUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
         <button type="button" class="quick-btn" id="quickResetTimeBtn" onclick="sendOrRun('resetTime')">⏱ Reset TIME</button>
@@ -2333,7 +2335,7 @@
         </button>
       </div>
       <label class="next-match-field" id="wizTournamentNameWrap" style="display:none;">Název turnaje:
-        <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="changeTournamentName(this.value)">
+        <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="handleWizardTournamentNameInput(this.value)">
       </label>
       <div class="wizard-footer-actions">
         <button type="button" id="wizConnectShortcutBtn" onclick="showWizardStep('connect-input')">📱 Připojit k PC (kód)</button>
@@ -2345,7 +2347,7 @@
       <div id="wizMatchTeamsBox" class="wizard-team-box">
         <div class="wizard-match-team-row">
           <label class="next-match-field">1. družstvo (vlevo):
-            <input class="side-text" id="wizName0" type="text" placeholder="DOMÁCÍ">
+            <input class="side-text" id="wizName0" type="text" placeholder="DOMÁCÍ" oninput="mobileSetupDirty = true;">
           </label>
           <label class="next-match-field">Barva:
             <button type="button" class="color-picker-btn" id="wizMatchColor0Btn" onclick="toggleColorPopover(event, 'wizMatch0')"></button>
@@ -2353,7 +2355,7 @@
         </div>
         <div class="wizard-match-team-row">
           <label class="next-match-field">2. družstvo (vpravo):
-            <input class="side-text" id="wizName1" type="text" placeholder="HOSTÉ">
+            <input class="side-text" id="wizName1" type="text" placeholder="HOSTÉ" oninput="mobileSetupDirty = true;">
           </label>
           <label class="next-match-field">Barva:
             <button type="button" class="color-picker-btn" id="wizMatchColor1Btn" onclick="toggleColorPopover(event, 'wizMatch1')"></button>
@@ -2671,6 +2673,7 @@
   var wizMatchColor0 = "#3b82f6";
   var wizMatchColor1 = "#ef4444";
   var wizTournamentRows = [];
+  var mobileSetupDirty = false;
 
   var gameMode = "match";
   var tournamentName = "";
@@ -2696,9 +2699,6 @@
   var matchHistoryItems = [];
   var pcFullscreenActive = false;
 
-  /* Stavový automat úvodního toku:
-     PC: "landing" -> 1. klik: "pairing" (celá obr. + kód) -> připojení mobilu: "active" | další klik: "wizard" -> "active"
-     Mobil: "landing" -> 1. klik: "wizard" (styl hry -> družstva) -> "active" */
   var pcStage = "landing";
   var undoStack = [];
   var canUndoRemote = false;
@@ -2717,6 +2717,72 @@
   var isRemoteController = false;
   var connectedTargetCode = "";
   var roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+  function cloneTournamentTeamsList(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.slice(0, MAX_TOURNAMENT_TEAMS).map(function(t, idx) {
+      var def = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1), color: "#3b82f6" };
+      return {
+        name: (t && typeof t.name === "string" && t.name.trim()) ? t.name.trim() : def.name,
+        color: (t && typeof t.color === "string" && t.color.trim()) ? t.color.trim() : def.color
+      };
+    });
+  }
+
+  function buildSetupPayload() {
+    return {
+      gameMode: gameMode,
+      tournamentName: tournamentName,
+      mode: document.getElementById("modeSelect").value,
+      rule: document.getElementById("ruleSelect").value,
+      third: document.getElementById("thirdSetSelect").value,
+      name0: document.getElementById("name0").value || "DOMÁCÍ",
+      name1: document.getElementById("name1").value || "HOSTÉ",
+      c0: currentColor0,
+      c1: currentColor1,
+      tournamentTeams: cloneTournamentTeamsList(tournamentTeams)
+    };
+  }
+
+  function pushSetupToHost() {
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "syncSetup", val: buildSetupPayload() });
+    }
+  }
+
+  function applySetupPayload(payload, fromRemote) {
+    if (!payload) return;
+    gameMode = (payload.gameMode === "tournament") ? "tournament" : "match";
+    document.getElementById("gameModeSelect").value = gameMode;
+    if (typeof payload.tournamentName === "string") {
+      applyTournamentName(payload.tournamentName);
+    }
+    if (payload.mode) document.getElementById("modeSelect").value = payload.mode;
+    if (payload.rule) document.getElementById("ruleSelect").value = payload.rule;
+    if (payload.third) document.getElementById("thirdSetSelect").value = payload.third;
+
+    if (Array.isArray(payload.tournamentTeams) && payload.tournamentTeams.length >= 2) {
+      tournamentTeams = cloneTournamentTeamsList(payload.tournamentTeams);
+      saveTeams();
+      renderTournamentList();
+      initWizardTournamentRows();
+    }
+
+    var n0 = (typeof payload.name0 === "string" && payload.name0.trim()) ? payload.name0.trim() : "DOMÁCÍ";
+    var n1 = (typeof payload.name1 === "string" && payload.name1.trim()) ? payload.name1.trim() : "HOSTÉ";
+    document.getElementById("name0").value = n0;
+    document.getElementById("name1").value = n1;
+    document.getElementById("sideName0").value = n0;
+    document.getElementById("sideName1").value = n1;
+    applyTeamColors(payload.c0 || currentColor0, payload.c1 || currentColor1);
+
+    startFreshMatchNoStats();
+    syncTournamentHeaderDisplay();
+    render();
+    if (!fromRemote) {
+      broadcastState();
+    }
+  }
 
   function buildSideDotsColumns() {
     var containers = [
@@ -2890,7 +2956,16 @@
     syncTournamentHeaderDisplay();
   }
 
+  function handleWizardTournamentNameInput(val) {
+    mobileSetupDirty = true;
+    applyTournamentName(val);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "setTournamentName", val: tournamentName });
+    }
+  }
+
   function changeTournamentName(val) {
+    if (isRemoteController) mobileSetupDirty = true;
     applyTournamentName(val);
     if (isRemoteController && hostConn && hostConn.open) {
       hostConn.send({ cmd: "setTournamentName", val: tournamentName });
@@ -3016,6 +3091,7 @@
 
   function addWizardTournamentTeamRow() {
     if (wizTournamentRows.length >= MAX_TOURNAMENT_TEAMS) return;
+    if (isRemoteController) mobileSetupDirty = true;
     var nextIdx = wizTournamentRows.length;
     var def = DEFAULT_TEAMS_24[nextIdx] || { name: "Tým " + (nextIdx + 1), color: "#3b82f6" };
     wizTournamentRows.push({
@@ -3054,6 +3130,7 @@
         inp.value = wizTournamentRows[idx].name;
         inp.placeholder = "Název družstva " + (idx + 1);
         inp.oninput = function() {
+          if (isRemoteController) mobileSetupDirty = true;
           wizTournamentRows[idx].name = inp.value;
         };
         inp.onchange = function() {
@@ -3204,12 +3281,12 @@
   }
 
   function wizardSelectGameType(type) {
+    if (isRemoteController) mobileSetupDirty = true;
     executeAction("setGameMode", type);
     syncWizardModeButtons();
     showWizardStep("teams");
   }
 
-  /* Čistý start utkání po průvodci – nic nezapisuje do historie/statistik */
   function startFreshMatchNoStats() {
     p0 = 0; p1 = 0; s0 = 0; s1 = 0;
     locked = false;
@@ -3262,17 +3339,14 @@
     }
 
     startFreshMatchNoStats();
-
-    sendOrRun("names", {
-      n0: document.getElementById("name0").value,
-      n1: document.getElementById("name1").value
-    });
-    sendOrRun("colors", {
-      c0: currentColor0,
-      c1: currentColor1
-    });
+    mobileSetupDirty = false;
     render();
-    broadcastState();
+
+    if (isRemoteController && hostConn && hostConn.open) {
+      pushSetupToHost();
+    } else {
+      broadcastState();
+    }
     finishStartupWizard();
   }
 
@@ -3558,12 +3632,15 @@
       applyTeamColors(currentColor0, hex);
       sendOrRun("colors", { c0: currentColor0, c1: currentColor1 });
     } else if (target === "wizMatch0") {
+      if (isRemoteController) mobileSetupDirty = true;
       wizMatchColor0 = hex;
       renderWizardMatchColors();
     } else if (target === "wizMatch1") {
+      if (isRemoteController) mobileSetupDirty = true;
       wizMatchColor1 = hex;
       renderWizardMatchColors();
     } else if (target && target.indexOf("wizTour:") === 0) {
+      if (isRemoteController) mobileSetupDirty = true;
       var wIdx = parseInt(target.split(":")[1], 10);
       if (!isNaN(wIdx) && wizTournamentRows[wIdx]) {
         wizTournamentRows[wIdx].color = hex;
@@ -3575,6 +3652,7 @@
         tournamentTeams[idx].color = hex;
         saveTeams();
         renderTournamentList();
+        if (isRemoteController) pushSetupToHost();
       }
     }
   }
@@ -3723,6 +3801,7 @@
           tournamentTeams[idx].name = input.value.trim() || def.name;
           input.value = tournamentTeams[idx].name;
           saveTeams();
+          if (isRemoteController) pushSetupToHost();
         };
 
         var colorBtn = document.createElement("button");
@@ -4366,10 +4445,12 @@
   }
 
   function changeGameMode() {
+    if (isRemoteController) mobileSetupDirty = true;
     sendOrRun("setGameMode", document.getElementById("gameModeSelect").value);
   }
 
   function changeSettings() {
+    if (isRemoteController) mobileSetupDirty = true;
     sendOrRun("settings", {
       mode: document.getElementById("modeSelect").value,
       rule: document.getElementById("ruleSelect").value,
@@ -4396,6 +4477,10 @@
   }
 
   function executeAction(cmd, val) {
+    if (cmd === "syncSetup" && val) {
+      applySetupPayload(val, false);
+      return;
+    }
     if (cmd === "theme") { applyTheme(Boolean(val)); broadcastState(); return; }
     else if (cmd === "fontScaleMode") { applyFontScaleMode(val); broadcastState(); return; }
     else if (cmd === "sideStripStyle") { applySideStripStyle(val); broadcastState(); return; }
@@ -4844,6 +4929,7 @@
       type: "state",
       gameMode: gameMode,
       tournamentName: tournamentName,
+      tournamentTeams: cloneTournamentTeamsList(tournamentTeams),
       p0: p0, p1: p1, s0: s0, s1: s1, m0: m0, m1: m1,
       serve: serve, locked: locked, isMatchEnd: isMatchEnd,
       canUndo: undoStack.length > 0,
@@ -4874,6 +4960,11 @@
   function importState(st) {
     if (st.gameMode) gameMode = st.gameMode;
     if (typeof st.tournamentName === "string") applyTournamentName(st.tournamentName);
+    if (Array.isArray(st.tournamentTeams) && st.tournamentTeams.length >= 2) {
+      tournamentTeams = cloneTournamentTeamsList(st.tournamentTeams);
+      saveTeams();
+      renderTournamentList();
+    }
     p0 = st.p0; p1 = st.p1; s0 = st.s0; s1 = st.s1; m0 = st.m0; m1 = st.m1;
     serve = st.serve; locked = st.locked;
     isMatchEnd = Boolean(st.isMatchEnd);
@@ -5004,9 +5095,19 @@
       document.getElementById("connectBtn").textContent = "Připojeno";
       document.getElementById("remoteBannerText").textContent = "📱 Ovládáte PC (" + target + ")";
       toggleLocalSidebar(true);
+
+      if (mobileSetupDirty) {
+        pushSetupToHost();
+        mobileSetupDirty = false;
+      } else {
+        openStartupWizard("mode");
+      }
     });
     hostConn.on("data", function(stateData) {
-      if (stateData && stateData.type === "state") importState(stateData);
+      if (stateData && stateData.type === "state") {
+        if (mobileSetupDirty) return;
+        importState(stateData);
+      }
     });
     hostConn.on("close", function() {
       setRemoteModeUI(false);
@@ -5017,6 +5118,7 @@
 
   function disconnectRemote() {
     connectedTargetCode = "";
+    mobileSetupDirty = false;
     setRemoteModeUI(false);
     if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
     document.getElementById("connectBtn").textContent = "Připojit";
