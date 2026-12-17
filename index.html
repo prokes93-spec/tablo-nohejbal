@@ -2309,19 +2309,6 @@
       <button type="button" class="modal-close" onclick="finishStartupWizard()">Zavřít</button>
     </div>
 
-    <div id="wizardStepConnectInput" style="display:none; flex-direction:column; gap:10px;">
-      <label class="next-match-field">Zadejte 4místný kód cílového PC:
-        <div class="row-inline">
-          <input class="code-input" id="wizardCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234" style="flex:1; width:auto;">
-          <button type="button" class="primary" style="width:auto;" onclick="wizardConnectNow()">Připojit</button>
-        </div>
-      </label>
-      <div id="wizardConnectStatus" style="font-size:12px; color:var(--muted);"></div>
-      <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
-      </div>
-    </div>
-
     <div id="wizardStepMode" style="display:none; flex-direction:column; gap:10px;">
       <div class="confirm-desc">Vyberte styl hry:</div>
       <div class="wizard-choice-grid">
@@ -2338,7 +2325,6 @@
         <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="handleWizardTournamentNameInput(this.value)">
       </label>
       <div class="wizard-footer-actions">
-        <button type="button" id="wizConnectShortcutBtn" onclick="showWizardStep('connect-input')">📱 Připojit k PC (kód)</button>
         <button type="button" class="primary" onclick="showWizardStep('teams')">Pokračovat na družstva →</button>
       </div>
     </div>
@@ -2374,7 +2360,22 @@
 
       <div class="wizard-footer-actions">
         <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
-        <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Zahájit zápas</button>
+        <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Pokračovat na kód PC →</button>
+      </div>
+    </div>
+
+    <div id="wizardStepConnectInput" style="display:none; flex-direction:column; gap:10px;">
+      <div class="confirm-desc">Zadejte 4místný kód zobrazený na úvodní obrazovce PC. Zadaná hra a týmy se po připojení rovnou přenesou do PC.</div>
+      <label class="next-match-field">Kód z úvodní obrazovky PC:
+        <div class="row-inline">
+          <input class="code-input" id="wizardCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234" style="flex:1; width:auto;">
+          <button type="button" class="primary" style="width:auto;" onclick="wizardConnectNow()">Připojit a přenést</button>
+        </div>
+      </label>
+      <div id="wizardConnectStatus" style="font-size:12px; color:var(--muted);"></div>
+      <div class="wizard-footer-actions">
+        <button type="button" onclick="showWizardStep('teams')">← Zpět na družstva</button>
+        <button type="button" onclick="finishStartupWizard()">Použít jen v tomto zařízení</button>
       </div>
     </div>
   </div>
@@ -2674,6 +2675,7 @@
   var wizMatchColor1 = "#ef4444";
   var wizTournamentRows = [];
   var mobileSetupDirty = false;
+  var pendingConnectAfterSetup = false;
 
   var gameMode = "match";
   var tournamentName = "";
@@ -3091,7 +3093,7 @@
 
   function addWizardTournamentTeamRow() {
     if (wizTournamentRows.length >= MAX_TOURNAMENT_TEAMS) return;
-    if (isRemoteController) mobileSetupDirty = true;
+    mobileSetupDirty = true;
     var nextIdx = wizTournamentRows.length;
     var def = DEFAULT_TEAMS_24[nextIdx] || { name: "Tým " + (nextIdx + 1), color: "#3b82f6" };
     wizTournamentRows.push({
@@ -3130,7 +3132,7 @@
         inp.value = wizTournamentRows[idx].name;
         inp.placeholder = "Název družstva " + (idx + 1);
         inp.oninput = function() {
-          if (isRemoteController) mobileSetupDirty = true;
+          mobileSetupDirty = true;
           wizTournamentRows[idx].name = inp.value;
         };
         inp.onchange = function() {
@@ -3200,6 +3202,7 @@
   }
 
   function finishStartupWizard() {
+    pendingConnectAfterSetup = false;
     closeStartupWizard();
     pcStage = "active";
   }
@@ -3215,14 +3218,15 @@
     sMode.style.display = "none";
     sTeams.style.display = "none";
 
-    var connectBtn = document.getElementById("wizConnectShortcutBtn");
-    if (connectBtn) {
-      connectBtn.style.display = isDesktopDevice() ? "none" : "inline-block";
-    }
-
     if (stepName === "connect-input") {
-      badge.textContent = "Připojení k PC";
-      title.textContent = "Zadejte kód pro připojení";
+      badge.textContent = "Krok 3 – Kód z PC";
+      title.textContent = "Zadejte kód z obrazovky PC";
+      var stEl = document.getElementById("wizardConnectStatus");
+      if (stEl) {
+        stEl.textContent = isRemoteController
+          ? ("Připojeno k PC (" + connectedTargetCode + "). Týmy a hra jsou připraveny k přenosu.")
+          : "Po zadání 4místného kódu z PC se navolí týmy a nastavení rovnou přenesou na PC.";
+      }
       sCode.style.display = "flex";
       setTimeout(function() {
         var inp = document.getElementById("wizardCodeInput");
@@ -3271,17 +3275,28 @@
     var code = (inp ? inp.value : "").trim();
     var targetInp = document.getElementById("targetCodeInput");
     if (targetInp) targetInp.value = code;
-    if (code.length === 4) {
-      document.getElementById("wizardConnectStatus").textContent = "Připojuji k " + code + "...";
-      connectToHost(code);
-      finishStartupWizard();
-    } else {
-      document.getElementById("wizardConnectStatus").textContent = "Zadejte prosím 4místný kód.";
+    if (code.length !== 4) {
+      document.getElementById("wizardConnectStatus").textContent = "Zadejte prosím 4místný kód z PC.";
+      return;
     }
+
+    mobileSetupDirty = true;
+    pendingConnectAfterSetup = true;
+    document.getElementById("wizardConnectStatus").textContent = "Připojuji k PC (" + code + ") a odesílám nastavené týmy...";
+
+    if (isRemoteController && hostConn && hostConn.open && connectedTargetCode === code) {
+      pushSetupToHost();
+      mobileSetupDirty = false;
+      pendingConnectAfterSetup = false;
+      finishStartupWizard();
+      return;
+    }
+
+    connectToHost(code);
   }
 
   function wizardSelectGameType(type) {
-    if (isRemoteController) mobileSetupDirty = true;
+    mobileSetupDirty = true;
     executeAction("setGameMode", type);
     syncWizardModeButtons();
     showWizardStep("teams");
@@ -3339,14 +3354,25 @@
     }
 
     startFreshMatchNoStats();
-    mobileSetupDirty = false;
     render();
 
     if (isRemoteController && hostConn && hostConn.open) {
       pushSetupToHost();
-    } else {
-      broadcastState();
+      mobileSetupDirty = false;
+      pendingConnectAfterSetup = false;
+      finishStartupWizard();
+      return;
     }
+
+    if (!isDesktopDevice()) {
+      mobileSetupDirty = true;
+      pendingConnectAfterSetup = true;
+      showWizardStep("connect-input");
+      return;
+    }
+
+    mobileSetupDirty = false;
+    broadcastState();
     finishStartupWizard();
   }
 
@@ -3632,15 +3658,15 @@
       applyTeamColors(currentColor0, hex);
       sendOrRun("colors", { c0: currentColor0, c1: currentColor1 });
     } else if (target === "wizMatch0") {
-      if (isRemoteController) mobileSetupDirty = true;
+      mobileSetupDirty = true;
       wizMatchColor0 = hex;
       renderWizardMatchColors();
     } else if (target === "wizMatch1") {
-      if (isRemoteController) mobileSetupDirty = true;
+      mobileSetupDirty = true;
       wizMatchColor1 = hex;
       renderWizardMatchColors();
     } else if (target && target.indexOf("wizTour:") === 0) {
-      if (isRemoteController) mobileSetupDirty = true;
+      mobileSetupDirty = true;
       var wIdx = parseInt(target.split(":")[1], 10);
       if (!isNaN(wIdx) && wizTournamentRows[wIdx]) {
         wizTournamentRows[wIdx].color = hex;
@@ -5047,7 +5073,10 @@
         document.getElementById("netDot").className = "status-dot";
       });
       peer.on("error", function(err) {
-        document.getElementById("connStatus").textContent = "Chyba spojení: " + (err.type || "zkontrolujte kód");
+        var msg = "Chyba spojení: " + (err.type || "zkontrolujte kód");
+        document.getElementById("connStatus").textContent = msg;
+        var wSt = document.getElementById("wizardConnectStatus");
+        if (wSt && pendingConnectAfterSetup) wSt.textContent = msg;
       });
     } catch (e) {
       updateRoomCodeDisplays("OFFLINE");
@@ -5096,16 +5125,18 @@
       document.getElementById("remoteBannerText").textContent = "📱 Ovládáte PC (" + target + ")";
       toggleLocalSidebar(true);
 
-      if (mobileSetupDirty) {
+      if (mobileSetupDirty || pendingConnectAfterSetup) {
         pushSetupToHost();
         mobileSetupDirty = false;
+        pendingConnectAfterSetup = false;
+        finishStartupWizard();
       } else {
         openStartupWizard("mode");
       }
     });
     hostConn.on("data", function(stateData) {
       if (stateData && stateData.type === "state") {
-        if (mobileSetupDirty) return;
+        if (mobileSetupDirty || pendingConnectAfterSetup) return;
         importState(stateData);
       }
     });
@@ -5119,6 +5150,7 @@
   function disconnectRemote() {
     connectedTargetCode = "";
     mobileSetupDirty = false;
+    pendingConnectAfterSetup = false;
     setRemoteModeUI(false);
     if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
     document.getElementById("connectBtn").textContent = "Připojit";
