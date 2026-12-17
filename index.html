@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pravidla — Kompletní první kroky</title>
+  <title>Mobil — Nastavení při začátku a barevné menu</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -12,10 +12,14 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --ok: #16a34a;
-      --ok-soft: rgba(22, 163, 74, 0.14);
+
+      /* Barvy odkazů v menu a větví */
+      --m-start: #2563eb;    /* Modrá — Pravidla / Start */
+      --m-title: #0891b2;    /* Tyrkysová — Název / Turnaj-Zápas */
+      --m-sets: #06b6d4;     /* Azurová — Počítání / Set / 3. set */
+      --m-match: #16a34a;    /* Zelená — Zápas / Skóre */
+      --m-tourney: #d97706;  /* Oranžová — Turnaj / Přehled */
+      --m-tools: #9333ea;    /* Fialová — Nástroje / Zvuky */
     }
 
     * {
@@ -25,24 +29,71 @@
 
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.4;
     }
 
-    .wrap {
-      max-width: 480px;
+    .app-wrap {
+      max-width: 520px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    /* Barevně rozdělené menu odkazů pro rychlý přehled */
+    .menu-nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .menu-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-left-width: 5px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .menu-link.active {
+      outline: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .link-start   { border-left-color: var(--m-start);   background: rgba(37, 99, 235, 0.12);  color: #bfdbfe; }
+    .link-title   { border-left-color: var(--m-title);   background: rgba(8, 145, 178, 0.12);  color: #a5f3fc; }
+    .link-sets    { border-left-color: var(--m-sets);    background: rgba(6, 182, 212, 0.12);  color: #cffafe; }
+    .link-match   { border-left-color: var(--m-match);   background: rgba(22, 163, 74, 0.12);  color: #bbf7d0; }
+    .link-tourney { border-left-color: var(--m-tourney); background: rgba(217, 119, 6, 0.12);  color: #fde68a; }
+    .link-tools   { border-left-color: var(--m-tools);   background: rgba(147, 51, 234, 0.12); color: #e9d5ff; }
+
+    .link-tag {
+      font-size: 10px;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    /* Karta nastavení při začátku */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-left: 5px solid var(--m-start);
       border-radius: 12px;
       padding: 14px;
     }
@@ -61,14 +112,14 @@
       font-weight: 700;
     }
 
-    .step-badge {
+    .badge-start {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.22);
       color: #93c5fd;
-      border: 1px solid rgba(96, 165, 250, 0.4);
+      border: 1px solid rgba(96, 165, 250, 0.45);
     }
 
     .field {
@@ -78,6 +129,34 @@
     .field:last-child {
       margin-bottom: 0;
     }
+
+    .sub-block {
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-bottom: 12px;
+    }
+
+    .sub-block--mode {
+      border-left: 4px solid var(--m-title);
+    }
+
+    .sub-block--sets {
+      border-left: 4px solid var(--m-sets);
+    }
+
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sub-title--mode { color: #67e8f9; }
+    .sub-title--sets { color: #a5f3fc; }
 
     label {
       display: block;
@@ -93,7 +172,8 @@
     }
 
     select,
-    input[type="text"] {
+    input[type="text"],
+    input[type="number"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -103,13 +183,7 @@
       font-size: 15px;
     }
 
-    select:focus,
-    input[type="text"]:focus {
-      outline: 2px solid #60a5fa;
-      outline-offset: 1px;
-    }
-
-    .sets-choice {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -121,14 +195,20 @@
       border: 1px solid #475569;
       background: var(--card-2);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .choice-btn.active {
-      background: var(--accent);
+      background: var(--m-start);
       border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .choice-btn.mode-active {
+      background: var(--m-title);
+      border-color: #67e8f9;
       color: #fff;
     }
 
@@ -172,10 +252,6 @@
       cursor: pointer;
     }
 
-    .step-btn:active {
-      transform: scale(0.96);
-    }
-
     .score-val {
       font-size: 20px;
       font-weight: 800;
@@ -188,8 +264,27 @@
       color: var(--muted);
     }
 
+    .third-set-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    .third-set-box.hidden {
+      display: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
     .summary {
-      background: rgba(37, 99, 235, 0.14);
+      background: rgba(37, 99, 235, 0.12);
       border: 1px solid rgba(96, 165, 250, 0.35);
       border-radius: 10px;
       padding: 11px 12px;
@@ -211,15 +306,11 @@
       padding: 11px 14px;
       border-radius: 9px;
       border: 0;
-      background: var(--accent);
+      background: var(--m-start);
       color: #fff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
     }
 
     .btn-secondary {
@@ -235,7 +326,7 @@
 
     .status-banner {
       display: none;
-      background: var(--ok-soft);
+      background: rgba(22, 163, 74, 0.16);
       border: 1px solid rgba(74, 222, 128, 0.45);
       color: #bbf7d0;
       border-radius: 10px;
@@ -260,25 +351,59 @@
       cursor: pointer;
       padding: 0;
     }
+
+    .section-anchor {
+      scroll-margin-top: 12px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app-wrap">
+
+    <!-- Barevně rozdělené menu odkazů pro přehled -->
+    <nav id="topMenu" class="menu-nav" aria-label="Barevné menu odkazů">
+      <a href="#secStart" class="menu-link link-start active" onclick="setActiveLink(this)">
+        <span>1. Začátek / Pravidla</span>
+        <span class="link-tag">Modrá</span>
+      </a>
+      <a href="#secModeName" class="menu-link link-title" onclick="setActiveLink(this)">
+        <span>2. Turnaj-Zápas / Název</span>
+        <span class="link-tag">Tyrkys</span>
+      </a>
+      <a href="#secSets" class="menu-link link-sets" onclick="setActiveLink(this)">
+        <span>3. Počítání / Set / 3. set</span>
+        <span class="link-tag">Azurová</span>
+      </a>
+      <a href="#secMatch" class="menu-link link-match" onclick="setActiveLink(this)">
+        <span>4. Zápas / Skóre</span>
+        <span class="link-tag">Zelená</span>
+      </a>
+      <a href="#secTourney" class="menu-link link-tourney" onclick="setActiveLink(this)">
+        <span>5. Turnaj / Přehled</span>
+        <span class="link-tag">Oranžová</span>
+      </a>
+      <a href="#secTools" class="menu-link link-tools" onclick="setActiveLink(this)">
+        <span>6. Nástroje / Zvuky</span>
+        <span class="link-tag">Fialová</span>
+      </a>
+    </nav>
 
     <div id="confirmedBanner" class="status-banner" role="status">
-      <span id="confirmedText">Pravidla potvrzena.</span>
-      <button type="button" class="edit-link" onclick="editRules()">Upravit</button>
+      <span id="confirmedText">Nastavení při začátku potvrzeno.</span>
+      <button type="button" class="edit-link" onclick="editStartSettings()">Upravit</button>
     </div>
 
-    <section id="rulesCard" class="card">
+    <!-- Hlavní karta nastavení při začátku -->
+    <section id="secStart" class="card section-anchor">
       <div class="card-header">
-        <h1 class="card-title">Pravidla</h1>
-        <span class="step-badge">První kroky</span>
+        <h1 class="card-title">Nastavení při začátku</h1>
+        <span class="badge-start">Start • Pravidla</span>
       </div>
 
+      <!-- Typ hry a pravidla -->
       <div class="field">
         <label for="typHry">Typ hry</label>
-        <select id="typHry" onchange="renderRules()">
+        <select id="typHry" onchange="renderStartSettings()">
           <option value="Jednotlivci">Jednotlivci</option>
           <option value="Dvojice">Dvojice</option>
           <option value="Trojice">Trojice</option>
@@ -286,141 +411,304 @@
       </div>
 
       <div class="field">
-        <label for="nazev">Název <span class="hint">(případně)</span></label>
-        <input
-          id="nazev"
-          type="text"
-          placeholder="např. Název turnaje nebo zápasu"
-          oninput="renderRules()"
-        />
+        <label for="pravidlaRezim">Pravidla</label>
+        <select id="pravidlaRezim" onchange="renderStartSettings()">
+          <option value="Standardní (do 11 bodů, rozdíl 2)">Standardní (do 11 bodů, rozdíl 2)</option>
+          <option value="Do 15 bodů (rozdíl 2)">Do 15 bodů (rozdíl 2)</option>
+          <option value="Vlastní pravidla">Vlastní pravidla</option>
+        </select>
       </div>
 
-      <div class="field">
-        <label>Počet setů</label>
-        <div class="sets-choice">
-          <button type="button" id="btn2" class="choice-btn active" onclick="setPoctSetu(2)">Na 2 sety</button>
-          <button type="button" id="btn3" class="choice-btn" onclick="setPoctSetu(3)">Na 3 sety</button>
+      <!-- Turnaj / Zápas + Název -->
+      <div id="secModeName" class="sub-block sub-block--mode section-anchor">
+        <div class="sub-title sub-title--mode">
+          <span>Turnaj / Zápas &amp; Název</span>
+          <span>Tyrkysová větev</span>
+        </div>
+
+        <div class="field">
+          <label>Režim akce</label>
+          <div class="grid-2">
+            <button type="button" id="btnModeTurnaj" class="choice-btn mode-active" onclick="setActionMode('Turnaj')">Turnaj</button>
+            <button type="button" id="btnModeZapas" class="choice-btn" onclick="setActionMode('Zápas')">Zápas</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nazev">Název <span class="hint">(případně)</span></label>
+          <input
+            id="nazev"
+            type="text"
+            placeholder="např. Název turnaje nebo zápasu"
+            oninput="renderStartSettings()"
+          />
         </div>
       </div>
 
-      <div class="field">
-        <label>Stav setů</label>
-        <div class="sets-score">
-          <div class="side-box">
-            <div class="side-label">A</div>
-            <div class="side-row">
-              <button type="button" class="step-btn" onclick="zmenStavSetu('A', -1)" aria-label="Ubrat set A">−</button>
-              <span id="stavA" class="score-val">0</span>
-              <button type="button" class="step-btn" onclick="zmenStavSetu('A', 1)" aria-label="Přidat set A">+</button>
+      <!-- Počítání + Set + 3. set -->
+      <div id="secSets" class="sub-block sub-block--sets section-anchor">
+        <div class="sub-title sub-title--sets">
+          <span>Počítání • Set • 3. set</span>
+          <span>Azurová větev</span>
+        </div>
+
+        <div class="field">
+          <label for="pocitaniTyp">Počítání</label>
+          <select id="pocitaniTyp" onchange="renderStartSettings()">
+            <option value="Body + sety">Body + sety</option>
+            <option value="Pouze sety">Pouze sety</option>
+            <option value="Rychlé počítání">Rychlé počítání</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Set (počet setů)</label>
+          <div class="grid-2">
+            <button type="button" id="btn2" class="choice-btn active" onclick="setPoctSetu(2)">Na 2 sety</button>
+            <button type="button" id="btn3" class="choice-btn" onclick="setPoctSetu(3)">Na 3 sety</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Stav setů</label>
+          <div class="sets-score">
+            <div class="side-box">
+              <div class="side-label">A</div>
+              <div class="side-row">
+                <button type="button" class="step-btn" onclick="zmenStavSetu('A', -1)" aria-label="Ubrat set A">−</button>
+                <span id="stavA" class="score-val">0</span>
+                <button type="button" class="step-btn" onclick="zmenStavSetu('A', 1)" aria-label="Přidat set A">+</button>
+              </div>
+            </div>
+
+            <div class="colon">:</div>
+
+            <div class="side-box">
+              <div class="side-label">B</div>
+              <div class="side-row">
+                <button type="button" class="step-btn" onclick="zmenStavSetu('B', -1)" aria-label="Ubrat set B">−</button>
+                <span id="stavB" class="score-val">0</span>
+                <button type="button" class="step-btn" onclick="zmenStavSetu('B', 1)" aria-label="Přidat set B">+</button>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="colon">:</div>
-
-          <div class="side-box">
-            <div class="side-label">B</div>
-            <div class="side-row">
-              <button type="button" class="step-btn" onclick="zmenStavSetu('B', -1)" aria-label="Ubrat set B">−</button>
-              <span id="stavB" class="score-val">0</span>
-              <button type="button" class="step-btn" onclick="zmenStavSetu('B', 1)" aria-label="Přidat set B">+</button>
+        <!-- 3. set -->
+        <div id="thirdSetBox" class="third-set-box hidden">
+          <div class="toggle-row field">
+            <span>3. set (rozhodující / tie-break)</span>
+            <input type="checkbox" id="enableThirdSet" checked onchange="renderStartSettings()" />
+          </div>
+          <div id="thirdSetFields" class="grid-2">
+            <div>
+              <label for="thirdSetLimit">Limit bodů 3. setu</label>
+              <input id="thirdSetLimit" type="number" min="1" max="99" value="11" oninput="renderStartSettings()" />
+            </div>
+            <div>
+              <label for="thirdSetNote">Poznámka k 3. setu</label>
+              <input id="thirdSetNote" type="text" placeholder="např. zkrácený / bez rozdílu" oninput="renderStartSettings()" />
             </div>
           </div>
         </div>
       </div>
 
       <div class="actions">
-        <button type="button" class="btn-primary" onclick="confirmRules()">Potvrdit pravidla</button>
-        <button type="button" class="btn-secondary" onclick="resetAll()">Reset</button>
+        <button type="button" class="btn-primary" onclick="confirmStartSettings()">Potvrdit nastavení začátku</button>
+        <button type="button" class="btn-secondary" onclick="resetStartSettings()">Reset</button>
       </div>
     </section>
 
-    <section class="summary" aria-label="Přehled pravidel">
-      <div><strong>Typ hry:</strong> <span id="outTyp">Jednotlivci</span></div>
-      <div><strong>Název:</strong> <span id="outNazev">—</span></div>
-      <div><strong>Počet setů:</strong> <span id="outPocet">Na 2 sety</span></div>
-      <div><strong>Stav setů:</strong> <span id="outStav">0 : 0</span></div>
+    <!-- Živý přehled nastavených parametrů -->
+    <section class="summary" aria-label="Přehled nastavení při začátku">
+      <div><strong>Režim:</strong> <span id="outRezim">Turnaj</span> • <strong>Název:</strong> <span id="outNazev">—</span></div>
+      <div><strong>Typ hry:</strong> <span id="outTyp">Jednotlivci</span> • <strong>Pravidla:</strong> <span id="outPravidla">Standardní (do 11 bodů, rozdíl 2)</span></div>
+      <div><strong>Počítání:</strong> <span id="outPocitani">Body + sety</span> • <strong>Set:</strong> <span id="outPocet">Na 2 sety</span> • <strong>Stav setů:</strong> <span id="outStav">0 : 0</span></div>
+      <div id="outThirdSetRow" style="display:none;"><strong>3. set:</strong> <span id="outThirdSet">Aktivní (do 11 bodů)</span></div>
+    </section>
+
+    <!-- Kotvy barevných odkazů v menu pro napojení na zbytek aplikace -->
+    <section id="secMatch" class="card section-anchor" style="border-left-color: var(--m-match);">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:15px;">4. Zápas / Skóre</h2>
+        <span class="badge-start" style="background:rgba(22,163,74,0.2);color:#86efac;border-color:rgba(74,222,128,0.4);">Zelená</span>
+      </div>
+      <p id="anchorMatchInfo" style="margin:0;font-size:13px;color:var(--muted);">
+        Připraveno k napojení na modul zápasu a bodování.
+      </p>
+    </section>
+
+    <section id="secTourney" class="card section-anchor" style="border-left-color: var(--m-tourney);">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:15px;">5. Turnaj / Přehled</h2>
+        <span class="badge-start" style="background:rgba(217,119,6,0.2);color:#fcd34d;border-color:rgba(251,191,36,0.4);">Oranžová</span>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Přehled turnajových zápasů, skupin nebo pavouka.
+      </p>
+    </section>
+
+    <section id="secTools" class="card section-anchor" style="border-left-color: var(--m-tools);">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:15px;">6. Nástroje / Zvuky</h2>
+        <span class="badge-start" style="background:rgba(147,51,234,0.2);color:#e9d5ff;border-color:rgba(192,132,252,0.4);">Fialová</span>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Zvukové efekty, zámek displeje nebo další pomocné funkce.
+      </p>
     </section>
 
   </div>
 
   <script>
-    const pravidla = {
+    const nastaveniStartu = {
       typHry: "Jednotlivci",
+      pravidlaRezim: "Standardní (do 11 bodů, rozdíl 2)",
+      akceRezim: "Turnaj",
       nazev: "",
+      pocitani: "Body + sety",
       pocetSetu: 2,
       stavA: 0,
       stavB: 0,
+      tretiSetAktivni: false,
+      tretiSetLimit: 11,
+      tretiSetPoznamka: "",
       potvrzeno: false
     };
 
+    function setActiveLink(clickedEl) {
+      document.querySelectorAll(".menu-link").forEach(el => el.classList.remove("active"));
+      if (clickedEl) clickedEl.classList.add("active");
+    }
+
+    function setActionMode(mode) {
+      nastaveniStartu.akceRezim = mode;
+      document.getElementById("btnModeTurnaj").classList.toggle("mode-active", mode === "Turnaj");
+      document.getElementById("btnModeZapas").classList.toggle("mode-active", mode === "Zápas");
+      renderStartSettings();
+    }
+
     function setPoctSetu(pocet) {
-      pravidla.pocetSetu = pocet;
-      pravidla.stavA = Math.min(pravidla.stavA, pocet);
-      pravidla.stavB = Math.min(pravidla.stavB, pocet);
+      nastaveniStartu.pocetSetu = pocet;
+      nastaveniStartu.stavA = Math.min(nastaveniStartu.stavA, pocet);
+      nastaveniStartu.stavB = Math.min(nastaveniStartu.stavB, pocet);
 
       document.getElementById("btn2").classList.toggle("active", pocet === 2);
       document.getElementById("btn3").classList.toggle("active", pocet === 3);
-      renderRules();
+
+      const thirdBox = document.getElementById("thirdSetBox");
+      if (pocet === 3) {
+        thirdBox.classList.remove("hidden");
+        nastaveniStartu.tretiSetAktivni = document.getElementById("enableThirdSet").checked;
+      } else {
+        thirdBox.classList.add("hidden");
+        nastaveniStartu.tretiSetAktivni = false;
+      }
+
+      renderStartSettings();
     }
 
     function zmenStavSetu(strana, zmena) {
       if (strana === "A") {
-        pravidla.stavA = Math.max(0, Math.min(pravidla.pocetSetu, pravidla.stavA + zmena));
+        nastaveniStartu.stavA = Math.max(0, Math.min(nastaveniStartu.pocetSetu, nastaveniStartu.stavA + zmena));
       } else {
-        pravidla.stavB = Math.max(0, Math.min(pravidla.pocetSetu, pravidla.stavB + zmena));
+        nastaveniStartu.stavB = Math.max(0, Math.min(nastaveniStartu.pocetSetu, nastaveniStartu.stavB + zmena));
       }
-      renderRules();
+      renderStartSettings();
     }
 
-    function confirmRules() {
-      pravidla.potvrzeno = true;
-      renderRules();
-      document.getElementById("rulesCard").style.display = "none";
+    function confirmStartSettings() {
+      nastaveniStartu.potvrzeno = true;
+      renderStartSettings();
+      document.getElementById("secStart").style.display = "none";
       document.getElementById("confirmedBanner").classList.add("visible");
+
+      // Hook pro napojení na zbytek aplikace:
+      if (typeof window.onRulesApplied === "function") {
+        window.onRulesApplied({ ...nastaveniStartu });
+      }
     }
 
-    function editRules() {
-      pravidla.potvrzeno = false;
+    function editStartSettings() {
+      nastaveniStartu.potvrzeno = false;
       document.getElementById("confirmedBanner").classList.remove("visible");
-      document.getElementById("rulesCard").style.display = "block";
+      document.getElementById("secStart").style.display = "block";
     }
 
-    function resetAll() {
-      pravidla.typHry = "Jednotlivci";
-      pravidla.nazev = "";
-      pravidla.pocetSetu = 2;
-      pravidla.stavA = 0;
-      pravidla.stavB = 0;
-      pravidla.potvrzeno = false;
+    function resetStartSettings() {
+      nastaveniStartu.typHry = "Jednotlivci";
+      nastaveniStartu.pravidlaRezim = "Standardní (do 11 bodů, rozdíl 2)";
+      nastaveniStartu.akceRezim = "Turnaj";
+      nastaveniStartu.nazev = "";
+      nastaveniStartu.pocitani = "Body + sety";
+      nastaveniStartu.pocetSetu = 2;
+      nastaveniStartu.stavA = 0;
+      nastaveniStartu.stavB = 0;
+      nastaveniStartu.tretiSetAktivni = false;
+      nastaveniStartu.tretiSetLimit = 11;
+      nastaveniStartu.tretiSetPoznamka = "";
+      nastaveniStartu.potvrzeno = false;
 
       document.getElementById("typHry").value = "Jednotlivci";
+      document.getElementById("pravidlaRezim").value = "Standardní (do 11 bodů, rozdíl 2)";
       document.getElementById("nazev").value = "";
-      document.getElementById("btn2").classList.add("active");
-      document.getElementById("btn3").classList.remove("active");
-      document.getElementById("confirmedBanner").classList.remove("visible");
-      document.getElementById("rulesCard").style.display = "block";
-      renderRules();
+      document.getElementById("pocitaniTyp").value = "Body + sety";
+      document.getElementById("enableThirdSet").checked = true;
+      document.getElementById("thirdSetLimit").value = 11;
+      document.getElementById("thirdSetNote").value = "";
+
+      setActionMode("Turnaj");
+      setPoctSetu(2);
+      editStartSettings();
+      renderStartSettings();
     }
 
-    function renderRules() {
-      pravidla.typHry = document.getElementById("typHry").value;
-      pravidla.nazev = document.getElementById("nazev").value.trim();
+    function renderStartSettings() {
+      nastaveniStartu.typHry = document.getElementById("typHry").value;
+      nastaveniStartu.pravidlaRezim = document.getElementById("pravidlaRezim").value;
+      nastaveniStartu.nazev = document.getElementById("nazev").value.trim();
+      nastaveniStartu.pocitani = document.getElementById("pocitaniTyp").value;
 
-      document.getElementById("stavA").textContent = pravidla.stavA;
-      document.getElementById("stavB").textContent = pravidla.stavB;
+      const isThreeSets = nastaveniStartu.pocetSetu === 3;
+      const thirdEnabled = isThreeSets && document.getElementById("enableThirdSet").checked;
+      nastaveniStartu.tretiSetAktivni = thirdEnabled;
+      nastaveniStartu.tretiSetLimit = parseInt(document.getElementById("thirdSetLimit").value, 10) || 11;
+      nastaveniStartu.tretiSetPoznamka = document.getElementById("thirdSetNote").value.trim();
 
-      const nazevText = pravidla.nazev || "—";
-      document.getElementById("outTyp").textContent = pravidla.typHry;
+      document.getElementById("thirdSetFields").style.display = thirdEnabled ? "grid" : "none";
+      document.getElementById("stavA").textContent = nastaveniStartu.stavA;
+      document.getElementById("stavB").textContent = nastaveniStartu.stavB;
+
+      const nazevText = nastaveniStartu.nazev || "—";
+      document.getElementById("outRezim").textContent = nastaveniStartu.akceRezim;
       document.getElementById("outNazev").textContent = nazevText;
-      document.getElementById("outPocet").textContent = `Na ${pravidla.pocetSetu} sety`;
-      document.getElementById("outStav").textContent = `${pravidla.stavA} : ${pravidla.stavB}`;
+      document.getElementById("outTyp").textContent = nastaveniStartu.typHry;
+      document.getElementById("outPravidla").textContent = nastaveniStartu.pravidlaRezim;
+      document.getElementById("outPocitani").textContent = nastaveniStartu.pocitani;
+      document.getElementById("outPocet").textContent = `Na ${nastaveniStartu.pocetSetu} sety`;
+      document.getElementById("outStav").textContent = `${nastaveniStartu.stavA} : ${nastaveniStartu.stavB}`;
 
-      const nazevCast = pravidla.nazev ? ` • ${pravidla.nazev}` : "";
+      const thirdRow = document.getElementById("outThirdSetRow");
+      if (isThreeSets) {
+        thirdRow.style.display = "block";
+        const notePart = nastaveniStartu.tretiSetPoznamka ? ` (${nastaveniStartu.tretiSetPoznamka})` : "";
+        document.getElementById("outThirdSet").textContent = thirdEnabled
+          ? `Aktivní, limit ${nastaveniStartu.tretiSetLimit} bodů${notePart}`
+          : "Vypnutý";
+      } else {
+        thirdRow.style.display = "none";
+      }
+
+      const nazevCast = nastaveniStartu.nazev ? ` • ${nastaveniStartu.nazev}` : "";
+      const thirdCast = thirdEnabled ? ` • 3. set do ${nastaveniStartu.tretiSetLimit}` : "";
       document.getElementById("confirmedText").textContent =
-        `${pravidla.typHry}${nazevCast} • Na ${pravidla.pocetSetu} sety • ${pravidla.stavA}:${pravidla.stavB}`;
+        `${nastaveniStartu.akceRezim}${nazevCast} • ${nastaveniStartu.typHry} • Na ${nastaveniStartu.pocetSetu} (${nastaveniStartu.stavA}:${nastaveniStartu.stavB})${thirdCast}`;
+
+      document.getElementById("anchorMatchInfo").textContent =
+        `${nastaveniStartu.akceRezim}${nazevCast} • ${nastaveniStartu.typHry} • ${nastaveniStartu.pocitani} • Na ${nastaveniStartu.pocetSetu} sety (${nastaveniStartu.stavA}:${nastaveniStartu.stavB})${thirdCast}`;
     }
 
-    renderRules();
+    renderStartSettings();
   </script>
 </body>
 </html>
