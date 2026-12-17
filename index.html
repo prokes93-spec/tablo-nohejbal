@@ -102,7 +102,6 @@
     display: none;
   }
 
-  /* Celostránkový overlay pro párování na PC */
   .pc-pairing-overlay {
     display: none;
     position: fixed;
@@ -272,14 +271,14 @@
   }
 
   .sidebar {
-    width: 350px;
-    min-width: 350px;
+    width: 356px;
+    min-width: 356px;
     background: var(--panel);
     border-right: 2px solid var(--border);
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     overflow-y: auto;
     height: 100vh;
   }
@@ -289,11 +288,25 @@
   }
 
   details.menu-branch {
+    --branch-accent: #38bdf8;
     background: var(--bg);
-    border: 1px solid var(--border);
+    border: 1px solid color-mix(in srgb, var(--branch-accent) 42%, var(--border));
+    border-left: 4px solid var(--branch-accent);
     border-radius: 10px;
     overflow: hidden;
   }
+
+  details.menu-branch[data-branch="rules"] { --branch-accent: #38bdf8; }
+  details.menu-branch[data-branch="teams"] { --branch-accent: #a855f7; }
+  details.menu-branch[data-branch="network"] { --branch-accent: #10b981; }
+  details.menu-branch[data-branch="display"] { --branch-accent: #f59e0b; }
+  details.menu-branch[data-branch="actions"] { --branch-accent: #94a3b8; }
+
+  body.light-theme details.menu-branch[data-branch="rules"] { --branch-accent: #0284c7; }
+  body.light-theme details.menu-branch[data-branch="teams"] { --branch-accent: #7e22ce; }
+  body.light-theme details.menu-branch[data-branch="network"] { --branch-accent: #047857; }
+  body.light-theme details.menu-branch[data-branch="display"] { --branch-accent: #b45309; }
+  body.light-theme details.menu-branch[data-branch="actions"] { --branch-accent: #475569; }
 
   details.menu-branch > summary {
     list-style: none;
@@ -304,11 +317,21 @@
     text-transform: uppercase;
     letter-spacing: 0.8px;
     color: var(--text);
-    background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+    background: color-mix(in srgb, var(--branch-accent) 16%, var(--panel));
     display: flex;
     align-items: center;
     justify-content: space-between;
     user-select: none;
+  }
+
+  details.menu-branch > summary::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--branch-accent);
+    margin-right: 8px;
+    flex-shrink: 0;
   }
 
   details.menu-branch > summary::-webkit-details-marker {
@@ -318,8 +341,9 @@
   details.menu-branch > summary::after {
     content: "▾";
     font-size: 12px;
-    color: var(--muted);
+    color: var(--branch-accent);
     transition: transform 0.15s ease;
+    margin-left: auto;
   }
 
   details.menu-branch:not([open]) > summary::after {
@@ -331,7 +355,34 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid color-mix(in srgb, var(--branch-accent) 30%, var(--border));
+  }
+
+  .branch-subblock {
+    background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .branch-sublabel {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--branch-accent);
+  }
+
+  .danger-action-box {
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(239, 68, 68, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
   .side-group label {
@@ -2023,47 +2074,55 @@
   <div class="pc-pairing-eyebrow">Připojení mobilního ovladače</div>
   <div class="pc-pairing-code" id="pcPairingCodeBig">....</div>
   <div class="pc-pairing-desc">Zadejte tento kód na mobilu pro okamžité ovládání.<br>Po připojení se automaticky zobrazí ovládání z mobilu.</div>
-  <div class="pc-pairing-sub">Klikněte kamkoliv pro ruční nastavení hry na PC (styl hry → týmy → zápas).</div>
+  <div class="pc-pairing-sub">Klikněte kamkoliv pro ruční nastavení hry na PC (styl a název → pravidla → týmy).</div>
 </div>
 
 <aside class="sidebar hidden" id="sidebar">
-  <details class="menu-branch side-group" open>
+  <details class="menu-branch side-group" data-branch="rules" open>
     <summary>Pravidla hry</summary>
     <div class="branch-body">
-      <label>Typ akce:
-        <select id="gameModeSelect" onchange="changeGameMode()">
-          <option value="match">Zápas / Trénink (2 družstva)</option>
-          <option value="tournament">Turnaj (soupiska až 24 týmů)</option>
-        </select>
-      </label>
-      <label id="tournamentNameWrap" style="display:none;">Název turnaje:
-        <input class="side-text" id="tournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="changeTournamentName(this.value)">
-      </label>
-      <label id="modeSelectWrap">Mód počítání:
-        <select id="modeSelect" onchange="changeSettings()">
-          <option value="matches">1) Zápasy (na 2 vítězné sety)</option>
-          <option value="sets">2) Pouze sety (2 sety – 2:0 nebo 1:1)</option>
-        </select>
-      </label>
-      <label>Set do:
-        <select id="ruleSelect" onchange="changeSettings()">
-          <option value="10">10 bodů (ČNS, bez rozdílu)</option>
-          <option value="11">11 bodů (o 2 body, max 15)</option>
-        </select>
-      </label>
-      <label id="thirdSetWrap">3. set od:
-        <select id="thirdSetSelect" onchange="changeSettings()">
-          <option value="5">5 : 5 (zkrácený)</option>
-          <option value="0">0 : 0 (celý)</option>
-        </select>
-      </label>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Styl a název akce</div>
+        <label>Typ akce:
+          <select id="gameModeSelect" onchange="changeGameMode()">
+            <option value="match">Zápas / Trénink (2 družstva)</option>
+            <option value="tournament">Turnaj (soupiska až 24 týmů)</option>
+          </select>
+        </label>
+        <label id="eventNameWrap">
+          <span id="eventNameLabel">Název zápasu / akce:</span>
+          <input class="side-text" id="tournamentNameInput" type="text" placeholder="Např. 1. kolo Tachovské ligy" oninput="changeTournamentName(this.value)">
+        </label>
+      </div>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Bodování a sety</div>
+        <label id="modeSelectWrap">Mód počítání:
+          <select id="modeSelect" onchange="changeSettings()">
+            <option value="matches">1) Zápasy (na 2 vítězné sety)</option>
+            <option value="sets">2) Pouze sety (2 sety – 2:0 nebo 1:1)</option>
+          </select>
+        </label>
+        <label>Set do:
+          <select id="ruleSelect" onchange="changeSettings()">
+            <option value="10">10 bodů (ČNS, bez rozdílu)</option>
+            <option value="11">11 bodů (o 2 body, max 15)</option>
+          </select>
+        </label>
+        <label id="thirdSetWrap">3. set od:
+          <select id="thirdSetSelect" onchange="changeSettings()">
+            <option value="5">5 : 5 (zkrácený)</option>
+            <option value="0">0 : 0 (celý)</option>
+          </select>
+        </label>
+      </div>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="teams">
     <summary>Družstva a soupiska (až 24 týmů)</summary>
     <div class="branch-body">
-      <div id="twoTeamsGroup" style="display:flex; flex-direction:column; gap:8px;">
+      <div id="twoTeamsGroup" class="branch-subblock">
+        <div class="branch-sublabel">Dvě družstva v utkání</div>
         <label>Název 1. družstva (vlevo):
           <input class="side-text" id="sideName0" type="text" value="DOMÁCÍ" oninput="syncFromSidebar()">
         </label>
@@ -2088,77 +2147,96 @@
         </label>
       </div>
 
-      <div id="tournamentRosterGroup" style="display:none; flex-direction:column; gap:6px;">
+      <div id="tournamentRosterGroup" class="branch-subblock" style="display:none;">
+        <div class="branch-sublabel">Turnajová soupiska (L / P)</div>
         <div class="tournament-list" id="tournamentList"></div>
       </div>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="network">
     <summary>Online propojení (Mobil ↔ PC)</summary>
     <div class="branch-body">
-      <div class="row-inline" style="justify-content: space-between;">
-        <span><span class="status-dot" id="netDot"></span>Kód zařízení:</span>
-        <span class="code-badge" id="myRoomCode">....</span>
-      </div>
-      <label>Ovládat jiné PC (kód z PC):
-        <div class="row-inline">
-          <input class="code-input" id="targetCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234">
-          <button class="primary" id="connectBtn" type="button" onclick="connectToHost()">Připojit</button>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Stav zařízení</div>
+        <div class="row-inline" style="justify-content: space-between;">
+          <span><span class="status-dot" id="netDot"></span>Kód zařízení:</span>
+          <span class="code-badge" id="myRoomCode">....</span>
         </div>
-      </label>
-      <button type="button" id="menuReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat připojení</button>
-      <div id="connStatus" style="font-size:12px; color:var(--muted);"></div>
+        <div id="connStatus" style="font-size:12px; color:var(--muted);"></div>
+      </div>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Vzdálené ovládání</div>
+        <label>Ovládat jiné PC (kód z PC):
+          <div class="row-inline">
+            <input class="code-input" id="targetCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234">
+            <button class="primary" id="connectBtn" type="button" onclick="connectToHost()">Připojit</button>
+          </div>
+        </label>
+        <button type="button" id="menuReconnectBtn" onclick="restartNetworkConnection()">↻ Restartovat připojení</button>
+      </div>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="display">
     <summary>Vzhled, zvuk a displej</summary>
     <div class="branch-body">
-      <button type="button" id="wakeLockBtn" onclick="toggleWakeLockSetting()">💡 Držet displej zapnutý: Zapnuto</button>
-      <label>Boční grafika skóre (režim hry):
-        <select id="sideStripStyleSelect" onchange="changeSideStripStyle()">
-          <option value="none">Bez rozšíření</option>
-          <option value="solid">Plná barva</option>
-          <option value="dots">Tečky (půltónový rastr)</option>
-        </select>
-      </label>
-      <label>Zvuk pro TIME:
-        <select id="timeSoundSelect" onchange="changeTimeSound()">
-          <option value="current">Současný (bzučák)</option>
-          <option value="horn">Houkačka</option>
-          <option value="carhorn">Klakson</option>
-          <option value="bell">Zvonec</option>
-          <option value="gong">Gong</option>
-        </select>
-      </label>
-      <label>Vzor remízy v historii turnaje:
-        <select id="drawPatternSelect" onchange="changeDrawPattern()">
-          <option value="top-bottom">Horní a dolní polovina</option>
-          <option value="stripes">Více vodorovných pruhů</option>
-        </select>
-      </label>
-      <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
-      <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
-      <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Obraz a displej</div>
+        <button type="button" id="wakeLockBtn" onclick="toggleWakeLockSetting()">💡 Držet displej zapnutý: Zapnuto</button>
+        <label>Boční grafika skóre (režim hry):
+          <select id="sideStripStyleSelect" onchange="changeSideStripStyle()">
+            <option value="none">Bez rozšíření</option>
+            <option value="solid">Plná barva</option>
+            <option value="dots">Tečky (půltónový rastr)</option>
+          </select>
+        </label>
+        <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
+        <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
+      </div>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Zvuk a historie</div>
+        <label>Zvuk pro TIME:
+          <select id="timeSoundSelect" onchange="changeTimeSound()">
+            <option value="current">Současný (bzučák)</option>
+            <option value="horn">Houkačka</option>
+            <option value="carhorn">Klakson</option>
+            <option value="bell">Zvonec</option>
+            <option value="gong">Gong</option>
+          </select>
+        </label>
+        <label>Vzor remízy v historii turnaje:
+          <select id="drawPatternSelect" onchange="changeDrawPattern()">
+            <option value="top-bottom">Horní a dolní polovina</option>
+            <option value="stripes">Více vodorovných pruhů</option>
+          </select>
+        </label>
+        <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
+      </div>
       <button type="button" class="controller-launch-btn" id="sideNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
     </div>
   </details>
 
-  <details class="menu-branch side-group">
+  <details class="menu-branch side-group" data-branch="actions">
     <summary>Ovládání a akce</summary>
     <div class="branch-body">
-      <button type="button" onclick="openStartupWizard('mode')">🧭 Spustit přípravu hry</button>
-      <label>Klávesové zkratky:
-        <select id="keyMapSelect" onchange="updateKeyHints()">
-          <option value="numpad">Numerická klávesnice (0–9, +, -, /, ,)</option>
-          <option value="arrows">Šipka vlevo / Šipka vpravo</option>
-          <option value="al">Klávesa A / Klávesa L</option>
-        </select>
-      </label>
-      <button type="button" onclick="sendOrRun('newMatch')">▶ Nové utkání (/)</button>
-      <button type="button" id="sideUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
-      <button type="button" class="danger" onclick="requestResetConfirm()">↺ Reset všeho</button>
+      <div class="branch-subblock">
+        <div class="branch-sublabel">Průběh a zkratky</div>
+        <button type="button" onclick="openStartupWizard('mode')">🧭 Spustit přípravu hry</button>
+        <label>Klávesové zkratky:
+          <select id="keyMapSelect" onchange="updateKeyHints()">
+            <option value="numpad">Numerická klávesnice (0–9, +, -, /, ,)</option>
+            <option value="arrows">Šipka vlevo / Šipka vpravo</option>
+            <option value="al">Klávesa A / Klávesa L</option>
+          </select>
+        </label>
+        <button type="button" onclick="sendOrRun('newMatch')">▶ Nové utkání (/)</button>
+        <button type="button" id="sideUndoBtn" onclick="sendOrRun('undo')" disabled>↩ Krok zpět</button>
+      </div>
+      <div class="danger-action-box">
+        <div class="branch-sublabel" style="color:#ef4444;">Nebezpečná akce</div>
+        <button type="button" class="danger" onclick="requestResetConfirm()">↺ Reset všeho</button>
+      </div>
     </div>
   </details>
 </aside>
@@ -2310,7 +2388,7 @@
     </div>
 
     <div id="wizardStepMode" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Vyberte styl hry:</div>
+      <div class="confirm-desc">Vyberte styl hry a případný název utkání nebo turnaje:</div>
       <div class="wizard-choice-grid">
         <button type="button" class="wizard-choice-card" id="wizChoiceMatch" onclick="wizardSelectGameType('match')">
           <span class="wizard-choice-title">Zápas / Trénink</span>
@@ -2321,10 +2399,39 @@
           <span class="wizard-choice-desc">Tabulka od 3 do 24 družstev, zápis a turnajová historie.</span>
         </button>
       </div>
-      <label class="next-match-field" id="wizTournamentNameWrap" style="display:none;">Název turnaje:
-        <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. Zimní pohár 2026" oninput="handleWizardTournamentNameInput(this.value)">
+      <label class="next-match-field" id="wizTournamentNameWrap">
+        <span id="wizEventNameLabel">Název zápasu / akce:</span>
+        <input class="side-text" id="wizTournamentNameInput" type="text" placeholder="Např. 1. kolo Tachovské ligy" oninput="handleWizardTournamentNameInput(this.value)">
       </label>
       <div class="wizard-footer-actions">
+        <button type="button" class="primary" onclick="showWizardStep('rules')">Pokračovat na pravidla →</button>
+      </div>
+    </div>
+
+    <div id="wizardStepRules" style="display:none; flex-direction:column; gap:10px;">
+      <div class="confirm-desc">Nastavte pravidla hned od prvního bodu:</div>
+      <div class="wizard-team-box">
+        <label class="next-match-field">Mód počítání:
+          <select id="wizModeSelect" onchange="handleWizardRuleChange()">
+            <option value="matches">1) Zápasy (na 2 vítězné sety)</option>
+            <option value="sets">2) Pouze sety (2 sety – 2:0 nebo 1:1)</option>
+          </select>
+        </label>
+        <label class="next-match-field">Set do:
+          <select id="wizRuleSelect" onchange="handleWizardRuleChange()">
+            <option value="10">10 bodů (ČNS, bez rozdílu)</option>
+            <option value="11">11 bodů (o 2 body, max 15)</option>
+          </select>
+        </label>
+        <label class="next-match-field" id="wizThirdSetWrap">3. set od:
+          <select id="wizThirdSetSelect" onchange="handleWizardRuleChange()">
+            <option value="5">5 : 5 (zkrácený)</option>
+            <option value="0">0 : 0 (celý)</option>
+          </select>
+        </label>
+      </div>
+      <div class="wizard-footer-actions">
+        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl a název</button>
         <button type="button" class="primary" onclick="showWizardStep('teams')">Pokračovat na družstva →</button>
       </div>
     </div>
@@ -2359,13 +2466,13 @@
       </div>
 
       <div class="wizard-footer-actions">
-        <button type="button" onclick="showWizardStep('mode')">← Zpět na styl hry</button>
+        <button type="button" onclick="showWizardStep('rules')">← Zpět na pravidla</button>
         <button type="button" class="primary" onclick="applyWizardTeamsAndStart()">Pokračovat na kód PC →</button>
       </div>
     </div>
 
     <div id="wizardStepConnectInput" style="display:none; flex-direction:column; gap:10px;">
-      <div class="confirm-desc">Zadejte 4místný kód zobrazený na úvodní obrazovce PC. Zadaná hra a týmy se po připojení rovnou přenesou do PC.</div>
+      <div class="confirm-desc">Zadejte 4místný kód zobrazený na úvodní obrazovce PC. Zadaná hra, název, pravidla a týmy se po připojení rovnou přenesou do PC.</div>
       <label class="next-match-field">Kód z úvodní obrazovky PC:
         <div class="row-inline">
           <input class="code-input" id="wizardCodeInput" type="tel" inputmode="numeric" maxlength="4" placeholder="1234" style="flex:1; width:auto;">
@@ -2954,6 +3061,7 @@
     if (sideInput && sideInput.value !== tournamentName) sideInput.value = tournamentName;
     var wizInput = document.getElementById("wizTournamentNameInput");
     if (wizInput && wizInput.value !== tournamentName) wizInput.value = tournamentName;
+    writeStorage("nohejbal_event_name", tournamentName);
     writeStorage("nohejbal_tournament_name", tournamentName);
     syncTournamentHeaderDisplay();
   }
@@ -2980,16 +3088,22 @@
     var isTour = (gameMode === "tournament");
     document.body.classList.toggle("is-tournament-mode", isTour);
 
-    var wrap = document.getElementById("tournamentNameWrap");
-    if (wrap) wrap.style.display = isTour ? "flex" : "none";
+    var sideLbl = document.getElementById("eventNameLabel");
+    if (sideLbl) sideLbl.textContent = isTour ? "Název turnaje:" : "Název zápasu / akce:";
 
-    var wizWrap = document.getElementById("wizTournamentNameWrap");
-    if (wizWrap) wizWrap.style.display = isTour ? "flex" : "none";
+    var sideInp = document.getElementById("tournamentNameInput");
+    if (sideInp) sideInp.placeholder = isTour ? "Např. Zimní pohár 2026" : "Např. 1. kolo Tachovské ligy";
+
+    var wizLbl = document.getElementById("wizEventNameLabel");
+    if (wizLbl) wizLbl.textContent = isTour ? "Název turnaje:" : "Název zápasu / akce:";
+
+    var wizInp = document.getElementById("wizTournamentNameInput");
+    if (wizInp) wizInp.placeholder = isTour ? "Např. Zimní pohár 2026" : "Např. 1. kolo Tachovské ligy";
 
     var headerTitle = document.getElementById("tournamentHeaderTitle");
     var trimmed = (tournamentName || "").trim();
     if (headerTitle) {
-      if (isTour && trimmed) {
+      if (trimmed) {
         headerTitle.textContent = trimmed;
         headerTitle.classList.add("visible");
       } else {
@@ -2997,6 +3111,35 @@
         headerTitle.classList.remove("visible");
       }
     }
+  }
+
+  function syncWizardRulesFromGame() {
+    var mSel = document.getElementById("wizModeSelect");
+    var rSel = document.getElementById("wizRuleSelect");
+    var tSel = document.getElementById("wizThirdSetSelect");
+    var tWrap = document.getElementById("wizThirdSetWrap");
+    if (!mSel || !rSel || !tSel) return;
+
+    mSel.value = document.getElementById("modeSelect").value;
+    rSel.value = document.getElementById("ruleSelect").value;
+    tSel.value = document.getElementById("thirdSetSelect").value;
+    if (tWrap) tWrap.style.display = (mSel.value === "matches") ? "flex" : "none";
+  }
+
+  function handleWizardRuleChange() {
+    mobileSetupDirty = true;
+    var mSel = document.getElementById("wizModeSelect");
+    var rSel = document.getElementById("wizRuleSelect");
+    var tSel = document.getElementById("wizThirdSetSelect");
+    var tWrap = document.getElementById("wizThirdSetWrap");
+    if (!mSel || !rSel || !tSel) return;
+
+    if (tWrap) tWrap.style.display = (mSel.value === "matches") ? "flex" : "none";
+
+    document.getElementById("modeSelect").value = mSel.value;
+    document.getElementById("ruleSelect").value = rSel.value;
+    document.getElementById("thirdSetSelect").value = tSel.value;
+    render();
   }
 
   function cloneDetailedMatches(arr) {
@@ -3191,6 +3334,7 @@
     wizMatchColor1 = currentColor1;
     initWizardTournamentRows();
     syncWizardModeButtons();
+    syncWizardRulesFromGame();
     showWizardStep(initialStep || "mode");
     backdrop.classList.add("visible");
   }
@@ -3212,28 +3356,35 @@
     var title = document.getElementById("wizardTitle");
     var sCode = document.getElementById("wizardStepConnectInput");
     var sMode = document.getElementById("wizardStepMode");
+    var sRules = document.getElementById("wizardStepRules");
     var sTeams = document.getElementById("wizardStepTeams");
 
     sCode.style.display = "none";
     sMode.style.display = "none";
+    sRules.style.display = "none";
     sTeams.style.display = "none";
 
     if (stepName === "connect-input") {
-      badge.textContent = "Krok 3 – Kód z PC";
+      badge.textContent = "Krok 4 – Kód z PC";
       title.textContent = "Zadejte kód z obrazovky PC";
       var stEl = document.getElementById("wizardConnectStatus");
       if (stEl) {
         stEl.textContent = isRemoteController
-          ? ("Připojeno k PC (" + connectedTargetCode + "). Týmy a hra jsou připraveny k přenosu.")
-          : "Po zadání 4místného kódu z PC se navolí týmy a nastavení rovnou přenesou na PC.";
+          ? ("Připojeno k PC (" + connectedTargetCode + "). Týmy, pravidla a hra jsou připraveny k přenosu.")
+          : "Po zadání 4místného kódu z PC se navolená hra, název, pravidla a týmy rovnou přenesou na PC.";
       }
       sCode.style.display = "flex";
       setTimeout(function() {
         var inp = document.getElementById("wizardCodeInput");
         if (inp) inp.focus();
       }, 60);
+    } else if (stepName === "rules") {
+      badge.textContent = "Krok 2 – Pravidla hry";
+      title.textContent = gameMode === "tournament" ? "Pravidla turnaje" : "Pravidla zápasu / tréninku";
+      syncWizardRulesFromGame();
+      sRules.style.display = "flex";
     } else if (stepName === "teams") {
-      badge.textContent = "Krok 2 – Družstva";
+      badge.textContent = "Krok 3 – Družstva";
       title.textContent = gameMode === "tournament" ? "Zadání turnajových družstev" : "Výběr družstev a barev pro zápas";
       syncWizardModeButtons();
       var isTour = (gameMode === "tournament");
@@ -3251,8 +3402,8 @@
       }
       sTeams.style.display = "flex";
     } else {
-      badge.textContent = "Krok 1 – Styl hry";
-      title.textContent = "Vyberte styl hry";
+      badge.textContent = "Krok 1 – Styl a název";
+      title.textContent = "Vyberte styl hry a název";
       syncWizardModeButtons();
       sMode.style.display = "flex";
     }
@@ -3266,8 +3417,9 @@
     if (!bMatch || !bTour) return;
     bMatch.classList.toggle("selected", gameMode !== "tournament");
     bTour.classList.toggle("selected", gameMode === "tournament");
-    if (tWrap) tWrap.style.display = (gameMode === "tournament") ? "flex" : "none";
+    if (tWrap) tWrap.style.display = "flex";
     if (tInp && tInp.value !== tournamentName) tInp.value = tournamentName;
+    syncTournamentHeaderDisplay();
   }
 
   function wizardConnectNow() {
@@ -3282,7 +3434,7 @@
 
     mobileSetupDirty = true;
     pendingConnectAfterSetup = true;
-    document.getElementById("wizardConnectStatus").textContent = "Připojuji k PC (" + code + ") a odesílám nastavené týmy...";
+    document.getElementById("wizardConnectStatus").textContent = "Připojuji k PC (" + code + ") a odesílám nastavení...";
 
     if (isRemoteController && hostConn && hostConn.open && connectedTargetCode === code) {
       pushSetupToHost();
@@ -3299,7 +3451,6 @@
     mobileSetupDirty = true;
     executeAction("setGameMode", type);
     syncWizardModeButtons();
-    showWizardStep("teams");
   }
 
   function startFreshMatchNoStats() {
@@ -3316,10 +3467,17 @@
   }
 
   function applyWizardTeamsAndStart() {
-    if (gameMode === "tournament") {
-      var tNameInp = document.getElementById("wizTournamentNameInput");
-      if (tNameInp) applyTournamentName(tNameInp.value);
+    var tNameInp = document.getElementById("wizTournamentNameInput");
+    if (tNameInp) applyTournamentName(tNameInp.value);
 
+    var mSel = document.getElementById("wizModeSelect");
+    var rSel = document.getElementById("wizRuleSelect");
+    var tSel = document.getElementById("wizThirdSetSelect");
+    if (mSel) document.getElementById("modeSelect").value = mSel.value;
+    if (rSel) document.getElementById("ruleSelect").value = rSel.value;
+    if (tSel) document.getElementById("thirdSetSelect").value = tSel.value;
+
+    if (gameMode === "tournament") {
       var cleanRows = wizTournamentRows.slice(0, MAX_TOURNAMENT_TEAMS).map(function(r, idx) {
         var def = DEFAULT_TEAMS_24[idx] || { name: "Tým " + (idx + 1), color: "#3b82f6" };
         return {
@@ -5164,8 +5322,8 @@
   renderTournamentList();
   applyTeamColors(currentColor0, currentColor1);
 
-  var savedTournamentName = readStorage("nohejbal_tournament_name");
-  if (savedTournamentName) applyTournamentName(savedTournamentName);
+  var savedEventName = readStorage("nohejbal_event_name") || readStorage("nohejbal_tournament_name");
+  if (savedEventName) applyTournamentName(savedEventName);
 
   var savedSideStrip = readStorage("nohejbal_side_strip_style");
   if (savedSideStrip) applySideStripStyle(savedSideStrip);
