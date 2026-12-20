@@ -2150,6 +2150,35 @@
       background: #f1f5f9 !important;
     }
   }
+
+  /* Výraznější hodiny, lepší škálování a přehlednost */
+  .clock-box {
+    min-width: 164px;
+    padding: 9px 14px;
+    border-width: 3px;
+    border-radius: 12px;
+    font-size: clamp(26px, 3vw, 40px);
+    letter-spacing: 2.5px;
+  }
+  .side-cell {
+    min-height: 104px;
+  }
+  .match-status {
+    grid-template-columns: 212px 1fr 212px;
+  }
+  .main-area {
+    font-size: calc(16px * var(--pc-fs-mult));
+  }
+  .score {
+    font-variant-numeric: tabular-nums;
+  }
+  .countdown-val {
+    font-size: clamp(30px, 3.2vw, 42px);
+  }
+  .quick-bar {
+    gap: 6px;
+  }
+
 </style>
 </head>
 <body>
@@ -5580,6 +5609,20 @@
       line.classList.add("is-scrolling");
     }
   }
+
+
+  (function() {
+    var prevUpdateClock = window.updateClock;
+    if (typeof prevUpdateClock === "function") {
+      window.updateClock = function() {
+        prevUpdateClock();
+        var clk = document.getElementById("liveClock");
+        if (clk && clk.textContent && clk.textContent !== "--:--:--") {
+          clk.title = "Aktuální čas: " + clk.textContent;
+        }
+      };
+    }
+  })();
 
   initNetwork();
 </script>
