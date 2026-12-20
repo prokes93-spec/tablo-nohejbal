@@ -774,7 +774,7 @@
     border-radius: 14px;
     padding: 8px 14px;
     display: grid;
-    grid-template-columns: 200px 1fr 200px;
+    grid-template-columns: minmax(190px, 1fr) minmax(300px, 1.45fr) minmax(190px, 1fr);
     align-items: stretch;
     gap: 12px;
     flex-shrink: 0;
@@ -2164,7 +2164,7 @@
     min-height: 104px;
   }
   .match-status {
-    grid-template-columns: 212px 1fr 212px;
+    grid-template-columns: minmax(200px, 1fr) minmax(290px, 1.35fr) minmax(200px, 1fr);
   }
   .main-area {
     font-size: calc(16px * var(--pc-fs-mult));
@@ -2177,6 +2177,57 @@
   }
   .quick-bar {
     gap: 6px;
+  }
+
+
+  /* Posun hodin a TIME blíže ke středu + vyplnění prostoru u údajů o zápase */
+  .match-status > .time-cell {
+    align-items: flex-end;
+    text-align: right;
+    justify-content: center;
+    gap: 4px;
+  }
+  .match-status > .clock-cell {
+    align-items: flex-start;
+    text-align: left;
+    justify-content: center;
+    gap: 4px;
+  }
+  .match-center {
+    padding: 0 12px;
+  }
+  .set-boxes {
+    gap: 14px;
+  }
+
+  /* Šipky podání (setu) na střed mezi rámeček a skóre */
+  .score-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    padding: 0 56px;
+  }
+  #card0 .score-row .serve-triangle.point-right {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #card0.serving .score-row .serve-triangle.point-right {
+    transform: translateY(-50%) scale(1.12);
+  }
+  #card1 .score-row .serve-triangle.point-left {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #card1.serving .score-row .serve-triangle.point-left {
+    transform: translateY(-50%) scale(1.12);
   }
 
 </style>
