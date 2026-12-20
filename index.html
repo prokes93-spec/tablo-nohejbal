@@ -209,6 +209,7 @@
   body.font-scale-4 { --pc-fs-mult: 1.32; }
   body.font-scale-5 { --pc-fs-mult: 1.48; }
   body.font-scale-6 { --pc-fs-mult: 1.66; }
+  body.font-scale-7 { --pc-fs-mult: 1.99; }
 
   @media (min-width: 751px) {
     body.font-pc-ratio-active.is-pc-fullscreen.sidebar-is-hidden .main-area {
@@ -309,6 +310,28 @@
     align-items: center;
     justify-content: space-between;
     user-select: none;
+  }
+
+
+  details.menu-branch:nth-of-type(1) > summary {
+    border-left: 5px solid #3b82f6;
+    background: color-mix(in srgb, #3b82f6 14%, var(--panel));
+  }
+  details.menu-branch:nth-of-type(2) > summary {
+    border-left: 5px solid #10b981;
+    background: color-mix(in srgb, #10b981 14%, var(--panel));
+  }
+  details.menu-branch:nth-of-type(3) > summary {
+    border-left: 5px solid #06b6d4;
+    background: color-mix(in srgb, #06b6d4 14%, var(--panel));
+  }
+  details.menu-branch:nth-of-type(4) > summary {
+    border-left: 5px solid #f59e0b;
+    background: color-mix(in srgb, #f59e0b 14%, var(--panel));
+  }
+  details.menu-branch:nth-of-type(5) > summary {
+    border-left: 5px solid #a855f7;
+    background: color-mix(in srgb, #a855f7 14%, var(--panel));
   }
 
   details.menu-branch > summary::-webkit-details-marker {
@@ -812,13 +835,38 @@
     line-height: 1.1;
   }
 
+  .clock-cell {
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
   .clock-box {
-    font-size: clamp(24px, 2.6vw, 34px);
+    font-family: "Courier New", Consolas, monospace;
+    font-size: clamp(24px, 2.7vw, 36px);
     font-weight: 900;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 1px;
-    color: var(--text);
+    letter-spacing: 2px;
+    background: #000000;
+    color: #ff2a2a;
+    border: 3px solid #7f1d1d;
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 0 14px rgba(255, 42, 42, 0.35), inset 0 0 10px rgba(255, 42, 42, 0.18);
+    text-shadow: 0 0 8px rgba(255, 42, 42, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 152px;
+  }
+
+  body.light-theme .clock-box {
+    background: #facc15;
+    color: #000000;
+    border-color: #1e293b;
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.12);
+    text-shadow: none;
   }
 
   .clock-spacer {
@@ -1786,17 +1834,17 @@
     flex-shrink: 0;
     opacity: 0.25;
     transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
-    border-top: clamp(14px, 2.4vh, 34px) solid transparent;
-    border-bottom: clamp(14px, 2.4vh, 34px) solid transparent;
+    border-top: calc(clamp(14px, 2.4vh, 34px) * var(--pc-fs-mult)) solid transparent;
+    border-bottom: calc(clamp(14px, 2.4vh, 34px) * var(--pc-fs-mult)) solid transparent;
   }
 
   .serve-triangle.point-right {
-    border-left: clamp(22px, 3.6vh, 52px) solid var(--team0-color);
+    border-left: calc(clamp(22px, 3.6vh, 52px) * var(--pc-fs-mult)) solid var(--team0-color);
     border-right: 0;
   }
 
   .serve-triangle.point-left {
-    border-right: clamp(22px, 3.6vh, 52px) solid var(--team1-color);
+    border-right: calc(clamp(22px, 3.6vh, 52px) * var(--pc-fs-mult)) solid var(--team1-color);
     border-left: 0;
   }
 
@@ -1959,6 +2007,35 @@
     border-radius: 8px;
     padding: 7px 10px;
     margin-top: 8px;
+  }
+
+
+  .appearance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .appearance-row {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .appearance-val {
+    color: #38bdf8;
+    font-weight: 900;
+  }
+
+  body.light-theme .appearance-val {
+    color: #0284c7;
   }
 
   @media (max-width: 900px) {
@@ -2243,6 +2320,7 @@
           <option value="4">🔤 Písmo 4: Větší poměr 2 (celá obr. PC bez menu)</option>
           <option value="5">🔤 Písmo 5: Větší poměr 3 (celá obr. PC bez menu)</option>
           <option value="6">🔤 Písmo 6: Větší poměr 4 (celá obr. PC bez menu)</option>
+          <option value="7">🔤 Písmo 7: Extra velké (+20 %)</option>
         </select>
         <button type="button" class="quick-btn controller-launch-btn" id="quickNumpadBtn" onclick="toggleNumpadModal()">🎮 Ovladač (*)</button>
         <button type="button" class="quick-btn" id="quickKeyGuideBtn" onclick="openNumpadGuideModal()">⌨️ Ovládání klávesnicí</button>
@@ -2273,6 +2351,7 @@
       <option value="4">4 – Větší poměr 2 (PC celá obr. bez menu)</option>
       <option value="5">5 – Větší poměr 3 (PC celá obr. bez menu)</option>
       <option value="6">6 – Větší poměr 4 (PC celá obr. bez menu)</option>
+      <option value="7">7 – Extra velké (+20 %)</option>
     </select>
   </div>
 
@@ -2294,10 +2373,9 @@
       </div>
     </div>
 
-    <div class="side-cell">
+    <div class="side-cell clock-cell">
       <div class="cell-label">ČAS</div>
       <div class="clock-box" id="liveClock">--:--:--</div>
-      <div class="clock-spacer">-</div>
     </div>
 
     <div class="banner-win" id="winBanner">
@@ -2353,7 +2431,7 @@
     <div class="history-block" id="tournamentHistoryBlock" style="display: none;">
       <div class="history-line">Turnajová historie: <span id="tournamentHistory">zatím žádné zápasy</span></div>
     </div>
-    <div id="keyHint">Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Zvuk TIME | * Ovladač</div>
+    <div id="keyHint">Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Vzhled | * Ovladač</div>
   </div>
 </main>
 
@@ -2480,7 +2558,7 @@
         <tr><td><span class="numpad-key-badge">5</span></td><td><strong>Strany</strong> – prohodí levé a pravé družstvo včetně skóre, setů a barev.</td></tr>
         <tr><td><span class="numpad-key-badge">2</span></td><td><strong>TIME</strong> – spustí nebo pozastaví 30s odpočet TIME.</td></tr>
         <tr><td><span class="numpad-key-badge">8</span></td><td><strong>Reset TIME</strong> – zastaví odpočet a vrátí TIME zpět na 30 s.</td></tr>
-        <tr><td><span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">.</span></td><td><strong>Zvuk TIME</strong> – přehraje zvolený zvukový signál TIME.</td></tr>
+        <tr><td><span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">.</span></td><td><strong>Nastavení vzhledu</strong> – otevře/zavře menu vzhledu ovládané numpadem (+ / - písmo, 4/6 grafika, 7 motiv, 9 vzor remízy, 1/3 zvuk TIME, 5 celá obr., 8 menu).</td></tr>
         <tr><td><span class="numpad-key-badge">+</span></td><td><strong>Další set</strong> – po ukončení setu spustí další set (v turnaji po zápase výběr dvojice).</td></tr>
         <tr><td><span class="numpad-key-badge">-</span></td><td><strong>Set + strany</strong> – po ukončení setu otočí strany a spustí další set.</td></tr>
         <tr><td><span class="numpad-key-badge">/</span></td><td><strong>Nové utkání</strong> – vynuluje aktuální sety/body a zahájí nové utkání.</td></tr>
@@ -2641,9 +2719,9 @@
           <span class="np-btn-key">0</span>
           <span class="np-btn-sub">Zpět</span>
         </button>
-        <button type="button" class="np-btn np-time" onclick="sendOrRun('soundTime')">
+        <button type="button" class="np-btn np-sys" onclick="toggleAppearanceModal()">
           <span class="np-btn-key">,</span>
-          <span class="np-btn-sub">Zvuk TIME</span>
+          <span class="np-btn-sub">Vzhled</span>
         </button>
         <button type="button" class="np-btn np-sys" onclick="toggleNumpadModal(false)">
           <span class="np-btn-key">*</span>
@@ -2658,6 +2736,49 @@
       <span class="np-legend-item"><span class="np-swatch" style="background: #22c55e;"></span>TIME</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: #10b981;"></span>Set / utkání</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: #dc2626;"></span>Zpět (0)</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="appearanceModalBackdrop" onclick="handleBackdropClick(event, 'appearanceModalBackdrop')">
+  <div class="modal-box confirm-modal-box" role="dialog" aria-modal="true" aria-labelledby="appearanceModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="appearanceModalTitle">🎨 Nastavení vzhledu (numpad)</div>
+      <button type="button" class="modal-close" onclick="toggleAppearanceModal(false)">✕ Zavřít (,)</button>
+    </div>
+    <div class="appearance-grid">
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">+</span> / <span class="numpad-key-badge">-</span> Písmo</span>
+        <span class="appearance-val" id="appFontVal">5</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">4</span> / <span class="numpad-key-badge">6</span> Boční grafika</span>
+        <span class="appearance-val" id="appStripVal">Bez</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">7</span> Motiv</span>
+        <span class="appearance-val" id="appThemeVal">Tmavý</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">9</span> Vzor remízy</span>
+        <span class="appearance-val" id="appDrawVal">Půlky</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">1</span> / <span class="numpad-key-badge">3</span> Zvuk TIME</span>
+        <span class="appearance-val" id="appSoundVal">Bzučák</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">5</span> Celá obrazovka PC</span>
+        <span class="appearance-val" id="appFsVal">Přepnout</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">8</span> Boční menu PC</span>
+        <span class="appearance-val" id="appMenuVal">Přepnout</span>
+      </div>
+      <div class="appearance-row">
+        <span><span class="numpad-key-badge">0</span> / <span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">Enter</span></span>
+        <span class="appearance-val">Zpět do hry</span>
+      </div>
     </div>
   </div>
 </div>
@@ -2751,7 +2872,7 @@
   var currentSideStripStyle = "none";
   var currentTimeSound = "current";
   var currentDrawPattern = "top-bottom";
-  var currentFontScaleMode = "1";
+  var currentFontScaleMode = "5";
   var popoverTarget = null;
   var activePickerSide = 0;
 
@@ -3472,7 +3593,7 @@
     document.body.classList.toggle("is-pc-fullscreen", activeFs);
     document.body.classList.toggle("sidebar-is-hidden", sidebarHidden);
 
-    var ratioAllowed = activeFs && sidebarHidden && (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6");
+    var ratioAllowed = activeFs && sidebarHidden && (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6" || currentFontScaleMode === "7");
     document.body.classList.toggle("font-pc-ratio-active", ratioAllowed);
   }
 
@@ -3483,7 +3604,7 @@
     else if (mode === "scores-xxl") mapped = "2b";
     else if (mode === "pc-fullscreen") mapped = "3";
 
-    var valid = ["1", "2", "2b", "3", "4", "5", "6"];
+    var valid = ["1", "2", "2b", "3", "4", "5", "6", "7"];
     currentFontScaleMode = valid.indexOf(mapped) >= 0 ? mapped : "1";
 
     var topSel = document.getElementById("topFontModeSelect");
@@ -3493,8 +3614,8 @@
 
     document.body.classList.toggle("font-scores-only", currentFontScaleMode === "2");
     document.body.classList.toggle("font-scores-only-xxl", currentFontScaleMode === "2b");
-    document.body.classList.remove("font-scale-3", "font-scale-4", "font-scale-5", "font-scale-6");
-    if (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6") {
+    document.body.classList.remove("font-scale-3", "font-scale-4", "font-scale-5", "font-scale-6", "font-scale-7");
+    if (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6" || currentFontScaleMode === "7") {
       document.body.classList.add("font-scale-" + currentFontScaleMode);
     }
     syncDisplayStateClasses();
@@ -5021,13 +5142,123 @@
   function updateKeyHints() {
     var map = document.getElementById("keyMapSelect").value;
     var hint = document.getElementById("keyHint");
-    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Zvuk TIME, * Ovladač";
-    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Zvuk TIME, * Ovladač";
-    else hint.textContent = "Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Zvuk TIME | * Ovladač";
+    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Vzhled, * Ovladač";
+    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Vzhled, * Ovladač";
+    else hint.textContent = "Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Vzhled | * Ovladač";
+  }
+
+
+  var FONT_MODE_ORDER = ["1", "2", "2b", "3", "4", "5", "6", "7"];
+  var SIDE_STRIP_ORDER = ["none", "solid", "dots"];
+  var TIME_SOUND_ORDER = ["current", "horn", "carhorn", "bell", "gong"];
+
+  function isAppearanceModalOpen() {
+    var bd = document.getElementById("appearanceModalBackdrop");
+    return Boolean(bd && bd.classList.contains("visible"));
+  }
+
+  function updateAppearanceModalValues() {
+    var fEl = document.getElementById("appFontVal");
+    var sEl = document.getElementById("appStripVal");
+    var tEl = document.getElementById("appThemeVal");
+    var dEl = document.getElementById("appDrawVal");
+    var sndEl = document.getElementById("appSoundVal");
+    var fsEl = document.getElementById("appFsVal");
+    var mEl = document.getElementById("appMenuVal");
+    if (!fEl) return;
+
+    fEl.textContent = currentFontScaleMode;
+    var stripLabels = { none: "Bez", solid: "Plná", dots: "Tečky" };
+    sEl.textContent = stripLabels[currentSideStripStyle] || currentSideStripStyle;
+    tEl.textContent = document.body.classList.contains("light-theme") ? "Světlý" : "Tmavý";
+    dEl.textContent = (currentDrawPattern === "stripes") ? "Pruhy" : "Půlky";
+    var sndLabels = { current: "Bzučák", horn: "Houkačka", carhorn: "Klakson", bell: "Zvonec", gong: "Gong" };
+    sndEl.textContent = sndLabels[currentTimeSound] || currentTimeSound;
+    fsEl.textContent = pcFullscreenActive ? "Zapnuto" : "Vypnuto";
+    var sb = document.getElementById("sidebar");
+    mEl.textContent = (sb && !sb.classList.contains("hidden")) ? "Otevřeno" : "Skryto";
+  }
+
+  function toggleAppearanceModal(forceState) {
+    var bd = document.getElementById("appearanceModalBackdrop");
+    if (!bd) return;
+    var nextOpen = (typeof forceState === "boolean") ? forceState : !bd.classList.contains("visible");
+    if (nextOpen) {
+      updateAppearanceModalValues();
+      bd.classList.add("visible");
+    } else {
+      bd.classList.remove("visible");
+    }
+  }
+
+  function stepAppearanceFont(delta) {
+    var idx = FONT_MODE_ORDER.indexOf(currentFontScaleMode);
+    if (idx < 0) idx = 5;
+    var nextIdx = Math.max(0, Math.min(FONT_MODE_ORDER.length - 1, idx + delta));
+    applyFontScaleMode(FONT_MODE_ORDER[nextIdx]);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "fontScaleMode", val: currentFontScaleMode });
+    } else {
+      broadcastState();
+    }
+    updateAppearanceModalValues();
+  }
+
+  function stepAppearanceStrip(delta) {
+    var idx = SIDE_STRIP_ORDER.indexOf(currentSideStripStyle);
+    if (idx < 0) idx = 0;
+    var nextIdx = (idx + delta + SIDE_STRIP_ORDER.length) % SIDE_STRIP_ORDER.length;
+    applySideStripStyle(SIDE_STRIP_ORDER[nextIdx]);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "sideStripStyle", val: currentSideStripStyle });
+    } else {
+      broadcastState();
+    }
+    updateAppearanceModalValues();
+  }
+
+  function stepAppearanceSound(delta) {
+    var idx = TIME_SOUND_ORDER.indexOf(currentTimeSound);
+    if (idx < 0) idx = 0;
+    var nextIdx = (idx + delta + TIME_SOUND_ORDER.length) % TIME_SOUND_ORDER.length;
+    applyTimeSound(TIME_SOUND_ORDER[nextIdx]);
+    playTimeEndBuzzer();
+    broadcastState();
+    updateAppearanceModalValues();
+  }
+
+  function handleAppearanceNumpadKey(e) {
+    if (!isAppearanceModalOpen()) return false;
+    var code = e.code || "";
+    var key = e.key || "";
+
+    if (code === "NumpadAdd" || key === "+") { e.preventDefault(); stepAppearanceFont(1); return true; }
+    if (code === "NumpadSubtract" || key === "-") { e.preventDefault(); stepAppearanceFont(-1); return true; }
+    if (code === "Numpad4" || key === "4") { e.preventDefault(); stepAppearanceStrip(-1); return true; }
+    if (code === "Numpad6" || key === "6") { e.preventDefault(); stepAppearanceStrip(1); return true; }
+    if (code === "Numpad7" || key === "7") { e.preventDefault(); requestThemeToggle(); updateAppearanceModalValues(); return true; }
+    if (code === "Numpad9" || key === "9") {
+      e.preventDefault();
+      applyDrawPattern(currentDrawPattern === "stripes" ? "top-bottom" : "stripes");
+      broadcastState();
+      updateAppearanceModalValues();
+      return true;
+    }
+    if (code === "Numpad1" || key === "1") { e.preventDefault(); stepAppearanceSound(-1); return true; }
+    if (code === "Numpad3" || key === "3") { e.preventDefault(); stepAppearanceSound(1); return true; }
+    if (code === "Numpad5" || key === "5") { e.preventDefault(); requestPcFullscreen(); setTimeout(updateAppearanceModalValues, 150); return true; }
+    if (code === "Numpad8" || key === "8") { e.preventDefault(); requestPcSidebarToggle(); updateAppearanceModalValues(); return true; }
+    if (code === "Numpad0" || key === "0" || code === "NumpadDecimal" || key === "," || key === "." || key === "Enter" || code === "NumpadEnter" || key === "Escape") {
+      e.preventDefault();
+      toggleAppearanceModal(false);
+      return true;
+    }
+    return false;
   }
 
   document.addEventListener("keydown", function(e) {
     handleFirstUserGesture();
+    if (handleAppearanceNumpadKey(e)) return;
     if (handleNextTournamentNumpadKey(e)) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
 
@@ -5039,6 +5270,7 @@
 
     if (key === "Escape") {
       toggleNumpadModal(false);
+      toggleAppearanceModal(false);
       closeNumpadGuideModal();
       closeTournamentLogModal();
       closeTeamPicker();
@@ -5064,7 +5296,7 @@
     if (code === "Numpad7" || key === "7") { e.preventDefault(); sendOrRun("swapServe"); return; }
     if (code === "NumpadAdd" || key === "+") { e.preventDefault(); triggerNumpadFlow("+"); return; }
     if (code === "NumpadSubtract" || key === "-") { e.preventDefault(); triggerNumpadFlow("-"); return; }
-    if (code === "NumpadDecimal" || key === "," || key === ".") { e.preventDefault(); sendOrRun("soundTime"); return; }
+    if (code === "NumpadDecimal" || key === "," || key === ".") { e.preventDefault(); toggleAppearanceModal(); return; }
 
     var map = document.getElementById("keyMapSelect").value;
     if (map === "arrows") {
@@ -5303,7 +5535,7 @@
   if (savedDrawPattern) applyDrawPattern(savedDrawPattern);
 
   var savedFontMode = readStorage("nohejbal_font_scale_mode");
-  if (savedFontMode) applyFontScaleMode(savedFontMode);
+  applyFontScaleMode(savedFontMode || "5");
 
   if (readStorage("nohejbal_theme") === "light") applyTheme(true);
 
