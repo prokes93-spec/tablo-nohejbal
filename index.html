@@ -2310,9 +2310,13 @@
     grid-row: 1;
     padding: 0 14px;
   }
-  .match-status > .clock-box {
+  .match-status > .mobile-clock-wrap {
     grid-column: 4;
     grid-row: 1;
+    align-self: center;
+    justify-self: center;
+  }
+  .match-status .clock-box {
     background: transparent !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -2323,8 +2327,6 @@
     color: #ff2a2a;
     font-size: clamp(26px, 3vw, 40px);
     letter-spacing: 2.5px;
-    align-self: center;
-    justify-self: center;
   }
   body.light-theme .match-status > .clock-box {
     background: transparent !important;
@@ -2362,7 +2364,7 @@
       grid-row: 2;
       width: auto;
     }
-    .match-status > .clock-box {
+    .match-status > .mobile-clock-wrap {
       grid-column: 2;
       grid-row: 2;
       width: auto;
@@ -2420,23 +2422,66 @@
   }
 
 
-  /* v14: Otočení stran pro rozhodčího – pouze ovladač / mobil (tabule zůstává podle stran utkání) */
-  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(2) {
+  /* v17: Zrcadlení ovladače pouze na mobilu / ovladači (PC tabule ani PC modální ovladač se neotáčí) */
+  .mobile-clock-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mobile-mirror-btn {
+    display: none;
+    width: auto;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  body.remote-mode .mobile-mirror-btn,
+  @media (max-width: 750px) {
+  }
+
+  @media (max-width: 750px) {
+    .mobile-mirror-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+  }
+
+  body.remote-mode .mobile-mirror-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  body.mobile-mirror-active .mobile-mirror-btn {
+    background: #f59e0b;
+    color: #0f172a;
+    border-color: #fef08a;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 0 18px rgba(245, 158, 11, 0.7);
+    transform: scale(1.04);
+  }
+
+  body.mobile-mirror-active .board {
     direction: rtl;
   }
-  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(2) > * {
+  body.mobile-mirror-active .board > * {
     direction: ltr;
   }
-  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(3) {
+  body.mobile-mirror-active #numpadModalBackdrop .controller-rows .controller-row-3:nth-child(2),
+  body.mobile-mirror-active #numpadModalBackdrop .controller-rows .controller-row-3:nth-child(3) {
     direction: rtl;
   }
-  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(3) > * {
-    direction: ltr;
-  }
-  body.referee-mirror-sides.remote-mode .board {
-    direction: rtl;
-  }
-  body.referee-mirror-sides.remote-mode .board > * {
+  body.mobile-mirror-active #numpadModalBackdrop .controller-rows .controller-row-3:nth-child(2) > *,
+  body.mobile-mirror-active #numpadModalBackdrop .controller-rows .controller-row-3:nth-child(3) > * {
     direction: ltr;
   }
 
@@ -2669,7 +2714,10 @@
       </div>
     </div>
 
-    <div class="clock-box" id="liveClock">--:--:--</div>
+    <div class="mobile-clock-wrap">
+      <button type="button" class="mobile-mirror-btn" id="mobileMirrorBtn" onclick="toggleMobileMirrorSides()" aria-pressed="false">⇄ Zrcadlit: Vypnuto</button>
+      <div class="clock-box" id="liveClock">--:--:--</div>
+    </div>
 
     <div class="banner-win" id="winBanner">
       <span id="winText"></span>
@@ -3176,6 +3224,7 @@
   var currentDrawPattern = "top-bottom";
   var currentFontScaleMode = "5";
   var refereeMirrorSides = false;
+  var mobileMirrorSides = false;
   var popoverTarget = null;
   var activePickerSide = 0;
 
@@ -3962,9 +4011,24 @@
   }
 
   
+  function applyMobileMirrorSides(enabled) {
+    mobileMirrorSides = Boolean(enabled);
+    document.body.classList.toggle("mobile-mirror-active", mobileMirrorSides);
+    var mBtn = document.getElementById("mobileMirrorBtn");
+    if (mBtn) {
+      mBtn.setAttribute("aria-pressed", mobileMirrorSides ? "true" : "false");
+      mBtn.textContent = mobileMirrorSides ? "⇄ Zrcadlit: ZAPNUTO" : "⇄ Zrcadlit: Vypnuto";
+    }
+    writeStorage("nohejbal_mobile_mirror", mobileMirrorSides ? "1" : "0");
+  }
+
+  function toggleMobileMirrorSides(forceState) {
+    var nextVal = (typeof forceState === "boolean") ? forceState : !mobileMirrorSides;
+    applyMobileMirrorSides(nextVal);
+  }
+
   function applyRefereeMirrorSides(enabled) {
     refereeMirrorSides = Boolean(enabled);
-    document.body.classList.toggle("referee-mirror-sides", refereeMirrorSides);
     var btn = document.getElementById("refereeMirrorBtn");
     if (btn) {
       btn.textContent = refereeMirrorSides
@@ -3981,6 +4045,9 @@
   function toggleRefereeMirrorSides(forceState) {
     var nextVal = (typeof forceState === "boolean") ? forceState : !refereeMirrorSides;
     applyRefereeMirrorSides(nextVal);
+    if (isRemoteController) {
+      applyMobileMirrorSides(nextVal);
+    }
     if (isRemoteController && hostConn && hostConn.open) {
       hostConn.send({ cmd: "refereeMirror", val: refereeMirrorSides });
     } else {
@@ -5745,7 +5812,7 @@
     if (isNum1 || isNum4 || isNum3 || isNum6) {
       e.preventDefault();
       var cmdMap = isNum4 ? "plus0" : (isNum6 ? "plus1" : (isNum1 ? "minus0" : "minus1"));
-      if (refereeMirrorSides) {
+      if (isRemoteController ? mobileMirrorSides : refereeMirrorSides) {
         if (cmdMap === "plus0") cmdMap = "plus1";
         else if (cmdMap === "plus1") cmdMap = "plus0";
         else if (cmdMap === "minus0") cmdMap = "minus1";
@@ -5834,7 +5901,13 @@
     if (typeof st.sideStripStyle === "string") applySideStripStyle(st.sideStripStyle);
     if (typeof st.drawPattern === "string") applyDrawPattern(st.drawPattern);
     if (typeof st.fontScaleMode === "string") applyFontScaleMode(st.fontScaleMode);
-    if (typeof st.refereeMirrorSides === "boolean") applyRefereeMirrorSides(st.refereeMirrorSides);
+    if (typeof st.refereeMirrorSides === "boolean") {
+      refereeMirrorSides = Boolean(st.refereeMirrorSides);
+      var rBtn = document.getElementById("refereeMirrorBtn");
+      if (rBtn) rBtn.textContent = refereeMirrorSides ? "🔄 Zrcadlení ovladače: Zapnuto" : "🔄 Zrcadlení ovladače: Vypnuto";
+      var rVal = document.getElementById("appRefereeVal");
+      if (rVal) rVal.textContent = refereeMirrorSides ? "Zapnuto" : "Vypnuto";
+    }
     if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
     if (typeof st.isLight === "boolean") applyTheme(st.isLight);
     if (st.c0 && st.c1) applyTeamColors(st.c0, st.c1);
@@ -6005,6 +6078,8 @@
 
   writeStorage("nohejbal_referee_mirror", "0");
   applyRefereeMirrorSides(false);
+  writeStorage("nohejbal_mobile_mirror", "0");
+  applyMobileMirrorSides(false);
 
   var savedFontMode = readStorage("nohejbal_font_scale_mode");
   applyFontScaleMode(savedFontMode || "5");
