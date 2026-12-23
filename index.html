@@ -2449,6 +2449,10 @@
       </div>
 
       <div id="tournamentRosterGroup" style="display:none; flex-direction:column; gap:6px;">
+        <div class="row-inline" style="justify-content: space-between; align-items: center;">
+          <span id="sidebarTourCount" style="font-size:12px; font-weight:900; color:var(--muted);">Týmů: 3 / 24</span>
+          <button type="button" class="primary" id="sidebarAddTeamBtn" style="width:auto; padding:5px 10px; font-size:12px;" onclick="addSidebarTournamentTeam()">+ Přidat tým</button>
+        </div>
         <div class="tournament-list" id="tournamentList"></div>
       </div>
     </div>
@@ -2651,7 +2655,7 @@
     <div class="history-block" id="tournamentHistoryBlock" style="display: none;">
       <div class="history-line">Turnajová historie: <span id="tournamentHistory">zatím žádné zápasy</span></div>
     </div>
-    <div id="keyHint">Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Vzhled | * Ovladač</div>
+    <div id="keyHint">Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Píšťalka | Backspace Zpět | , Vzhled | * Ovladač</div>
   </div>
 </main>
 
@@ -2782,7 +2786,8 @@
         <tr><td><span class="numpad-key-badge">+</span></td><td><strong>Další set</strong> – po ukončení setu spustí další set (v turnaji po zápase výběr dvojice).</td></tr>
         <tr><td><span class="numpad-key-badge">-</span></td><td><strong>Set + strany</strong> – po ukončení setu otočí strany a spustí další set.</td></tr>
         <tr><td><span class="numpad-key-badge">/</span></td><td><strong>Nové utkání</strong> – vynuluje aktuální sety/body a zahájí nové utkání.</td></tr>
-        <tr><td><span class="numpad-key-badge">0</span></td><td><strong>Zpět</strong> – vrátí poslední akci (krok zpět).</td></tr>
+        <tr><td><span class="numpad-key-badge">0</span></td><td><strong>Píšťalka</strong> – přehraje zvuk píšťalky.</td></tr>
+        <tr><td><span class="numpad-key-badge">Backspace</span></td><td><strong>Zpět</strong> – vrátí poslední akci (krok zpět).</td></tr>
         <tr><td><span class="numpad-key-badge">9</span></td><td><strong>Motiv</strong> – přepne tmavý a světlý režim zobrazení.</td></tr>
         <tr><td><span class="numpad-key-badge">*</span></td><td><strong>Ovladač</strong> – otevře nebo zavře okno ovladače s náhledem stavu.</td></tr>
         <tr><td><span class="numpad-key-badge">M</span></td><td><strong>Boční menu</strong> – zobrazí nebo skryje postranní panel nastavení.</td></tr>
@@ -2935,9 +2940,9 @@
       </div>
 
       <div class="controller-row-3">
-        <button type="button" class="np-btn np-undo-red" id="npBtnUndo" onclick="sendOrRun('undo')" disabled>
+        <button type="button" class="np-btn np-sys" onclick="sendOrRun('whistle')">
           <span class="np-btn-key">0</span>
-          <span class="np-btn-sub">Zpět</span>
+          <span class="np-btn-sub">Píšťalka</span>
         </button>
         <button type="button" class="np-btn np-sys" onclick="toggleAppearanceModal()">
           <span class="np-btn-key">,</span>
@@ -2955,7 +2960,7 @@
       <span class="np-legend-item"><span class="np-swatch" style="background: var(--team1-color);"></span>Pravá strana</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: #22c55e;"></span>TIME</span>
       <span class="np-legend-item"><span class="np-swatch" style="background: #10b981;"></span>Set / utkání</span>
-      <span class="np-legend-item"><span class="np-swatch" style="background: #dc2626;"></span>Zpět (0)</span>
+      <span class="np-legend-item"><span class="np-swatch" style="background: #dc2626;"></span>Zpět (Backspace)</span>
     </div>
   </div>
 </div>
@@ -4265,8 +4270,24 @@
     });
   }
 
+  function addSidebarTournamentTeam() {
+    if (tournamentTeams.length >= MAX_TOURNAMENT_TEAMS) return;
+    var nextIdx = tournamentTeams.length;
+    var def = DEFAULT_TEAMS_24[nextIdx] || { name: "Tým " + (nextIdx + 1), color: "#3b82f6" };
+    tournamentTeams.push({ name: def.name, color: def.color });
+    saveTeams();
+    initWizardTournamentRows();
+    renderTournamentList();
+    if (isRemoteController) pushSetupToHost();
+    else broadcastState();
+  }
+
   function renderTournamentList() {
     var list = document.getElementById("tournamentList");
+    var countEl = document.getElementById("sidebarTourCount");
+    var addBtn = document.getElementById("sidebarAddTeamBtn");
+    if (countEl) countEl.textContent = "Týmů: " + tournamentTeams.length + " / " + MAX_TOURNAMENT_TEAMS;
+    if (addBtn) addBtn.disabled = tournamentTeams.length >= MAX_TOURNAMENT_TEAMS;
     list.innerHTML = "";
 
     for (var i = 0; i < tournamentTeams.length; i++) {
@@ -4580,6 +4601,46 @@
   function changeTimeSound() {
     applyTimeSound(document.getElementById("timeSoundSelect").value);
     broadcastState();
+  }
+
+
+  function playWhistle() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var now = audioCtx.currentTime;
+
+      var osc = audioCtx.createOscillator();
+      var lfo = audioCtx.createOscillator();
+      var lfoGain = audioCtx.createGain();
+      var gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(2850, now);
+      osc.frequency.linearRampToValueAtTime(3000, now + 0.08);
+      osc.frequency.setValueAtTime(2950, now + 0.42);
+      osc.frequency.linearRampToValueAtTime(2650, now + 0.56);
+
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(34, now);
+      lfoGain.gain.setValueAtTime(110, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.32, now + 0.025);
+      gain.gain.setValueAtTime(0.32, now + 0.44);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 0.60);
+      lfo.stop(now + 0.60);
+    } catch (e) {}
   }
 
   function playTimeEndBuzzer() {
@@ -4981,7 +5042,11 @@
     else if (cmd === "fullscreen") { toggleLocalFullscreen(); return; }
     else if (cmd === "setFullscreen") { toggleLocalFullscreen(Boolean(val)); return; }
     else if (cmd === "toggleSidebar") { toggleLocalSidebar(); return; }
-    else if (cmd === "soundTime") {
+        else if (cmd === "whistle") {
+      playWhistle();
+      if (isRemoteController && hostConn && hostConn.open) hostConn.send({ cmd: "whistle" });
+      return;
+    } else if (cmd === "soundTime") {
       playTimeEndBuzzer();
       if (isRemoteController && hostConn && hostConn.open) hostConn.send({ cmd: "soundTime" });
       return;
@@ -5362,9 +5427,9 @@
   function updateKeyHints() {
     var map = document.getElementById("keyMapSelect").value;
     var hint = document.getElementById("keyHint");
-    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Vzhled, * Ovladač";
-    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Zpět, , Vzhled, * Ovladač";
-    else hint.textContent = "Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Zpět | , Vzhled | * Ovladač";
+    if (map === "arrows") hint.textContent = "Klávesy: Šipka vlevo / Šipka vpravo | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Píšťalka | Backspace Zpět, , Vzhled, * Ovladač";
+    else if (map === "al") hint.textContent = "Klávesy: A / L | Numpad: 7 Podání, 5 Strany, 9 Motiv, 4 Levý +1, 2 TIME, 6 Pravý +1, 1 Levý -1, 8 Reset TIME, 3 Pravý -1, + Další set, - Set + strany, / Nové utkání, 0 Píšťalka | Backspace Zpět, , Vzhled, * Ovladač";
+    else hint.textContent = "Numpad: 7 Podání | 5 Strany | 9 Motiv | 4 Levý +1 | 2 TIME | 6 Pravý +1 | 1 Levý -1 | 8 Reset TIME | 3 Pravý -1 | + Další set | - Set + strany | / Nové utkání | 0 Píšťalka | Backspace Zpět | , Vzhled | * Ovladač";
   }
 
 
@@ -5508,9 +5573,10 @@
     if (code === "Numpad4" || key === "4") { e.preventDefault(); sendOrRun("plus0"); return; }
     if (code === "Numpad3" || key === "3") { e.preventDefault(); sendOrRun("minus1"); return; }
     if (code === "Numpad6" || key === "6") { e.preventDefault(); sendOrRun("plus1"); return; }
-    if (code === "Numpad0" || key === "0") { e.preventDefault(); sendOrRun("undo"); return; }
+    if (code === "Numpad0" || key === "0") { e.preventDefault(); sendOrRun("whistle"); return; }
+    if (code === "Backspace" || key === "Backspace") { e.preventDefault(); sendOrRun("undo"); return; }
     if (code === "Numpad2" || key === "2") { e.preventDefault(); sendOrRun("toggleTime"); return; }
-    if (code === "Numpad5" || key === "5") { e.preventDefault(); sendOrRun("swap"); return; }
+    if (code === "Numpad5" || code === "Digit5" || key === "5") { e.preventDefault(); sendOrRun("swap"); return; }
     if (code === "Numpad9" || key === "9") { e.preventDefault(); requestThemeToggle(); return; }
     if (code === "Numpad8" || key === "8") { e.preventDefault(); sendOrRun("resetTime"); return; }
     if (code === "Numpad7" || key === "7") { e.preventDefault(); sendOrRun("swapServe"); return; }
