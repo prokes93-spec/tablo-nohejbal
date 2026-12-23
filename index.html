@@ -2373,6 +2373,52 @@
     }
   }
 
+
+  /* v12: Jednořádková spodní lišta + plynulý posun při celé obrazovce bez menu a se skrytou horní lištou */
+  body.is-pc-fullscreen.sidebar-is-hidden.topbar-is-collapsed .history {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    gap: 14px !important;
+    align-items: center !important;
+  }
+  body.is-pc-fullscreen.sidebar-is-hidden.topbar-is-collapsed .history-block {
+    flex: 0 1 auto !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+  }
+  body.is-pc-fullscreen.sidebar-is-hidden.topbar-is-collapsed .history-line {
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+  }
+  body.is-pc-fullscreen.sidebar-is-hidden.topbar-is-collapsed #keyHint {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+  .history-scroll-track {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 18px;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .history-scroll-track.is-scrolling {
+    animation: bottomBarMarquee var(--bottom-marquee-duration, 24s) linear infinite;
+  }
+  .history:hover .history-scroll-track.is-scrolling {
+    animation-play-state: paused;
+  }
+  @keyframes bottomBarMarquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+
 </style>
 </head>
 <body>
@@ -3260,6 +3306,7 @@
   window.addEventListener("resize", function() {
     buildSideDotsColumns();
     if (typeof updateTournamentTicker === "function") updateTournamentTicker();
+    if (typeof updateBottomBarMarquee === "function") updateBottomBarMarquee();
   });
 
   function readStorage(key) {
@@ -3844,8 +3891,13 @@
     document.body.classList.toggle("is-pc-fullscreen", activeFs);
     document.body.classList.toggle("sidebar-is-hidden", sidebarHidden);
 
+    var bar = document.getElementById("topQuickBar");
+    var topCollapsed = bar ? bar.classList.contains("collapsed-bar") : true;
+    document.body.classList.toggle("topbar-is-collapsed", topCollapsed);
+
     var ratioAllowed = activeFs && sidebarHidden && (currentFontScaleMode === "3" || currentFontScaleMode === "4" || currentFontScaleMode === "5" || currentFontScaleMode === "6" || currentFontScaleMode === "7");
     document.body.classList.toggle("font-pc-ratio-active", ratioAllowed);
+    if (typeof updateBottomBarMarquee === "function") updateBottomBarMarquee();
   }
 
   function applyFontScaleMode(mode) {
@@ -3888,6 +3940,7 @@
     if (sel) sel.value = currentDrawPattern;
     writeStorage("nohejbal_draw_pattern", currentDrawPattern);
     renderHistoryItems("tournamentHistory", tournamentHistoryItems, "zatím žádné zápasy");
+    if (typeof updateBottomBarMarquee === "function") updateBottomBarMarquee();
   }
 
   function changeDrawPattern() {
@@ -3909,6 +3962,7 @@
       btn.title = nextCollapsed ? "Zobrazit horní lištu" : "Skrýt horní lištu";
     }
     writeStorage("nohejbal_topbar_collapsed", nextCollapsed ? "1" : "0");
+    syncDisplayStateClasses();
   }
 
   function openNumpadGuideModal() {
@@ -5215,7 +5269,8 @@
     currentSetScores.push(setScoreStr);
 
     if (gameMode === "match" || gameMode === "training") {
-      setHistoryItems.push({ text: setScoreStr, winner: winner, c0: currentColor0, c1: currentColor1 });
+      var winColor = (winner === 0) ? currentColor0 : currentColor1;
+      setHistoryItems.push({ text: setScoreStr, winner: winner, c0: currentColor0, c1: currentColor1, bgColor: winColor });
     }
 
     if (setWinners.length < 3) setWinners.push(winner);
@@ -5294,7 +5349,8 @@
 
       if (s0 === 2 || s1 === 2) {
         isMatchEnd = true;
-        matchHistoryItems.push({ text: s0 + ":" + s1, winner: winner, c0: currentColor0, c1: currentColor1 });
+        var mWinColor = (winner === 0) ? currentColor0 : currentColor1;
+        matchHistoryItems.push({ text: s0 + ":" + s1, winner: winner, c0: currentColor0, c1: currentColor1, bgColor: mWinColor });
         winMessage = "KONEC ZÁPASU (" + s0 + ":" + s1 + ")! Vítězí " + winnerName;
       } else {
         isMatchEnd = false;
@@ -5338,8 +5394,18 @@
     setStartServe = 1 - setStartServe;
 
     for (var i = 0; i < setWinners.length; i++) setWinners[i] = 1 - setWinners[i];
-    for (var j = 0; j < setHistoryItems.length; j++) setHistoryItems[j].winner = 1 - setHistoryItems[j].winner;
-    for (var k = 0; k < matchHistoryItems.length; k++) matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
+    for (var j = 0; j < setHistoryItems.length; j++) {
+      if (!setHistoryItems[j].bgColor) {
+        setHistoryItems[j].bgColor = (setHistoryItems[j].winner === 0) ? currentColor0 : currentColor1;
+      }
+      setHistoryItems[j].winner = 1 - setHistoryItems[j].winner;
+    }
+    for (var k = 0; k < matchHistoryItems.length; k++) {
+      if (!matchHistoryItems[k].bgColor) {
+        matchHistoryItems[k].bgColor = (matchHistoryItems[k].winner === 0) ? currentColor0 : currentColor1;
+      }
+      matchHistoryItems[k].winner = 1 - matchHistoryItems[k].winner;
+    }
 
     var n0El = document.getElementById("name0");
     var n1El = document.getElementById("name1");
@@ -5444,7 +5510,10 @@
       } else {
         winActionsTournament.style.display = "none";
         winActionsMatch.style.display = "flex";
-        if (isMatchEnd) {
+        if (isTraining) {
+          nextSameBtn.textContent = "Další set";
+          nextSwapBtn.textContent = "Další set + ⇄ Otočit strany";
+        } else if (isMatchEnd) {
           nextSameBtn.textContent = "Nový zápas";
           nextSwapBtn.textContent = "Nový zápas + ⇄ Otočit strany";
         } else {
@@ -5880,6 +5949,67 @@
   setInterval(updateClock, 1000);
   applyPcCleanStart();
   render();
+  
+  function updateBottomBarMarquee() {
+    var bar = document.getElementById("bottomHistoryBar");
+    if (!bar) return;
+
+    var existingTrack = bar.querySelector(".history-scroll-track");
+    var activeCond = document.body.classList.contains("is-pc-fullscreen")
+      && document.body.classList.contains("sidebar-is-hidden")
+      && document.body.classList.contains("topbar-is-collapsed");
+
+    if (!activeCond) {
+      if (existingTrack) {
+        var children = Array.prototype.slice.call(existingTrack.children);
+        var clone = bar.querySelector(".bottom-marquee-clone");
+        if (clone) clone.remove();
+        for (var i = 0; i < children.length; i++) {
+          bar.appendChild(children[i]);
+        }
+        existingTrack.remove();
+      }
+      return;
+    }
+
+    var track = existingTrack;
+    if (!track) {
+      track = document.createElement("div");
+      track.className = "history-scroll-track";
+      while (bar.firstChild) {
+        track.appendChild(bar.firstChild);
+      }
+      bar.appendChild(track);
+    }
+
+    var oldClone = track.querySelector(".bottom-marquee-clone");
+    if (oldClone) oldClone.remove();
+    track.classList.remove("is-scrolling");
+
+    var contentWidth = track.scrollWidth;
+    var barWidth = bar.clientWidth;
+    if (contentWidth > barWidth + 8) {
+      var cloneNode = document.createElement("div");
+      cloneNode.className = "bottom-marquee-clone";
+      cloneNode.style.display = "inline-flex";
+      cloneNode.style.flexWrap = "nowrap";
+      cloneNode.style.alignItems = "center";
+      cloneNode.style.gap = "18px";
+      cloneNode.style.marginLeft = "36px";
+      for (var c = 0; c < track.children.length; c++) {
+        var child = track.children[c];
+        if (child === cloneNode) continue;
+        var cp = child.cloneNode(true);
+        if (cp.id) cp.removeAttribute("id");
+        cloneNode.appendChild(cp);
+      }
+      track.appendChild(cloneNode);
+      var dur = Math.max(12, Math.round(contentWidth / 55));
+      track.style.setProperty("--bottom-marquee-duration", dur + "s");
+      track.classList.add("is-scrolling");
+    }
+  }
+
   function updateTournamentTicker() {
     var block = document.getElementById("tournamentHistoryBlock");
     if (!block) return;
