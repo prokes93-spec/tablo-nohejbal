@@ -2419,6 +2419,27 @@
     100% { transform: translateX(-50%); }
   }
 
+
+  /* v14: Otočení stran pro rozhodčího – pouze ovladač / mobil (tabule zůstává podle stran utkání) */
+  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(2) {
+    direction: rtl;
+  }
+  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(2) > * {
+    direction: ltr;
+  }
+  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(3) {
+    direction: rtl;
+  }
+  body.referee-mirror-sides .controller-rows .controller-row-3:nth-child(3) > * {
+    direction: ltr;
+  }
+  body.referee-mirror-sides.remote-mode .board {
+    direction: rtl;
+  }
+  body.referee-mirror-sides.remote-mode .board > * {
+    direction: ltr;
+  }
+
 </style>
 </head>
 <body>
@@ -2549,6 +2570,7 @@
           <option value="stripes">Více vodorovných pruhů</option>
         </select>
       </label>
+      <button type="button" id="refereeMirrorBtn" onclick="toggleRefereeMirrorSides()">🔄 Zrcadlení ovladače: Vypnuto</button>
       <button type="button" onclick="playTimeEndBuzzer()">🔊 Vyzkoušet zvuk TIME</button>
       <button type="button" id="themeBtn" onclick="requestThemeToggle()">☀️ Přepnout na světlý režim</button>
       <button type="button" id="sideFsBtn" onclick="requestPcFullscreen()">⛶ Celá obrazovka (PC)</button>
@@ -2825,10 +2847,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td><span class="numpad-key-badge">4</span></td><td><strong>Levý +1</strong> – přičte 1 bod levému družstvu a nastaví mu podání.</td></tr>
-        <tr><td><span class="numpad-key-badge">6</span></td><td><strong>Pravý +1</strong> – přičte 1 bod pravému družstvu a nastaví mu podání.</td></tr>
-        <tr><td><span class="numpad-key-badge">1</span></td><td><strong>Levý -1</strong> – odečte 1 bod levému družstvu v aktuálním setu.</td></tr>
-        <tr><td><span class="numpad-key-badge">3</span></td><td><strong>Pravý -1</strong> – odečte 1 bod pravému družstvu v aktuálním setu.</td></tr>
+        <tr><td><span class="numpad-key-badge">4</span></td><td><strong>Levý +1</strong> (při zapnutém zrcadlení ovladače <strong>Pravý +1</strong>) – přičte 1 bod a nastaví podání.</td></tr>
+        <tr><td><span class="numpad-key-badge">6</span></td><td><strong>Pravý +1</strong> (při zapnutém zrcadlení ovladače <strong>Levý +1</strong>) – přičte 1 bod a nastaví podání.</td></tr>
+        <tr><td><span class="numpad-key-badge">1</span></td><td><strong>Levý -1</strong> (při zapnutém zrcadlení ovladače <strong>Pravý -1</strong>) – odečte 1 bod v aktuálním setu.</td></tr>
+        <tr><td><span class="numpad-key-badge">3</span></td><td><strong>Pravý -1</strong> (při zapnutém zrcadlení ovladače <strong>Levý -1</strong>) – odečte 1 bod v aktuálním setu.</td></tr>
         <tr><td><span class="numpad-key-badge">7</span></td><td><strong>Podání</strong> – přepne podání mezi levým a pravým družstvem.</td></tr>
         <tr><td><span class="numpad-key-badge">5</span></td><td><strong>Strany</strong> – prohodí levé a pravé družstvo včetně skóre, setů a barev.</td></tr>
         <tr><td><span class="numpad-key-badge">2</span></td><td><strong>TIME</strong> – spustí nebo pozastaví 30s odpočet TIME.</td></tr>
@@ -3052,6 +3074,10 @@
         <span class="appearance-val" id="appMenuVal">Přepnout</span>
       </div>
       <div class="appearance-row">
+        <span><span class="numpad-key-badge">2</span> Zrcadlení ovladače</span>
+        <span class="appearance-val" id="appRefereeVal">Vypnuto</span>
+      </div>
+      <div class="appearance-row">
         <span><span class="numpad-key-badge">0</span> / <span class="numpad-key-badge">,</span> / <span class="numpad-key-badge">Enter</span></span>
         <span class="appearance-val">Zpět do hry</span>
       </div>
@@ -3149,6 +3175,7 @@
   var currentTimeSound = "current";
   var currentDrawPattern = "top-bottom";
   var currentFontScaleMode = "5";
+  var refereeMirrorSides = false;
   var popoverTarget = null;
   var activePickerSide = 0;
 
@@ -3932,6 +3959,34 @@
     } else {
       broadcastState();
     }
+  }
+
+  
+  function applyRefereeMirrorSides(enabled) {
+    refereeMirrorSides = Boolean(enabled);
+    document.body.classList.toggle("referee-mirror-sides", refereeMirrorSides);
+    var btn = document.getElementById("refereeMirrorBtn");
+    if (btn) {
+      btn.textContent = refereeMirrorSides
+        ? "🔄 Zrcadlení ovladače: Zapnuto"
+        : "🔄 Zrcadlení ovladače: Vypnuto";
+    }
+    var valEl = document.getElementById("appRefereeVal");
+    if (valEl) {
+      valEl.textContent = refereeMirrorSides ? "Zapnuto" : "Vypnuto";
+    }
+    writeStorage("nohejbal_referee_mirror", refereeMirrorSides ? "1" : "0");
+  }
+
+  function toggleRefereeMirrorSides(forceState) {
+    var nextVal = (typeof forceState === "boolean") ? forceState : !refereeMirrorSides;
+    applyRefereeMirrorSides(nextVal);
+    if (isRemoteController && hostConn && hostConn.open) {
+      hostConn.send({ cmd: "refereeMirror", val: refereeMirrorSides });
+    } else {
+      broadcastState();
+    }
+    updateAppearanceModalValues();
   }
 
   function applyDrawPattern(pat) {
@@ -5119,6 +5174,7 @@
     else if (cmd === "sideStripStyle") { applySideStripStyle(val); broadcastState(); return; }
     else if (cmd === "setTournamentName") { applyTournamentName(val); broadcastState(); return; }
     else if (cmd === "drawPattern") { applyDrawPattern(val); broadcastState(); return; }
+    else if (cmd === "refereeMirror") { applyRefereeMirrorSides(Boolean(val)); broadcastState(); return; }
     else if (cmd === "fullscreen") { toggleLocalFullscreen(); return; }
     else if (cmd === "setFullscreen") { toggleLocalFullscreen(Boolean(val)); return; }
     else if (cmd === "toggleSidebar") { toggleLocalSidebar(); return; }
@@ -5559,6 +5615,8 @@
     var dEl = document.getElementById("appDrawVal");
     var sndEl = document.getElementById("appSoundVal");
     var fsEl = document.getElementById("appFsVal");
+    var rEl = document.getElementById("appRefereeVal");
+    if (rEl) rEl.textContent = refereeMirrorSides ? "Zapnuto" : "Vypnuto";
     var mEl = document.getElementById("appMenuVal");
     if (!fEl) return;
 
@@ -5640,6 +5698,7 @@
       return true;
     }
     if (code === "Numpad1" || key === "1") { e.preventDefault(); stepAppearanceSound(-1); return true; }
+    if (code === "Numpad2" || key === "2") { e.preventDefault(); toggleRefereeMirrorSides(); return true; }
     if (code === "Numpad3" || key === "3") { e.preventDefault(); stepAppearanceSound(1); return true; }
     if (code === "Numpad5" || key === "5") { e.preventDefault(); requestPcFullscreen(); setTimeout(updateAppearanceModalValues, 150); return true; }
     if (code === "Numpad8" || key === "8") { e.preventDefault(); requestPcSidebarToggle(); updateAppearanceModalValues(); return true; }
@@ -5679,10 +5738,22 @@
     if (key.toLowerCase() === "m") { toggleLocalSidebar(); return; }
     if (key.toLowerCase() === "h") { toggleTopBarCollapsed(); return; }
 
-    if (code === "Numpad1" || key === "1") { e.preventDefault(); sendOrRun("minus0"); return; }
-    if (code === "Numpad4" || key === "4") { e.preventDefault(); sendOrRun("plus0"); return; }
-    if (code === "Numpad3" || key === "3") { e.preventDefault(); sendOrRun("minus1"); return; }
-    if (code === "Numpad6" || key === "6") { e.preventDefault(); sendOrRun("plus1"); return; }
+    var isNum1 = (code === "Numpad1" || key === "1");
+    var isNum4 = (code === "Numpad4" || key === "4");
+    var isNum3 = (code === "Numpad3" || key === "3");
+    var isNum6 = (code === "Numpad6" || key === "6");
+    if (isNum1 || isNum4 || isNum3 || isNum6) {
+      e.preventDefault();
+      var cmdMap = isNum4 ? "plus0" : (isNum6 ? "plus1" : (isNum1 ? "minus0" : "minus1"));
+      if (refereeMirrorSides) {
+        if (cmdMap === "plus0") cmdMap = "plus1";
+        else if (cmdMap === "plus1") cmdMap = "plus0";
+        else if (cmdMap === "minus0") cmdMap = "minus1";
+        else if (cmdMap === "minus1") cmdMap = "minus0";
+      }
+      sendOrRun(cmdMap);
+      return;
+    }
     if (code === "Numpad0" || key === "0") { e.preventDefault(); sendOrRun("whistle"); return; }
     if (code === "Backspace" || key === "Backspace") { e.preventDefault(); sendOrRun("undo"); return; }
     if (code === "Numpad2" || key === "2") { e.preventDefault(); sendOrRun("toggleTime"); return; }
@@ -5725,6 +5796,7 @@
       sideStripStyle: currentSideStripStyle,
       drawPattern: currentDrawPattern,
       fontScaleMode: currentFontScaleMode,
+      refereeMirrorSides: refereeMirrorSides,
       pcFullscreenActive: pcFullscreenActive,
       isLight: document.body.classList.contains("light-theme"),
       c0: currentColor0,
@@ -5762,6 +5834,7 @@
     if (typeof st.sideStripStyle === "string") applySideStripStyle(st.sideStripStyle);
     if (typeof st.drawPattern === "string") applyDrawPattern(st.drawPattern);
     if (typeof st.fontScaleMode === "string") applyFontScaleMode(st.fontScaleMode);
+    if (typeof st.refereeMirrorSides === "boolean") applyRefereeMirrorSides(st.refereeMirrorSides);
     if (typeof st.pcFullscreenActive === "boolean") pcFullscreenActive = st.pcFullscreenActive;
     if (typeof st.isLight === "boolean") applyTheme(st.isLight);
     if (st.c0 && st.c1) applyTeamColors(st.c0, st.c1);
@@ -5929,6 +6002,9 @@
 
   var savedDrawPattern = readStorage("nohejbal_draw_pattern");
   if (savedDrawPattern) applyDrawPattern(savedDrawPattern);
+
+  writeStorage("nohejbal_referee_mirror", "0");
+  applyRefereeMirrorSides(false);
 
   var savedFontMode = readStorage("nohejbal_font_scale_mode");
   applyFontScaleMode(savedFontMode || "5");
