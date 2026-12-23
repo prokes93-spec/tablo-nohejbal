@@ -2392,7 +2392,8 @@
     <div class="branch-body">
       <label>Typ akce:
         <select id="gameModeSelect" onchange="changeGameMode()">
-          <option value="match">Zápas / Trénink (2 družstva)</option>
+          <option value="match">Zápas (2 družstva)</option>
+          <option value="training">Trénink (jen sety, 2 družstva)</option>
           <option value="tournament">Turnaj (soupiska až 24 týmů)</option>
         </select>
       </label>
@@ -2673,10 +2674,14 @@
 
     <div id="wizardStepMode" style="display:none; flex-direction:column; gap:10px;">
       <div class="confirm-desc">Vyberte styl hry:</div>
-      <div class="wizard-choice-grid">
+      <div class="wizard-choice-grid" style="grid-template-columns: repeat(3, 1fr);">
         <button type="button" class="wizard-choice-card" id="wizChoiceMatch" onclick="wizardSelectGameType('match')">
-          <span class="wizard-choice-title">Zápas / Trénink</span>
-          <span class="wizard-choice-desc">Klasický zápas nebo trénink dvou družstev.</span>
+          <span class="wizard-choice-title">Zápas</span>
+          <span class="wizard-choice-desc">Klasický zápas dvou družstev (na sety nebo zápasy).</span>
+        </button>
+        <button type="button" class="wizard-choice-card" id="wizChoiceTraining" onclick="wizardSelectGameType('training')">
+          <span class="wizard-choice-title">Trénink</span>
+          <span class="wizard-choice-desc">Pouze sety dvou družstev bez počítání zápasů.</span>
         </button>
         <button type="button" class="wizard-choice-card" id="wizChoiceTournament" onclick="wizardSelectGameType('tournament')">
           <span class="wizard-choice-title">Turnaj</span>
@@ -3129,6 +3134,16 @@
   var connectedTargetCode = "";
   var roomCode = String(Math.floor(1000 + Math.random() * 9000));
 
+  function isTrainingMode() {
+    return gameMode === "training";
+  }
+
+  function normalizeGameMode(val) {
+    if (val === "tournament") return "tournament";
+    if (val === "training") return "training";
+    return "match";
+  }
+
   function cloneTournamentTeamsList(arr) {
     if (!Array.isArray(arr)) return [];
     return arr.slice(0, MAX_TOURNAMENT_TEAMS).map(function(t, idx) {
@@ -3163,7 +3178,7 @@
 
   function applySetupPayload(payload, fromRemote) {
     if (!payload) return;
-    gameMode = (payload.gameMode === "tournament") ? "tournament" : "match";
+    gameMode = normalizeGameMode(payload.gameMode);
     document.getElementById("gameModeSelect").value = gameMode;
     if (typeof payload.tournamentName === "string") {
       applyTournamentName(payload.tournamentName);
@@ -3670,11 +3685,13 @@
 
   function syncWizardModeButtons() {
     var bMatch = document.getElementById("wizChoiceMatch");
+    var bTraining = document.getElementById("wizChoiceTraining");
     var bTour = document.getElementById("wizChoiceTournament");
     var tWrap = document.getElementById("wizTournamentNameWrap");
     var tInp = document.getElementById("wizTournamentNameInput");
     if (!bMatch || !bTour) return;
-    bMatch.classList.toggle("selected", gameMode !== "tournament");
+    bMatch.classList.toggle("selected", gameMode === "match");
+    if (bTraining) bTraining.classList.toggle("selected", gameMode === "training");
     bTour.classList.toggle("selected", gameMode === "tournament");
     if (tWrap) tWrap.style.display = (gameMode === "tournament") ? "flex" : "none";
     if (tInp && tInp.value !== tournamentName) tInp.value = tournamentName;
@@ -3707,7 +3724,16 @@
 
   function wizardSelectGameType(type) {
     mobileSetupDirty = true;
-    executeAction("setGameMode", type);
+    var normalized = normalizeGameMode(type);
+    executeAction("setGameMode", normalized);
+    if (normalized === "training") {
+      document.getElementById("modeSelect").value = "sets";
+      executeAction("settings", {
+        mode: "sets",
+        rule: document.getElementById("ruleSelect").value,
+        third: document.getElementById("thirdSetSelect").value
+      });
+    }
     syncWizardModeButtons();
     showWizardStep("teams");
   }
@@ -5064,9 +5090,12 @@
     if (cmd === "toggleTime") { toggleCountdown(); stateChanged = true; }
     else if (cmd === "resetTime") { resetCountdown(); stateChanged = true; }
     else if (cmd === "setGameMode") {
-      gameMode = (val === "tournament") ? "tournament" : "match";
+      gameMode = normalizeGameMode(val);
       document.getElementById("gameModeSelect").value = gameMode;
-      p0 = 0; p1 = 0; s0 = 0; s1 = 0;
+      if (gameMode === "training") {
+        document.getElementById("modeSelect").value = "sets";
+      }
+      p0 = 0; p1 = 0; s0 = 0; s1 = 0; m0 = 0; m1 = 0;
       setWinners = []; currentSetScores = [];
       locked = false; isMatchEnd = false; winMessage = "";
       syncTournamentHeaderDisplay();
@@ -5185,7 +5214,7 @@
     var setScoreStr = p0 + ":" + p1;
     currentSetScores.push(setScoreStr);
 
-    if (gameMode === "match") {
+    if (gameMode === "match" || gameMode === "training") {
       setHistoryItems.push({ text: setScoreStr, winner: winner, c0: currentColor0, c1: currentColor1 });
     }
 
@@ -5237,7 +5266,10 @@
       return;
     }
 
-    if (mode === "sets") {
+    if (gameMode === "training") {
+      isMatchEnd = false;
+      winMessage = "Konec setu! Vyhrává " + winnerName + " (" + setScoreStr + ")";
+    } else if (mode === "sets") {
       var setsDoneMatch = s0 + s1;
       var twoSetMatchDone = (setsDoneMatch >= 2);
       isMatchEnd = twoSetMatchDone;
@@ -5283,7 +5315,10 @@
       return;
     }
 
-    if ((mode === "sets" && (s0 + s1) >= 2) || (mode === "matches" && (s0 === 2 || s1 === 2))) {
+    if (gameMode === "training") {
+      p0 = 0; p1 = 0;
+      if (setWinners.length >= 3) setWinners = [];
+    } else if ((mode === "sets" && (s0 + s1) >= 2) || (mode === "matches" && (s0 === 2 || s1 === 2))) {
       s0 = 0; s1 = 0; p0 = 0; p1 = 0;
       setWinners = []; currentSetScores = [];
     } else if (mode === "matches" && s0 === 1 && s1 === 1) {
@@ -5338,8 +5373,9 @@
     syncTournamentHeaderDisplay();
     document.getElementById("twoTeamsGroup").style.display = isTournament ? "none" : "flex";
     document.getElementById("tournamentRosterGroup").style.display = isTournament ? "flex" : "none";
-    document.getElementById("modeSelectWrap").style.display = "flex";
-    document.getElementById("thirdSetWrap").style.display = (mode === "matches") ? "flex" : "none";
+    var isTraining = (gameMode === "training");
+    document.getElementById("modeSelectWrap").style.display = isTraining ? "none" : "flex";
+    document.getElementById("thirdSetWrap").style.display = (!isTraining && mode === "matches") ? "flex" : "none";
 
     var n0El = document.getElementById("name0");
     var n1El = document.getElementById("name1");
@@ -5361,6 +5397,10 @@
       document.getElementById("subCounter").style.display = "block";
       var tSetNum = (mode === "sets") ? Math.min(s0 + s1 + (locked ? 0 : 1), 2) : Math.min(s0 + s1 + (locked ? 0 : 1), 3);
       document.getElementById("subCounter").textContent = "Sety zápasu: " + s0 + " : " + s1 + " (" + tSetNum + ". set)";
+    } else if (isTraining) {
+      document.getElementById("statusLabel").textContent = "TRÉNINK (POUZE SETY)";
+      document.getElementById("mainCounter").textContent = s0 + " : " + s1;
+      document.getElementById("subCounter").style.display = "none";
     } else {
       document.getElementById("statusLabel").textContent = "CELKOVÝ STAV UTKÁNÍ";
       if (mode === "matches") {
@@ -5417,6 +5457,7 @@
     }
 
     document.getElementById("matchHistoryBlock").style.display = isTournament ? "none" : "flex";
+    document.getElementById("matchHistory").parentElement.style.display = isTraining ? "none" : "inline-flex";
     document.getElementById("tournamentHistoryBlock").style.display = isTournament ? "flex" : "none";
 
     renderHistoryItems("setHistory", setHistoryItems, "zatím žádné");
