@@ -4425,11 +4425,11 @@
 
   function triggerNumpadFlow(op) {
     if (op === "+") {
-      if (locked && gameMode === "match") sendOrRun("next");
+      if (locked && (gameMode === "match" || gameMode === "training")) sendOrRun("next");
       else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("next");
       else if (locked && gameMode === "tournament" && isMatchEnd) openNextTournamentMatchModal();
     } else if (op === "-") {
-      if (locked && gameMode === "match") sendOrRun("nextSwap");
+      if (locked && (gameMode === "match" || gameMode === "training")) sendOrRun("nextSwap");
       else if (locked && gameMode === "tournament" && !isMatchEnd) sendOrRun("nextSwap");
     }
   }
@@ -5120,8 +5120,8 @@
     else if (cmd === "full1" && !locked) { giveFullSetPoints(1); stateChanged = true; }
     else if (cmd === "minus0" && !locked && p0 > 0) { p0--; stateChanged = true; }
     else if (cmd === "minus1" && !locked && p1 > 0) { p1--; stateChanged = true; }
-    else if (cmd === "next" && locked && (gameMode === "match" || (gameMode === "tournament" && !isMatchEnd))) { startNextGame(); stateChanged = true; }
-    else if (cmd === "nextSwap" && locked && (gameMode === "match" || (gameMode === "tournament" && !isMatchEnd))) { swapTeams(); startNextGame(); stateChanged = true; }
+    else if (cmd === "next" && locked && (gameMode === "match" || gameMode === "training" || (gameMode === "tournament" && !isMatchEnd))) { startNextGame(); stateChanged = true; }
+    else if (cmd === "nextSwap" && locked && (gameMode === "match" || gameMode === "training" || (gameMode === "tournament" && !isMatchEnd))) { swapTeams(); startNextGame(); stateChanged = true; }
     else if (cmd === "nextTournamentMatch" && val) {
       p0 = 0; p1 = 0; s0 = 0; s1 = 0;
       setWinners = []; currentSetScores = [];
